@@ -30,8 +30,7 @@ Work top to bottom, skipping what is blocked. New items get the next free number
   offer more
 - to find out first: the exact frame the stock app sends, the step, and whether the value survives a restart:
   [X4 and X5](experiments.md#x4-the-exact-bytes-of-the-stock-app). Without that recording there is no write
-- the owner decides then: if the stock app always sends every byte, may this app send back the unchanged current
-  and voltage too? The rule "never write" was meant for new values
+- the owner decides then whether this app may send the unchanged current and voltage back, if the stock app does (R-013)
 - baseline for a test ride: gear 2 at 90 % with both motors reaches about 35 km/h on the flat
 - done when: the owner changes the limit by one step, sees it in the stock app and restores it
 

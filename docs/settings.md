@@ -10,13 +10,15 @@ be trusted. The open points have a test in [experiments.md](experiments.md).
 | Level | Meaning |
 |---|---|
 | L1 | confirmed on the owner's scooter |
-| L2 | an official Teverun source that names the Blade Mini Ultra. None is about v2, so even L2 may be out of date |
+| L2 | an official Teverun source that names the Blade Mini Ultra. No manual covers v2, so even L2 may be out of date |
 | L3 | two sources that do not copy each other |
 | L4 | one source, or another model |
 | L5 | a guess |
 
 **L1 here is about reading. Not one setting is proven for writing**, because this project has never written anything
 and nobody published a test on firmware 2.0.19. Only L1 for writing can justify a write (R-011).
+
+The scooter is the 2026 version: BOSCH on the motor covers and tubeless tyres (the owner checked, L1).
 
 **Risk is about a change made in the stock app**, within what it offers, at a standstill. It does not unlock anything
 in this app, which stays read-only (R-010).
@@ -30,11 +32,12 @@ in this app, which stays read-only (R-010).
 | [EABS](#eabs) | 8 and 9, high half | 5 | probably 0 to 5 | only after a test |
 | [Start strength](#start-strength) | 8 and 9, low half | 1 and 1 | 1 to 5 | only after a test |
 | [Motor mode](#motor-mode) | in `55 72` | both | front, rear, both | only after a test |
-| [Kick start](#kick-start) | 4, bit 6 | 0, app: off | on, off | only after a test |
+| [Kick start](#kick-start) | 4, bit 6 | off: pulls away without a push | on, off | only after a test |
 | [Cruise](#cruise) | 4, bits 0 to 2 | off | off, on | only after a test |
 | [Sleep Time](#sleep-time) | 18, low 3 bits | 10 min | up to 60 min, 0 = never | only after a test |
 | [P Recovery Time](#p-recovery-time) | 18, upper 5 bits | 40 | probably 0 to 300 s | only after a test |
-| [Safe Mode](#safe-mode) | unknown | not recorded | on, off | only after a test |
+| [Safe Mode](#safe-mode) | unknown | off | on, off | only after a test |
+| [25 km/h limit](#the-25-kmh-limit) | unknown | off | on, off, by the remote | only after a test |
 | [ABS, TCS, eco](#abs-tcs-and-eco) | 4 and 17 | 0 | not in the stock app | never write |
 | [Anti-theft](#anti-theft) | 17, bit 2 | off | on, off | never write |
 | [Gear limit](#gear-limit-byte-10) | 10 | 20, 20, 60 | unknown | never write |
@@ -49,8 +52,9 @@ in this app, which stays read-only (R-010).
 
 There is no published factory configuration of this scooter. The best reference is what it reported on 2026-12-27,
 when it rode normally. **The stock app had been used before that, so these are known good values, not proven factory
-values.** Any difference in this table, in any gear, means: stop, do not ride, do not restore anything by hand, and
-compare with the backup first.
+values.** Asked after the readings, the owner says that Safe Mode is off and the
+[25 km/h limit](#the-25-kmh-limit) is taken off. Any difference in this table, in any gear, means: stop, do not ride,
+do not restore anything by hand, and compare with the backup first.
 
 | Byte | Gear 1 | Gear 2 | Gear 3 | What Teverun publishes |
 |---|---|---|---|---|
@@ -135,10 +139,10 @@ after a full charge.
 |---|---|
 | Does | whether a push with the foot is needed before the motor pulls |
 | Now | bit 6 is 0 and the stock app shows it as off (L1) |
-| Meaning of off | **Contradictory.** "0 zero start, 1 non-zero start" ([O1], L2) and "Enables or disables the push-to-start requirement" ([I4], L4) mean that off pulls away **without a push**. [R1] says the opposite about the bit (L4) |
+| Meaning of off | the scooter pulls away **from a standstill on the throttle alone**, no push needed (the owner says so, L1). That agrees with "0 zero start, 1 non-zero start" ([O1], L2) and contradicts [R1], which describes the bit the other way round. **Never take the direction of this bit from R1** |
 | If wrong | a touch of the throttle launches a standing scooter |
 | Risk | **only after a test.** The importer recommends keeping it on for dual-motor scooters ([I4]) |
-| Unknown | the meaning of the bit. The owner can settle it without changing anything, see [X1](experiments.md#x1-what-exactly-is-this-scooter) |
+| Unknown | whether 1 really asks for a push here: only 0 has been seen |
 
 ### Cruise
 
@@ -184,9 +188,22 @@ after a full charge.
 |---|---|
 | Does | the app only says "the vehicle will adjust certain parameters for enhanced safety" (L1). Teverun advertises "One-Tap Safe Mode" for the Ultra ([O8]) and never explains it |
 | 25 km/h? | **Not proven for this scooter.** "Restricts the scooter's top speed strictly to 25 km/h" ([I4]) stands in the chapter about another generation. "safe mode for driving up to 25 km/h" ([I3]) is about other models. An older Fighter had a switch limiting "to 25% and non-zero start" ([O5]) |
+| Now | off (L1) |
 | Bytes | unknown. [R1] never mentions Safe Mode |
 | If wrong | it may change several values, and switching it off may not bring them all back |
 | Risk | **only after a test**, one of the last ones |
+
+### The 25 km/h limit
+
+| | |
+|---|---|
+| Does | a separate limit switched by the remote key, not by the app |
+| Now | off. The scooter came with it and the owner took it off with the remote (L1) |
+| How | on the version before Bosch: lock and unlock together for 5 seconds take it off, the lightning button puts it back ([I10], L4) |
+| Bytes | unknown, see [X13](experiments.md#x13-the-limit-of-the-remote) |
+| If wrong | switched on by accident, the scooter suddenly seems weak. Switched off for another rider, it is much faster than they expect |
+| Risk | **only after a test**. Note its state in every speed test |
+| Unknown | whether it is the same thing as Safe Mode |
 
 ### Anti-theft
 
@@ -313,6 +330,7 @@ for **other** faults ([O6]), so first make sure that the display is the one with
 [I7]: https://teverun-europe.com/product/controller-a-52-60v-b-lcd-bosch-blade-mini-ultra/
 [I8]: https://teverun-europe.com/product/qp-2-0-controller-52-60v-28a-fighter-mini/
 [I9]: https://teverun-europe.com/blade-mini/
+[I10]: https://teverun-europe.com/product/blade-mini-ultra-black/
 [R1]: https://github.com/Laufbursche42/tr-lb-edition/tree/7be345f8177a90222598c218426ab854bcd57e0c
 [R2]: https://github.com/Laufbursche42/tr-fw/blob/main/README.md
 [W1]: https://www.escooter-stammtisch.de/forum/index.php?thread/3274-mein-teverun-blade-mini-ultra-ekfv-ist-offen/

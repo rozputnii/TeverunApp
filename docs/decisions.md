@@ -5,6 +5,11 @@ Newest first. The latest explicit owner decision wins. A replaced decision stays
 
 ## Owner decisions
 
+### R-013 - Sending unchanged current and voltage back: decided after the recording (2026-12-27)
+The stock app may send every setting with each change, current and voltage included. Whether this app may then do
+the same, with an exact copy of what it has just read, the owner decides once [X4](experiments.md#x4-the-exact-bytes-of-the-stock-app)
+shows the real bytes. Until then nothing is allowed.
+
 ### R-012 - No firmware and no decompiling without asking (2026-12-27)
 Agents do not download or run firmware and do not decompile the stock app. If that looks like the only way to
 answer something, they say so and the owner decides. A Bluetooth recording of the stock app is private and is
