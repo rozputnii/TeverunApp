@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "e2e": "node e2e/run.mjs",
+    "check": "npm test && npm run build && npm run e2e"
   },
   "dependencies": {
     "@fontsource-variable/overpass": "^6.0.1",
@@ -21,6 +23,7 @@
   "devDependencies": {
     "@types/node": "^22.20.8",
     "@types/web-bluetooth": "^0.0.22",
+    "playwright-core": "^1.66.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

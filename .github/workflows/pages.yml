@@ -1,4 +1,4 @@
-name: Перевірка й деплой
+name: Check and deploy
 
 on:
   push:
@@ -21,6 +21,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npm run e2e
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
