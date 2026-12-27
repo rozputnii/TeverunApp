@@ -14,8 +14,6 @@ const GEARS: Record<number, [number, number, number, number, number]> = {
   1: [15, 1, 0x21, 10, 12],
   2: [25, 2, 0x22, 14, 16],
   3: [35, 2, 0x23, 18, 20],
-  4: [45, 3, 0x33, 22, 24],
-  5: [60, 4, 0x34, 25, 28],
 }
 
 export function demoFrames(gear: number): Uint8Array[] {
@@ -46,7 +44,7 @@ export function openDemoLink(events: LinkEvents): Link {
   const send = () => demoFrames(gear).forEach((frame) => events.onData(frame))
   send()
   const stream = setInterval(send, 500)
-  const shift = setInterval(() => (gear = gear === 5 ? 1 : gear + 1), 3000)
+  const shift = setInterval(() => (gear = gear === 3 ? 1 : gear + 1), 3000)
   return {
     name: 'T2-DEMO',
     close() {

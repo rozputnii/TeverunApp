@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { demoFrames } from '../ble/demo'
-import { decodeControl, decodeDrive, decodeFaults, decodePack, speedKmh } from './decode'
-import { crc8, FrameSplitter, fromHex, handshakeFrame, sealFrame, toHex } from './frame'
+import { decodeControl, decodeDrive, decodeFaults, decodePack, decodeRide, speedKmh } from './decode'
+import { DRIVE_FRAME, GEAR_FRAMES, RIDE_FRAME } from './fixtures/blade-mini-ultra'
+import { crc8, FrameSplitter, fromHex, handshakeFrame, isValidFrame, sealFrame, toHex } from './frame'
 import { applyFrame, emptyState, type ScooterState } from './state'
 import { judge, SILENCE_LIMIT_MS } from './verdict'
 
@@ -77,7 +78,6 @@ describe('decoding', () => {
       cruise: 'auto',
       startMode: true,
       eco: true,
-      miles: false,
       antiTheft: true,
       tractionControl: true,
       wheel: 9.5,
@@ -113,11 +113,50 @@ describe('decoding', () => {
   })
 })
 
+describe("the owner's scooter", () => {
+  const drive = decodeDrive(fromHex(DRIVE_FRAME))
+
+  it('sends frames with the documented CRC', () => {
+    for (const hex of [...Object.values(GEAR_FRAMES), DRIVE_FRAME, RIDE_FRAME]) expect(isValidFrame(fromHex(hex))).toBe(true)
+  })
+
+  it.each([
+    [1, 20, 15],
+    [2, 20, 15],
+    [3, 60, 25],
+  ])('reads gear %i with a limit of %i', (gear, speedLimit, current) => {
+    expect(decodeControl(fromHex(GEAR_FRAMES[gear]!)).gear).toEqual({
+      gear,
+      speedLimit,
+      frontStartLevel: 1,
+      rearStartLevel: 1,
+      eabsLevel: 5,
+      frontCurrent: current,
+      rearCurrent: current,
+    })
+  })
+
+  it('reads the same shared settings in every gear', () => {
+    const [first, ...rest] = Object.values(GEAR_FRAMES).map((hex) => decodeControl(fromHex(hex)).common)
+    expect(first).toMatchObject({ mainSpeedLimit: 80, wheel: 10, nominalVoltage: 60, protectionTemp: 110, motorPolePairs: 30 })
+    for (const common of rest) expect(common).toEqual(first)
+  })
+
+  it('does not guess the motor mode from an undocumented bit', () => {
+    expect(drive.motorMode).toBe('unknown')
+  })
+
+  it('stands still, with 108 km on the odometer', () => {
+    expect(speedKmh(drive.speedRaw, 10)).toBe(0)
+    expect(decodeRide(fromHex(RIDE_FRAME)).odometerKm).toBe(108)
+  })
+})
+
 describe('state', () => {
   it('collects gears one by one and keeps their raw frames', () => {
-    const state = fold([...demoFrames(1), ...demoFrames(4)])
-    expect(Object.keys(state.gears)).toEqual(['1', '4'])
-    expect(state.activeGear).toBe(4)
+    const state = fold([...demoFrames(1), ...demoFrames(3)])
+    expect(Object.keys(state.gears)).toEqual(['1', '3'])
+    expect(state.activeGear).toBe(3)
     expect(fromHex(state.gearFrames[1]!)).toEqual(demoFrames(1)[4])
   })
 

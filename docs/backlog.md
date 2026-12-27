@@ -4,12 +4,21 @@ Statuses: `next`, `ready`, `needs-grill` (ask the owner first), `blocked`, `done
 Work top to bottom, skipping what is blocked. New items get the next free number.
 
 ## T-001 - Prove reading on the real scooter
-- status: next, waiting for the owner
+- status: next, waiting for the owner. **Not done: writing stays locked**
 - why: the protocol was documented on another model (Fighter Mini Pro)
 - the owner does: open the site near the scooter, connect, switch through every gear, compare charge,
   voltage and odometer with the scooter's display, save a backup, paste the report
 - the agent does: turn the masked report into a test fixture in `src/protocol/fixtures/`, fix what
   does not match, and record the findings in `docs/protocol.md`
+- done so far (2026-12-27): the owner's backup is a fixture, the three gears read cleanly, and the
+  findings are in [protocol.md](protocol.md#the-owners-scooter)
+- still needed from the owner:
+  1. the copied report (Diagnostics, "Скопіювати звіт"): charge, voltage, services and the verdict are
+     not in a backup
+  2. charge, voltage, odometer and the limits of the three gears compared with the display, and
+     whether the display shows km or miles
+  3. one report per motor mode: set front, rear and both in the stock app, close it, connect here and
+     copy the report each time. This settles the unknown bit; until then the verdict is "suspicious"
 - done when: the app says the protocol matches, the values match the display, and the owner says so
 
 ## T-002 - Write the speed limit of one gear
@@ -27,7 +36,8 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 ## T-004 - Write motor mode and TCS
 - status: blocked by T-002
 - note: they share bytes with cruise, ABS, eco, units and anti-theft; the bit positions of the motor
-  mode are unconfirmed
+  mode are unconfirmed, and the owner's scooter reports one that the description does not know. The
+  flags byte may be separate for every gear
 
 ## T-005 - Profiles
 - status: needs-grill, blocked by T-002

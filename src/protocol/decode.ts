@@ -16,7 +16,10 @@ export interface GearSettings {
   rearCurrent: number
 }
 
-/** Values shared by all gears. */
+/**
+ * Values shown as shared by all gears, taken from the newest frame. The units bit of the same flags
+ * byte is left out: on the owner's scooter it differed between gears, see docs/protocol.md.
+ */
 export interface CommonSettings {
   mainSpeedLimit: number
   abs: boolean
@@ -24,7 +27,6 @@ export interface CommonSettings {
   startMode: boolean
   tractionControl: boolean
   eco: boolean
-  miles: boolean
   antiTheft: boolean
   wheel: number
   motorPolePairs: number
@@ -54,7 +56,6 @@ export function decodeControl(f: Uint8Array): { gear: GearSettings; common: Comm
       cruise: cruiseLevel === 0 ? 'off' : cruiseLevel === 1 ? 'auto' : 'manual',
       startMode: bit(control, 6),
       eco: bit(flags, 0),
-      miles: bit(flags, 1),
       antiTheft: bit(flags, 2),
       tractionControl: bit(flags, 4),
       wheel: tenths(f[6]!),
@@ -74,11 +75,19 @@ export interface Drive {
   rearMotorTemp: number | null
 }
 
+/**
+ * Only bit 3 of these bytes is documented. Any other bit means the description does not cover this
+ * scooter, and a wrong guess here would later be written back to it.
+ */
+function decodeMotorMode(front: number, rear: number): MotorMode {
+  if ((front | rear) & ~0x08) return 'unknown'
+  if (front && rear) return 'dual'
+  return rear ? 'rear' : front ? 'front' : 'unknown'
+}
+
 export function decodeDrive(f: Uint8Array): Drive {
-  const dual = bit(f[3]!, 3)
-  const rear = bit(f[11]!, 3)
   return {
-    motorMode: dual && rear ? 'dual' : rear ? 'rear' : dual ? 'front' : 'unknown',
+    motorMode: decodeMotorMode(f[3]!, f[11]!),
     speedRaw: u16(f, 15),
     frontMotorTemp: f[9]! || null,
     rearMotorTemp: f[17]! || null,
