@@ -58,6 +58,9 @@ display, screenshots of the stock app and what the owner saw and knows from ridi
 
 Confirmed on the scooter (2026-12-27):
 
+- **Version.** 2026: BOSCH on the motor covers, tubeless tyres (the owner checked).
+- **State.** Asked after the readings, the owner says that Safe Mode is off and that they had taken the 25 km/h
+  limit off with the remote.
 - **Connection.** The ISSC service with notify `49535343-1e4d-…` and write `49535343-aca3-…`. Every
   byte of the reports belonged to a valid 20-byte frame.
 - **Gears.** There are three, numbered 1 to 3 in byte 3 of `55 71`. Gear 1 is locked at 15 km/h (the owner
@@ -83,6 +86,8 @@ Confirmed on the scooter (2026-12-27):
   After a ride 111 in the frame and on the display.
 - **Motor temperatures.** 21 and 21, as in the stock app. After a ride 17 and 18.
 - **Cruise, kick start and anti-theft** read as off, as in the stock app.
+- **Kick start off, bit 6 of byte 4 at 0, means no push is needed**: the scooter pulls away from a standstill on the
+  throttle alone (the owner says so). The reference describes this bit the other way round.
 - **Standstill** is a raw speed of 30000.
 - **No voltage, no current, no cells.** In `55 52` those fields are 0, and `55 53` and `55 54` never
   come. An empty field must not be decoded: raw 0 would read as 0 V and -1000 A.
@@ -110,8 +115,7 @@ Open:
   (3) is described as an index into off, 1, 5, 10, 30 and 60 minutes, which fits. The upper field (4) looks
   like tens of seconds until parking mode, not a power-off timer.
 - **Parking mode.** Bit 7 of byte 11 of `55 72` is described as "park". Unconfirmed.
-- **Kick start.** Bit 6 of byte 4 is 0 and the app shows "off". Teverun's manual and the reference disagree on
-  whether that means pulling away with or without a push.
+- **The 25 km/h limit of the remote.** Which byte shows it, if any, is unknown.
 - **Byte 15.** On a German Blade Mini the live voltage stands there. Here it was always 60.
 - **TCS.** The stock app has no such switch for this scooter, only "Safe Mode": "the vehicle will adjust
   certain parameters for enhanced safety". Which bits it changes, and whether TCS is among them, is

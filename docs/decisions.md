@@ -5,6 +5,16 @@ Newest first. The latest explicit owner decision wins. A replaced decision stays
 
 ## Owner decisions
 
+### R-014 - The agent merges pull requests itself (2026-12-27)
+The owner wants as few routine actions as possible. The agent may merge every pull request itself, or set it to merge
+after a successful CI, and it watches the result and fixes errors on its own. This replaces the earlier default that the
+owner merges.
+
+### R-013 - Sending unchanged current and voltage back: decided after the recording (2026-12-27)
+The stock app may send every setting with each change, current and voltage included. Whether this app may then do
+the same, with an exact copy of what it has just read, the owner decides once [X4](experiments.md#x4-the-exact-bytes-of-the-stock-app)
+shows the real bytes. Until then nothing is allowed.
+
 ### R-012 - No firmware and no decompiling without asking (2026-12-27)
 Agents do not download or run firmware and do not decompile the stock app. If that looks like the only way to
 answer something, they say so and the owner decides. A Bluetooth recording of the stock app is private and is
@@ -71,4 +81,3 @@ The owner did not pick these himself. Change them freely when there is a reason.
 | L1 for reading a setting does not count as L1 for writing it | Reading a byte shows where a value stands, not what a write does |
 | Anti-theft and settings missing from the stock app are never written | They can strand the rider and improve neither of the two reasons for the app |
 | No quotes from tr-lb-edition, only links to lines and a paraphrase | R-011 asks for a source, its license does not allow taking the text |
-| The owner merges pull requests | A merge changes the site used with the scooter |

@@ -1,8 +1,8 @@
 # Experiments for the owner
 
 Tests that settle what the internet cannot. **In every one of them this app only reads.** Where something changes, the
-stock app changes it. Go in this order, from the safest to the riskiest, and stop whenever you like: each test is
-useful alone. What is already known is in [settings.md](settings.md).
+stock app changes it. Go in the order of the table, from the safest to the riskiest, and stop whenever you like: each
+test is useful alone. What is already known is in [settings.md](settings.md).
 
 | # | Test | What changes on the scooter | Needs a computer |
 |---|---|---|---|
@@ -12,6 +12,7 @@ useful alone. What is already known is in [settings.md](settings.md).
 | [X4](#x4-the-exact-bytes-of-the-stock-app) | **The exact bytes of the stock app** | units, and back | yes |
 | [X5](#x5-speed-limit-one-step-and-a-restart) | Speed limit, one step and a restart | speed limit, and back | better with |
 | [X6](#x6-motor-mode) | Motor mode | motor mode, and back | better with |
+| [X13](#x13-the-limit-of-the-remote) | The limit of the remote | 25 km/h limit, and back | no |
 | [X7](#x7-sleep-time-and-p-recovery-time) | Sleep Time and P Recovery Time | both timers, and back | no |
 | [X8](#x8-eabs-one-step-down) | EABS, one step down | EABS, and back | better with |
 | [X9](#x9-start-strength-one-step-up) | Start strength, one step up | start strength, and back | better with |
@@ -22,6 +23,7 @@ useful alone. What is already known is in [settings.md](settings.md).
 ## Before and after each test
 
 - Scooter on its stand on flat ground, off the charger, battery between 40 and 80 %. Nobody on it, hands off the throttle.
+- **This scooter pulls away on the throttle alone**, without a push. Outside parking mode any touch launches it.
 - Only one app can be connected. Close the stock app before opening this one, and the other way round.
 - **Before:** connect with this app, switch through **all three gears** on the scooter, tap "Зберегти бекап" (save backup),
   then "Діагностика", "Скопіювати звіт" (copy report). The report is masked and safe to paste; the backup holds the
@@ -34,6 +36,9 @@ useful alone. What is already known is in [settings.md](settings.md).
 ## X1. What exactly is this scooter
 
 Answers which documents apply at all. Nothing is changed.
+
+**Answered on 2026-12-27:** BOSCH and tubeless, a remote is used, it pulls away without a push, Safe Mode is off. **Still
+missing:** the text behind the "?" of Safe Mode (a screenshot will do) and the report.
 
 1. Are the motor covers marked BOSCH? Do the tyres say TUBELESS?
 2. Did it come with a remote that has a lock and an unlock button?
@@ -112,25 +117,29 @@ Units are the setting to change: you have switched them before, both ways, and n
    off and on.
 6. Move the zip to a computer and unpack it. The recording is usually `FS/data/misc/bluetooth/logs/btsnoop_hci.log`;
    phone makers move it, so search for `btsnoop`.
-7. Install [Wireshark](https://www.wireshark.org/), which brings `tshark`, and run these in the folder of the file. The first
-   prints the settings frames, the second which channel has which number:
+7. Use the Mac: the owner has one and Windows, and there the commands work as written. Drag
+   [Wireshark](https://www.wireshark.org/) into Applications, open Terminal in the unpacked folder and run the lines one by
+   one. The first finds the recording: put its path in place of `btsnoop_hci.log` below. The third prints the settings
+   frames, the fourth which channel has which number:
 
    ```sh
+   find . -name "*btsnoop*"
+   alias tshark=/Applications/Wireshark.app/Contents/MacOS/tshark
    tshark -r btsnoop_hci.log -Y "btatt.value[0:2] == aa:18 || btatt.value[0:2] == 55:71 || btatt.value[0:2] == 55:72" -T fields -e frame.time_relative -e btatt.handle -e btatt.value
    tshark -r btsnoop_hci.log -Y "btatt.opcode == 0x09" -T fields -e btatt.handle -e btatt.uuid128
    ```
 
-   The commands were tried on an artificial recording only. If they print nothing, say so instead of sending the file.
+   The commands were tried on Linux with an artificial recording only. If they print nothing, say so instead of sending the file.
 8. Delete the zip, the unpacked folder and the bug report on the phone.
 9. Make the "after" report with this app.
 
-**Send:** what step 7 printed (from the first command, the lines with `aa18` and two or three `5571` lines around each are
+**Send:** what step 7 printed (from the settings frames, the lines with `aa18` and two or three `5571` lines around each are
 enough) and both reports. Every line must start with `aa18`, `5571` or `5572` in the last column; send nothing else.
 
 | Result | Meaning |
 |---|---|
 | Unchanged bytes are `ff` | the "FF means no change" rule is real for this scooter |
-| Unchanged bytes repeat the current values | the stock app always sends the full set, current and voltage included. Then FF must never be used, and the owner has to decide whether this app may send those values back unchanged |
+| Unchanged bytes repeat the current values | the stock app always sends the full set, current and voltage included. Then FF must never be used, and the owner decides whether this app may send those values back unchanged (R-013) |
 | Byte 2 is 0, 2, 5 or 8 | the write mode |
 | One frame, or several with gears 1 to 5 | whether a change has to be repeated for each gear |
 | Bytes 4 and 17 have bit 7 set | how the motors are kept on during any other change |
@@ -277,6 +286,24 @@ the screen for editing. So: "+" and "−" are safe only while the number does **
 finding. Do not "correct" it.
 
 **Undo:** nothing to undo. If a value was changed by accident, set it back at once and apply the stop rule.
+
+## X13. The limit of the remote
+
+The remote switches a 25 km/h limit, and it has been taken off once already. Only for someone who knows how to take it
+off again: on the version before Bosch it is lock and unlock together for 5 seconds, and the lightning button puts it back.
+
+1. Copy a report of all three gears with the limit off.
+2. Put the limit on with the remote. Does the display show anything new? Copy a report of all three gears.
+3. Take it off, copy the last report.
+
+**Send:** the three reports and what the display showed.
+
+| Result | Meaning |
+|---|---|
+| A byte changes and comes back | this app can show that the scooter is limited |
+| Nothing changes | the limit lives elsewhere, and a slow scooter with healthy settings may simply be limited |
+
+**Undo:** take it off with the remote. If that does not work, change nothing else and ask the dealer.
 
 ## Do not test
 
