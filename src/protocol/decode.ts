@@ -5,10 +5,13 @@ const tenths = (raw: number) => Math.round(raw) / 10
 export type Cruise = 'off' | 'auto' | 'manual'
 export type MotorMode = 'dual' | 'rear' | 'front' | 'none'
 
-/** Values the scooter keeps separately for every gear. */
+/**
+ * Values the frame carries for every gear. Byte 10 is left out: the description calls it the speed
+ * limit of the gear, but on the owner's scooter it is neither a speed nor a setting. The raw frame
+ * keeps it.
+ */
 export interface GearSettings {
   gear: number
-  speedLimit: number
   frontStartLevel: number
   rearStartLevel: number
   eabsLevel: number
@@ -18,7 +21,8 @@ export interface GearSettings {
 
 /** Values shared by all gears. */
 export interface CommonSettings {
-  mainSpeedLimit: number
+  /** Percent, not km/h. It acts on gears 2 and 3; gear 1 is locked at 15 km/h. */
+  speedLimitPercent: number
   abs: boolean
   cruise: Cruise
   startMode: boolean
@@ -42,7 +46,6 @@ export function decodeControl(f: Uint8Array): { gear: GearSettings; common: Comm
   return {
     gear: {
       gear: f[3]!,
-      speedLimit: f[10]!,
       frontStartLevel: f[8]! & 0x0f,
       rearStartLevel: f[9]! & 0x0f,
       eabsLevel: f[9]! >> 4,
@@ -50,7 +53,7 @@ export function decodeControl(f: Uint8Array): { gear: GearSettings; common: Comm
       rearCurrent: f[13]!,
     },
     common: {
-      mainSpeedLimit: f[11]!,
+      speedLimitPercent: f[11]!,
       abs: bit(control, 3),
       cruise: cruiseLevel === 0 ? 'off' : cruiseLevel === 1 ? 'auto' : 'manual',
       startMode: bit(control, 6),

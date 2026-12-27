@@ -5,6 +5,11 @@ Newest first. The latest explicit owner decision wins. A replaced decision stays
 
 ## Owner decisions
 
+### R-008 - One speed limit, in percent (2026-12-27)
+The app showed 20 km/h for gears 1 and 2. The owner corrected it: gear 1 is locked at 15 km/h, the speed
+of gears 2 and 3 follows one shared percentage ("Speed Limit" in the stock app), and the stock app has no
+settings per gear.
+
 ### R-007 - Languages (2026-12-27)
 Documentation and everything else, prompts included, is in English. Only the conversation with the
 owner is in Ukrainian. The app itself should be in Ukrainian and English; the owner postponed that part

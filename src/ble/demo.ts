@@ -9,7 +9,7 @@ function incoming(id: number, payload: number[]): Uint8Array {
   return frame
 }
 
-/** Invented but plausible numbers for a 60 V dual-motor scooter: [limit, front start, EABS + rear start, front A, rear A]. */
+/** Invented but plausible numbers for a 60 V dual-motor scooter: [byte 10, front start, EABS + rear start, front A, rear A]. */
 const GEARS: Record<number, [number, number, number, number, number]> = {
   1: [15, 1, 0x21, 10, 12],
   2: [25, 2, 0x22, 14, 16],
@@ -17,13 +17,13 @@ const GEARS: Record<number, [number, number, number, number, number]> = {
 }
 
 export function demoFrames(gear: number): Uint8Array[] {
-  const [limit, front, rear, frontA, rearA] = GEARS[gear]!
+  const [byte10, front, rear, frontA, rearA] = GEARS[gear]!
   return [
     incoming(0x43, [2, 5, 1, 0xff, 1, 2, 0]),
     incoming(0x52, [2, 118, 2, 118, 39, 24, 87, 99, 58, 58, 59, 58, 0, 0, 0, 59, 58]),
     incoming(0x53, [1, 1, 0, 1, 1, 0, 0, 27, 0, 27, 0, 14, 16, 15, 80, 15, 71]),
     incoming(0x54, []),
-    incoming(0x71, [0, gear, 0b0000_1000, 15, 90, 100, front, rear, limit, 65, frontA, rearA, 0, 60, 0, 0b0001_0000, 0b0010_1010]),
+    incoming(0x71, [0, gear, 0b0000_1000, 15, 90, 100, front, rear, byte10, 65, frontA, rearA, 0, 60, 0, 0b0001_0000, 0b0010_1010]),
     incoming(0x72, [0, 0b1000, 0, 0, 0, 0, 0, 24, 0, 0b1000, 0, 0, 0, 0x0b, 0xb8, 25, 0]),
     incoming(0x73, [0, 0, 0, 0, 0, 34, 0, 1, 42, 0, 0]),
   ]

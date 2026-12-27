@@ -16,7 +16,8 @@ riding.
 
 ## Settings the owner changes
 
-- Speed limit of each gear
+- Speed limit. The owner first asked for one per gear; this scooter has a single percentage for gears 2
+  and 3, and gear 1 is locked at 15 km/h (R-008)
 - Start strength and motor braking (EABS)
 - Motor mode (front, rear, both) and traction control (TCS)
 

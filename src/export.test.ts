@@ -19,7 +19,7 @@ it('backs up every gear it has seen, raw and decoded', () => {
   const state = [...demoFrames(1), ...demoFrames(2)].reduce(applyFrame, emptyState)
   const backup = makeBackup(state, 'T2-DEMO', now)
   expect(Object.keys(backup.raw.gears)).toEqual(['1', '2'])
-  expect(backup.decoded.gears[2]?.speedLimit).toBe(25)
+  expect(backup.decoded.gears[2]?.eabsLevel).toBe(2)
   expect(JSON.parse(JSON.stringify(backup))).toEqual(backup)
   expect(backupFileName(now)).toBe('blade-2026-12-27-15-41.teverun.json')
 })

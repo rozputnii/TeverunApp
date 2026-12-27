@@ -226,45 +226,24 @@ li + li {
   text-align: center;
 }
 
-.track {
-  display: flex;
-  align-items: flex-end;
-  height: 9.5rem;
+.tile {
+  display: grid;
+  place-items: center;
+  height: 4.4rem;
   border-radius: 0.45rem;
-  background: var(--concrete);
-  overflow: hidden;
-}
-
-.gears button:disabled .track {
-  background: repeating-linear-gradient(-45deg, var(--concrete) 0 6px, transparent 6px 12px);
-}
-
-.bar {
-  width: 100%;
-  padding-top: 0.25rem;
-  overflow: hidden;
   background: var(--soft);
   color: var(--paper);
-  font-size: 1.15rem;
-  line-height: 1.1;
-  transition: height 0.35s ease-out;
+  font-size: 1.7rem;
 }
 
-.gears button[aria-pressed='true'] .bar {
+.gears button:disabled .tile {
+  background: repeating-linear-gradient(-45deg, var(--concrete) 0 6px, transparent 6px 12px);
+  color: var(--soft);
+}
+
+.gears button[aria-pressed='true'] .tile {
   background: var(--sign);
   color: var(--sign-text);
-}
-
-.gear-name {
-  display: block;
-  margin-top: 0.3rem;
-  font-size: 1.25rem;
-  line-height: 1.2;
-}
-
-.gears button:disabled .gear-name {
-  color: var(--soft);
-  font-weight: 400;
 }
 
 .gear-now {
@@ -330,10 +309,4 @@ nav button[aria-current='page'] {
 
 .notice:empty {
   display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bar {
-    transition: none;
-  }
 }
