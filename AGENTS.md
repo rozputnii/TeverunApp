@@ -16,6 +16,7 @@ earlier chats are not available, so what is not written here does not exist.
   writing one.
 - Tests for the owner on the real scooter: [docs/experiments.md](docs/experiments.md).
 - Where a fact comes from, and searches not worth repeating: [docs/sources.md](docs/sources.md).
+- Reviewing a pull request, or getting yours reviewed: [docs/review.md](docs/review.md).
 - [docs/ideas.md](docs/ideas.md) is the owner's raw inbox. Never pick work from it.
 
 ## Keep the owner's intent in the repository
@@ -84,9 +85,10 @@ Look at the screenshots after a UI change. If Chrome is missing, report e2e as `
   comments, commits, pull requests. Translate what the owner says before recording it.
 - The app is in Ukrainian for now, English joins with T-006. Ukrainian copy uses the informal "ти"; both
   languages use sentence case.
-- One branch per task, then a pull request into `main`. **The agent merges it itself** once CI is green on its
-  newest commit and no review thread is open, without asking (R-014). A merge deploys the site the owner uses
-  with the scooter, so check that the deployment succeeded and fix what fails.
+- One branch per task, then a pull request into `main`. An **independent agent reviews every one**, by
+  [docs/review.md](docs/review.md) (R-015). Then **the author merges it itself**, without asking the owner (R-014),
+  once no blocker or fix is open, no review thread is open and CI is green on the newest commit. A merge deploys the
+  site the owner uses with the scooter, so check that the deployment succeeded and fix what fails.
 - Merging alone does not loosen the [safety rules](#scooter-safety): only the owner can open the stage gate.
 - The repository is public. Never commit backups (`*.teverun.json`), the scooter's name (it is its
   unique number) or serials. The copied report is already masked and safe.
