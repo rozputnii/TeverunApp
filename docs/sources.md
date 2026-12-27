@@ -124,6 +124,7 @@ Do not spend time on these again without a new reason.
 | escooter-treff.de, rollerplausch.com, riedis-electric.com, forum.electricunicycle.org | 403 |
 | fccid.io | no filing for Teverun |
 | GitHub issues, releases and forks of R1 | not available to this session |
+| What Safe Mode does | 14 manuals searched, image pages by text recognition: O1 to O7, I1 to I3, and from teverun.com the French Mini manual, the Spanish and the English manual for Fighter Mini, Blade Mini and GT (some pictures of the English one could not be opened), and Fighter Q 2025. Only I3 has a sentence about it. Two more manuals of 2025 are listed there and answer 404: Fighter Mini / GT and Fighter 11 / Supreme |
 | Searches in Ukrainian, Russian, Polish, Czech, French, Italian and Spanish | no owner reports about these settings |
 
 **Not opened on purpose:** firmware files, the stock app and patched copies of it, and public repositories that hold

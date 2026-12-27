@@ -74,8 +74,8 @@ know**. Set it back at once in the same menu, then make a report, compare, and s
 
 Answers which documents apply at all. Nothing is changed.
 
-**Answered on 2026-12-27:** BOSCH and tubeless, a remote is used, it pulls away without a push, Safe Mode is off. **Still
-missing:** the text behind the "?" of Safe Mode (a screenshot will do) and the report.
+**Answered on 2026-12-27:** BOSCH and tubeless, a remote is used, it pulls away without a push, Safe Mode is off and its "?"
+says nothing concrete ([settings.md](settings.md#safe-mode)). **Still missing:** only the report.
 
 1. Are the motor covers marked BOSCH? Do the tyres say TUBELESS?
 2. Did it come with a remote that has a lock and an unlock button?

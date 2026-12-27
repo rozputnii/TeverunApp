@@ -161,7 +161,7 @@ after a full charge.
 |---|---|
 | Does | minutes until the scooter switches itself off: "Sleep time 1-60 minutes, 0 no sleep" ([O1], L2) |
 | Now | the low three bits are 3, the app shows 10 (L1) |
-| Values | the reading 0 to 5 = off, 1, 5, 10, 30, 60 min comes from [R1] (L4). The slider in [I5] shows 30 at the fourth of five steps, which fits. Only "3 is 10" is confirmed |
+| Values | the reading 0 to 5 = off, 1, 5, 10, 30, 60 min comes from [R1] (L4). In the owner's app the slider for 10 stands at three of five steps (L1, measured on a screenshot), and in [I5] the one for 30 at four of five. Both fit. Only "3 is 10" is confirmed in the frame |
 | If wrong | too short: it switches off, lights included, during a stop. Whether it can do so while rolling is unknown |
 | Risk | **only after a test** |
 | Unknown | whether byte 18 can be written at all. On the Fighter Mini Pro it cannot ([R2], L4) |
@@ -171,7 +171,7 @@ after a full charge.
 | | |
 |---|---|
 | Does | probably the time until parking mode P comes back at a standstill: "Automatic P gear time 10-300 seconds, 0 off (default 30)" ([O1], L2). That this menu item and the app's "P Recovery Time" are the same thing is L5 |
-| Now | the upper five bits are 4, the app shows 40 (L1). So probably tens of seconds; five bits hold up to 310, just enough for 300 |
+| Now | the upper five bits are 4, the app shows 40 (L1). So probably tens of seconds. Five bits hold up to 310, and by the position of its slider the owner's app also ends at about 300 to 310 (measured on a screenshot) |
 | If wrong | too long or off: the throttle stays live while the scooter stands. Too short: it does not pull away at a junction |
 | Risk | **only after a test** |
 
@@ -187,12 +187,13 @@ after a full charge.
 
 | | |
 |---|---|
-| Does | the app only says "the vehicle will adjust certain parameters for enhanced safety" (L1). Teverun advertises "One-Tap Safe Mode" for the Ultra ([O8]) and never explains it |
-| 25 km/h? | **Not proven for this scooter.** "Restricts the scooter's top speed strictly to 25 km/h" ([I4]) stands in the chapter about another generation. "safe mode for driving up to 25 km/h" ([I3]) is about other models. An older Fighter had a switch limiting "to 25% and non-zero start" ([O5]) |
+| Does | all the app says behind the "?" is "Upon activation, the vehicle will adjust certain parameters for enhanced safety." (L1). Teverun advertises "One-Tap Safe Mode" for the Ultra ([O8]) and explains it nowhere: of [14 manuals](sources.md#dead-ends) only an importer's one has a sentence about it, and the manual that names the Ultra ([O1]) does not mention the app at all |
+| 25 km/h? | **Not proven for this scooter.** "Restricts the scooter's top speed strictly to 25 km/h" ([I4]) stands in the chapter about another generation. "safe mode for driving up to 25 km/h" ([I3]) comes from an importer, about a Fighter Mini, a Blade Mini and a GT. An older Fighter had a switch limiting "to 25% and non-zero start" ([O5]) |
 | Now | off (L1) |
 | Bytes | unknown. [R1] never mentions Safe Mode |
 | If wrong | it may change several values, and switching it off may not bring them all back |
 | Risk | **only after a test**, one of the last ones |
+| How to find out | [X11](experiments.md#x11-safe-mode), or an answer from Teverun or the dealer |
 
 ### The 25 km/h limit
 
