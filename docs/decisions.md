@@ -7,7 +7,8 @@ Newest first. The latest explicit owner decision wins. A replaced decision stays
 
 ### R-007 - Languages (2026-12-27)
 Documentation and everything else, prompts included, is in English. Only the conversation with the
-owner is in Ukrainian. The app itself is in Ukrainian and English.
+owner is in Ukrainian. The app itself should be in Ukrainian and English; the owner postponed that part
+to a later session (T-006).
 
 ### R-006 - The repository holds the intent (2026-12-27)
 What the owner wants is stored in this repository, set up for AI development, so that any new session

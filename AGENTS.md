@@ -77,8 +77,8 @@ Look at the screenshots after a UI change. If Chrome is missing, report e2e as `
 
 - **Talk to the owner in Ukrainian. Write everything else in English**: docs, ideas, prompts, code,
   comments, commits, pull requests. Translate what the owner says before recording it.
-- The app itself is in Ukrainian and English. Ukrainian copy uses the informal "ти"; both use sentence
-  case.
+- The app is in Ukrainian for now, English joins with T-006. Ukrainian copy uses the informal "ти"; both
+  languages use sentence case.
 - One branch per task, then a pull request into `main`. **The owner merges**: a merge deploys the site
   they use with the scooter.
 - The repository is public. Never commit backups (`*.teverun.json`), the scooter's name (it is its

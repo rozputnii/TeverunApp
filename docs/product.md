@@ -24,7 +24,8 @@ Both ways: **one setting at a time** and **ready profiles in one tap**.
 
 ## Languages
 
-The app is available in Ukrainian and English.
+The app should be available in Ukrainian and English. Today it is only in Ukrainian; see T-006 in the
+[backlog](backlog.md).
 
 ## Not chosen when offered
 
