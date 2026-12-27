@@ -1,0 +1,187 @@
+import { batch, computed, signal } from '@preact/signals'
+import { backupFileName, makeBackup } from '../backup'
+import { openDemoLink } from '../ble/demo'
+import { chooseScooter, LinkError, openLink, type Link, type LinkEvents, type ServiceInfo } from '../ble/link'
+import { FrameSplitter } from '../protocol/frame'
+import { applyFrame, emptyState, type ScooterState } from '../protocol/state'
+import { judge } from '../protocol/verdict'
+import { makeReport } from '../report'
+
+export type Phase = 'idle' | 'choosing' | 'connecting' | 'discovering' | 'greeting' | 'online' | 'lost'
+
+export const phase = signal<Phase>('idle')
+export const scooter = signal<ScooterState>(emptyState)
+export const services = signal<ServiceInfo[]>([])
+export const error = signal<LinkError | null>(null)
+export const name = signal('')
+export const demo = signal(false)
+export const lastDataAt = signal<Date | null>(null)
+export const notice = signal<string | null>(null)
+
+const connectedFor = signal(0)
+const dropped = signal(0)
+
+export const verdict = computed(() => judge(scooter.value, connectedFor.value))
+export const hasData = computed(() => scooter.value.common !== null)
+export const busy = computed(() => ['choosing', 'connecting', 'discovering', 'greeting'].includes(phase.value))
+export const bluetoothSupported = typeof navigator !== 'undefined' && 'bluetooth' in navigator
+
+const splitter = new FrameSplitter()
+let link: Link | null = null
+let device: BluetoothDevice | null = null
+let clock: ReturnType<typeof setInterval> | undefined
+let wakeLock: WakeLockSentinel | null = null
+/** Bumped on every attempt, so late events of an abandoned connection are ignored. */
+let attempt = 0
+
+function begin(isDemo: boolean): LinkEvents {
+  const mine = ++attempt
+  const current = () => mine === attempt
+  splitter.reset()
+  batch(() => {
+    scooter.value = emptyState
+    services.value = []
+    error.value = null
+    demo.value = isDemo
+    lastDataAt.value = null
+    connectedFor.value = 0
+    dropped.value = 0
+  })
+  return {
+    onStage(stage) {
+      if (current()) phase.value = stage
+    },
+    onServices(found) {
+      if (current()) services.value = found
+    },
+    onData(chunk) {
+      if (!current()) return
+      const frames = splitter.push(chunk)
+      batch(() => {
+        dropped.value = splitter.dropped
+        if (frames.length === 0) return
+        scooter.value = frames.reduce(applyFrame, scooter.value)
+        lastDataAt.value = new Date()
+      })
+    },
+    onClosed() {
+      if (!current()) return
+      stopClock()
+      link = null
+      phase.value = hasData.value ? 'lost' : 'idle'
+    },
+  }
+}
+
+function startClock() {
+  const startedAt = Date.now()
+  clock = setInterval(() => (connectedFor.value = Date.now() - startedAt), 1000)
+  void keepScreenOn()
+}
+
+function stopClock() {
+  clearInterval(clock)
+  void wakeLock?.release().catch(() => undefined)
+  wakeLock = null
+}
+
+/** Chrome freezes a page behind a dark screen and the scooter then stops talking. */
+async function keepScreenOn() {
+  try {
+    wakeLock = (await navigator.wakeLock?.request('screen')) ?? null
+  } catch {
+    wakeLock = null
+  }
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && phase.value === 'online') void keepScreenOn()
+  })
+}
+
+export async function connect(options: { showAll?: boolean; again?: boolean } = {}) {
+  const events = begin(false)
+  const mine = attempt
+  try {
+    if (!options.again || !device) {
+      phase.value = 'choosing'
+      device = await chooseScooter(options.showAll ?? false)
+    }
+    name.value = device.name ?? ''
+    const opened = await openLink(device, events)
+    if (mine !== attempt) return opened.close()
+    link = opened
+    phase.value = 'online'
+    startClock()
+  } catch (cause) {
+    if (mine !== attempt) return
+    const failure = cause instanceof LinkError ? cause : new LinkError('failed', String(cause))
+    batch(() => {
+      phase.value = 'idle'
+      error.value = failure.reason === 'cancelled' ? null : failure
+    })
+  }
+}
+
+export function connectDemo() {
+  const events = begin(true)
+  link = openDemoLink(events)
+  name.value = link.name
+  phase.value = 'online'
+  startClock()
+}
+
+export function disconnect() {
+  if (link) return link.close()
+  attempt++
+  device?.gatt?.disconnect()
+  phase.value = 'idle'
+}
+
+export function goHome() {
+  attempt++
+  batch(() => {
+    phase.value = 'idle'
+    scooter.value = emptyState
+    services.value = []
+    demo.value = false
+  })
+}
+
+let noticeTimer: ReturnType<typeof setTimeout> | undefined
+function say(text: string) {
+  notice.value = text
+  clearTimeout(noticeTimer)
+  noticeTimer = setTimeout(() => (notice.value = null), 4000)
+}
+
+export function saveBackup() {
+  const now = new Date()
+  const json = JSON.stringify(makeBackup(scooter.value, name.value, now), null, 2)
+  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = backupFileName(now)
+  anchor.click()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  say('Бекап збережено в завантаження')
+}
+
+export async function copyReport() {
+  const report = makeReport({
+    name: name.value,
+    services: services.value,
+    state: scooter.value,
+    verdict: verdict.value,
+    dropped: dropped.value,
+    error: error.value?.message ?? null,
+    appVersion: __APP_VERSION__,
+  })
+  try {
+    await navigator.clipboard.writeText(report)
+    say('Звіт скопійовано')
+  } catch {
+    say('Браузер не дав скопіювати звіт')
+  }
+}
