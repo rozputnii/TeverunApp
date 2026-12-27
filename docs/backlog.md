@@ -15,8 +15,8 @@ Work top to bottom, skipping what is blocked. New items get the next free number
   the stock app, see [protocol.md](protocol.md#the-owners-scooter). Voltage cannot be compared: this
   scooter does not send it
 - corrected by the owner (R-008): the speed limit is a percentage, and there is no speed per gear
-- still needed from the owner: connect with the version that shows the limit in percent, compare once
-  more, and say that T-001 is done
+- the owner compared charge, odometer and the speed limit once more after a ride: all correct
+- still needed from the owner: say that T-001 is done
 - done when: the app says the protocol matches, the values match the display, and the owner says so
 
 ## T-002 - Write the speed limit

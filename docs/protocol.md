@@ -42,8 +42,8 @@ them on the scooter.
 ## The owner's scooter
 
 Sources, all from 2026-12-27: a backup, five copied reports (front motor only with units in miles, then
-both motors, the rear one only, both again and both after a ride, with units in km), a photo of the display, screenshots of
-the stock app and what the owner knows from riding. The frames are in
+both motors, the rear one only, both again and both after a ride, with units in km), a photo of the
+display, screenshots of the stock app and what the owner saw and knows from riding. The frames are in
 `src/protocol/fixtures/blade-mini-ultra.ts`, without the scooter's name. Name `T1…`, firmware 2.0.19.
 
 Confirmed on the scooter (2026-12-27):
@@ -58,15 +58,16 @@ Confirmed on the scooter (2026-12-27):
 - **Units.** Bit 1 of byte 17 of `55 71` follows the units chosen in the stock app, for all gears at
   once. No other number in the frame changes with it.
 - **Speed limit.** Byte 11 is the "Speed Limit" of the stock app. It is a **percentage**, not km/h, and
-  one number for gears 2 and 3 together (the owner says so). It read 80 while the stock app showed 80,
-  and 90 in a later report, with no other byte of `55 71` changed. Switching between km and miles does
+  one number for gears 2 and 3 together (the owner says so). It read 80 and later 90,
+  each time the same as in the stock app, with no other byte of `55 71` changed. Switching between km and miles does
   not change it, as expected of a percentage.
 - **EABS and start strength.** 5 and 1, as in the stock app. EABS stands in the high half of both byte 8
   and byte 9. Seen at these levels only.
 - **Charge.** 73 in bytes 8 to 11 of `55 52` and in byte 13 of `55 73`, 73.0 % in the stock app. The
-  scooter's own display showed 74 % a few minutes earlier. After a ride all five read 65.
+  scooter's own display showed 74 % a few minutes earlier. After a ride all five read 65,
+  and so did the display, roughly.
 - **Odometer.** 108 in the frame, 108.0 km in the stock app, 67 miles on the display: always km.
-  After a ride 111.
+  After a ride 111 in the frame and on the display.
 - **Motor temperatures.** 21 and 21, as in the stock app. After a ride 17 and 18.
 - **Cruise, kick start and anti-theft** read as off, as in the stock app.
 - **Standstill** is a raw speed of 30000.
