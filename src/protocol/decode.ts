@@ -17,10 +17,7 @@ export interface GearSettings {
   rearCurrent: number
 }
 
-/**
- * Values shown as shared by all gears, taken from the newest frame. The units bit of the same flags
- * byte is left out: on the owner's scooter it differed between gears, see docs/protocol.md.
- */
+/** Values shared by all gears. */
 export interface CommonSettings {
   mainSpeedLimit: number
   abs: boolean
@@ -28,6 +25,8 @@ export interface CommonSettings {
   startMode: boolean
   tractionControl: boolean
   eco: boolean
+  /** What the display shows. The limits stay the same numbers either way. */
+  miles: boolean
   antiTheft: boolean
   wheel: number
   motorPolePairs: number
@@ -57,6 +56,7 @@ export function decodeControl(f: Uint8Array): { gear: GearSettings; common: Comm
       cruise: cruiseLevel === 0 ? 'off' : cruiseLevel === 1 ? 'auto' : 'manual',
       startMode: bit(control, 6),
       eco: bit(flags, 0),
+      miles: bit(flags, 1),
       antiTheft: bit(flags, 2),
       tractionControl: bit(flags, 4),
       wheel: tenths(f[6]!),
@@ -103,19 +103,19 @@ export function speedKmh(speedRaw: number, wheel: number): number {
 }
 
 export interface Pack {
-  voltage: number
-  current: number
+  /** Null when the scooter does not pass on what the battery measures, only the charge. */
+  voltage: number | null
+  current: number | null
   soc: number
-  soh: number
+  soh: number | null
 }
 
 export function decodePack(f: Uint8Array): Pack {
-  return {
-    voltage: tenths(u16(f, 2)),
-    current: tenths(u16(f, 6) - 10000),
-    soc: f[8]!,
-    soh: f[9]!,
-  }
+  const soc = f[8]!
+  const voltage = u16(f, 2)
+  // A battery that powers the scooter is never at 0 V, so the fields next to it are empty as well.
+  if (voltage === 0) return { voltage: null, current: null, soc, soh: null }
+  return { voltage: tenths(voltage), current: tenths(u16(f, 6) - 10000), soc, soh: f[9]! }
 }
 
 export interface Cells {
