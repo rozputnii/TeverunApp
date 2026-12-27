@@ -12,6 +12,10 @@ earlier chats are not available, so what is not written here does not exist.
 - What to do next: [docs/backlog.md](docs/backlog.md). Start with the item marked `next`.
 - What is already settled: [docs/decisions.md](docs/decisions.md). Do not reopen it unasked.
 - Anything touching Bluetooth or scooter data: [docs/protocol.md](docs/protocol.md).
+- What a setting means, its range and its risk: [docs/settings.md](docs/settings.md). Read it before showing or
+  writing one.
+- Tests for the owner on the real scooter: [docs/experiments.md](docs/experiments.md).
+- Where a fact comes from, and searches not worth repeating: [docs/sources.md](docs/sources.md).
 - [docs/ideas.md](docs/ideas.md) is the owner's raw inbox. Never pick work from it.
 
 ## Keep the owner's intent in the repository
@@ -25,7 +29,7 @@ the same pull request, without being asked:
 | a choice between options, or a correction of yours | `docs/decisions.md`, as a new `R-nnn` |
 | a raw idea ("it would be nice if…") | `docs/ideas.md`, translated, close to their meaning |
 | work they have agreed to | `docs/backlog.md`, as a `T-nnn` |
-| a fact seen on the real scooter | `docs/protocol.md`, marked `confirmed on the scooter` |
+| a fact seen on the real scooter | `docs/protocol.md`, marked `confirmed on the scooter`, and level L1 in `docs/settings.md` |
 
 Record only what they said, not what you concluded. Your own defaults go to the separate table in
 `docs/decisions.md`. If a new wish contradicts a recorded decision, point that out, then follow the

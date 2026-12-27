@@ -7,8 +7,11 @@ Its author validated it on a Fighter Mini Pro. What the owner's scooter has show
 `confirmed on the scooter (date)` only when the bytes alone prove it or the owner has compared it with
 the display.
 
-What that source says about the Blade Mini Ultra: cruise control can be written, but the stock
-firmware ignores it.
+What each setting means, its range and its risk: [settings.md](settings.md). Where every claim comes
+from: [sources.md](sources.md). Tests that would settle the open points: [experiments.md](experiments.md).
+
+**What that source says about its "Blade Mini" does not apply here.** It means a German 52 V unit that
+sends no `55 43` and runs firmware 3.4.6 or 3.4.8. This scooter sends `55 43` with 2.0.19.
 
 ## Connection
 
@@ -16,6 +19,12 @@ firmware ignores it.
   road-legal units, whose gears 2 to 4 are shown as 1 to 3 on the display.
 - Service `495353…` (ISSC transparent UART): notify `49535343-1e4d-…`, write `49535343-aca3-…`.
   Otherwise a `0000ffxx` service, picking characteristics by property. Older units: `0003cdd0…`.
+- **`49535343-aca3-…` is not a plain data channel by design.** The maker of the original Bluetooth module
+  calls it "Air Patch": first bytes `03`, `09`, `0A` and `0B` are commands to the module itself, memory
+  writes included. On this scooter the greeting works through it (confirmed 2026-12-27). Never send a frame
+  there that does not start with `AA`.
+- `49535343-8841-…` is the official data input of such modules. Nobody has shown what it does on this
+  scooter. If it works, a frame there is a real command, so stay away from it.
 - Wait about 1.5 s after connecting before discovery.
 - The scooter streams on its own after the greeting `AA 01 10 00 FF…`, which has to be repeated about
   every 6.5 s or the stream stops. There is no request for a particular frame.
@@ -29,6 +38,7 @@ firmware ignores it.
 |---|---|
 | `55 41`, `55 42` | battery serial, frame number: private, never exported |
 | `55 43` | firmware version |
+| `55 44`, `55 45` | described as versions of the display and of the controllers; not recorded here yet |
 | `55 52` | voltage, current, charge, health |
 | `55 53` | cycles, cell voltages |
 | `55 54` | faults |
@@ -79,65 +89,112 @@ Confirmed on the scooter (2026-12-27):
 
 Does not match the description:
 
-- **Byte 10 of `55 71` is not the speed limit of the gear.** It reads 20, 20 and 60 for gears 1 to 3. That
-  is not the speed of gear 1 (15 km/h) or gear 2 (about 35), and the stock app has no settings per gear at all. The meaning is unknown,
-  so it is neither shown nor written.
+- **Byte 10 of `55 71` does not act as the speed limit of the gear.** On related models it is the gear's
+  own limit, in percent or in km/h. Here it reads 20, 20 and 60 for gears 1 to 3, which fits neither the
+  15 km/h of gear 1 nor the 35 of gear 2, and the stock app has no settings per gear at all. What it does
+  is unknown, so it is neither shown nor written.
+- **Gears 1 and 2 have identical settings** and still run at 15 and about 35 km/h. Nothing in `55 71`
+  explains the difference.
 
-Read, but not compared with anything: bytes 12 and 13, described as the front and rear current of the
-gear; pole pairs 30, wheel 10, protection temperature 110, nominal voltage 60.
+Read, but not compared with anything: bytes 12 and 13, the front and rear current of the gear, probably in
+amps; byte 5, 30 (Teverun's manuals call it speed magnets, the reference pole pairs); wheel 10, protection
+temperature 110, voltage code 48 (byte 14), nominal voltage 60. These are the values to
+[recognise a damaged configuration by](settings.md#is-the-configuration-healthy).
 
 Open:
 
 - **Range and step of the speed limit** in the stock app.
 - **EABS and start strength.** The stock app has one of each, while the frame carries them for every
   gear. Whether a change there reaches all gears has not been seen.
-- **Timers.** Byte 18 is `23`. The stock app shows "Sleep Time 10" and "P Recovery Time 40", so the
-  upper field (4) looks like tens of the second one, not a power-off timer.
+- **Timers.** Byte 18 is `23`. The stock app shows "Sleep Time 10" and "P Recovery Time 40". The low field
+  (3) is described as an index into off, 1, 5, 10, 30 and 60 minutes, which fits. The upper field (4) looks
+  like tens of seconds until parking mode, not a power-off timer.
+- **Parking mode.** Bit 7 of byte 11 of `55 72` is described as "park". Unconfirmed.
+- **Kick start.** Bit 6 of byte 4 is 0 and the app shows "off". Teverun's manual and the reference disagree on
+  whether that means pulling away with or without a push.
+- **Byte 15.** On a German Blade Mini the live voltage stands there. Here it was always 60.
 - **TCS.** The stock app has no such switch for this scooter, only "Safe Mode": "the vehicle will adjust
   certain parameters for enhanced safety". Which bits it changes, and whether TCS is among them, is
   unknown.
 - **Bytes 4 and 5 of `55 52`** follow the charge: 102 at 73 %, 90 at 65 %. They may be the remaining range
   in km.
-- Bytes 14 to 18 of `55 43`, and 5 and 16 of `55 73` (0, 67 or 57, and 0 or 124) have no known meaning.
+- **Bytes 2 to 5 of `55 73`** are described as average (or live) and maximum speed in tenths of km/h. Byte 5
+  read 0, 67 and 57 here, which is not the maximum of a ride at 35 km/h.
+- Bytes 14 to 18 of `55 43` and byte 16 of `55 73` (0 or 124) have no known meaning.
 
 ## Settings frame `AA 18` (not implemented)
 
-A payload byte left at `FF` means "no change". That works per byte, not per field, and several settings
-share a byte. Numbers in brackets are bits.
+Everything here comes from **one author** who tested another model. No independent project confirms it, and
+nothing is known about firmware 2.0.19. Numbers in brackets are bits.
+
+> **Do not rely on "`FF` means no change".** This file used to state it as a fact. The reference says so in its
+> text, but its code never does it: it fills every byte of this frame. The same author's analysis of the
+> Fighter Mini Pro firmware says that the controller stores what it gets without checking. If that holds here,
+> an `FF` would set 255 for the current, the voltage and the protection temperature at once.
 
 | Byte | Contents | Read from byte of `55 71` | Write |
 |---|---|---|---|
-| 2 | write mode: 0 normal, 2 immediate | | T-002 |
+| 2 | what is being written: 2 most settings, 5 traction control, 8 anti-theft; 0 is said to be ignored | | T-002 |
 | 3 | gear being written | 3 | T-002 |
-| 4 | cruise (0 to 2), ABS (3), start mode (6), rear motor (7) | 4 | T-004 |
-| 5, 6, 7 | pole pairs, wheel, protection temperature | 5, 6, 7 | **never** |
+| 4 | cruise (0 to 2), ABS (3), start mode (6), rear motor (7) | 4, **without the motor bit** | T-004 |
+| 5, 6, 7 | speed magnets or pole pairs, wheel, protection temperature | 5, 6, 7 | **never** |
 | 8 | EABS (high half), front start (low half) | 8, the high half seen on the scooter only | T-003 |
 | 9 | EABS (high half), rear start (low half) | 9 | T-003 |
-| 10 | described as the speed limit of the gear, [but not here](#the-owners-scooter) | 10 | **not while its meaning is unknown** |
-| 11 | speed limit, percent | 11 | T-002 |
+| 10 | the gear's own limit, [without a visible effect here](#the-owners-scooter) | 10 | **not while its meaning is unknown** |
+| 11 | general speed limit, percent | 11 | T-002 |
 | 12, 13 | front and rear current | 12, 13 | **never** |
-| 14, 15 | voltage code, nominal voltage | 15 | **never** |
+| 14, 15 | voltage code, nominal voltage | 14, 15 | **never** |
 | 16 | eco (0), miles (1), anti-theft (2), TCS (4) | 17 | T-004 |
-| 17 | dual motor (7), other bits undocumented | 16 | T-004 |
-| 18 | timers; the scooter is said to ignore them here | 18 | not planned |
+| 17 | cruise (0 to 2), ABS (3) and start mode (6) again, both motors (7) | 16, which reads 0 here | T-004 |
+| 18 | timers; a Fighter Mini Pro ignores them | 18 | not planned |
 
 Unsettled:
 
-- **Motor mode.** Written to bit 7 of bytes 4 and 17, but read from bit 3 of bytes 11 and 3 of
-  `55 72`. The source itself asks to verify this on a device. Reading is
+- **What the unchanged bytes must hold**: `FF` or the current values. If the stock app always sends all of them,
+  even the "never" bytes travel in every frame, with their old values. Whether this app may do the same is the
+  owner's decision, after [X4](experiments.md#x4-the-exact-bytes-of-the-stock-app).
+- **Motor mode.** Written to bit 7 of bytes 4 and 17, read from `55 72`. Here `55 71` shows 0 in both places while
+  the motors are on, so a frame copied from it would say "both motors off". Reading is
   [confirmed for all three modes](#the-owners-scooter), writing is not.
 - **Bytes 16 and 17 swap places** between the command and the answer.
-- **Gears.** Some units expect the frame repeated for gears 1 to 5 with about 200 ms between them.
-- **Country lock.** The controller may silently refuse some settings, so only reading back tells.
+- **Gears.** The reference sends one frame. It also says that the stock app repeats the write for gears 1 to 5, about
+  200 ms apart, on some units, and fills the gears it has not read from its own memory.
+- **Storage.** Whether a change survives a restart is unknown. The reference reports controllers that forget the
+  voltage, the start mode and the motor mode after days without power.
+- **Silent refusal.** Described for write mode 0, for German units and for whole firmware versions. Owners of the German
+  Ultra also saw values that were stored and had no effect. So reading back proves storage, not behaviour.
+
+## Commands to stay away from
+
+None of these may appear in the code, not even in a test that could reach a scooter. The firmware update uses
+**the same channel** as the settings, so avoiding a channel does not protect from it.
+
+| Frame | Described effect |
+|---|---|
+| `AA 04 …` | prepares a firmware update: erases |
+| any frame starting with `BB` | the update itself, 12 bytes: controller, battery or display |
+| `AA 1F …` | renames the scooter for good; on German units the name also switches the speed limit |
+| `AA 1B …` | speed lock of a modified firmware |
+| `AA 18` with write mode 8 | anti-theft: the motor is held until a phone connects |
+| `AA 02 …` | deep sleep |
+| `AA 03 …` | charge mode |
+| `AA 1A …`, `AA 1C …`, `AA 08 …` | custom key, clock, lights: harmless by description, not needed |
 
 ## Write rules
 
 1. Write only when the speed is 0 and the newest `55 71` and `55 72` are at most 2 s old.
-2. No write before a backup of the gear being changed has been saved.
+2. No write before a backup of **every** gear has been saved. Damage in a gear that is not active is invisible.
 3. Neighbours in a shared byte come from the newest frame **of the gear being written**, never from
    another gear, memory, a file or a profile. Anything may have changed since another gear was read:
-   the units did between two frames of the same backup.
-4. After each write, wait for a fresh frame and compare every setting, not only the changed one. On any
-   other difference stop, show it, and offer to put the old value back.
-5. The first try of a new field is one step, then back.
+   the units did between two frames of the same backup. **The two motor bits are the exception:** they come from
+   `55 72`, because `55 71` always shows 0 there.
+4. After each write, wait for two fresh frames of the same gear and compare every setting, not only the changed one.
+   On any other difference stop, show it, and offer to put the old value back. If a byte marked **never** has changed,
+   stop and restore nothing: the way that damaged it cannot be trusted to repair it.
+5. The first try of a new field is one step, then back. After it, read all gears.
 6. A profile is a chain of such single writes. It stops at the first failure and says what was applied.
+7. **Copy the stock app.** The first frame for a setting must equal, byte for byte, a frame recorded from the stock app
+   on this scooter, except for the new value and the CRC. Without such a recording there is no write.
+8. Write only to firmware 2.0.19 and a name starting with `T1`. After any change of either, back to reading.
+9. Offer only values that the stock app offers. Refuse if a byte to be written has an undocumented bit set.
+10. One write for one tap. No automatic retry: read first.

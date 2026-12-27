@@ -5,6 +5,17 @@ Newest first. The latest explicit owner decision wins. A replaced decision stays
 
 ## Owner decisions
 
+### R-012 - No firmware and no decompiling without asking (2026-12-27)
+Agents do not download or run firmware and do not decompile the stock app. If that looks like the only way to
+answer something, they say so and the owner decides. A Bluetooth recording of the stock app is private and is
+never committed.
+
+### R-011 - Only proof on this scooter justifies a write (2026-12-27)
+A wrong setting must never reach the scooter. Every claim about a setting carries its source, the model it is
+about and a level from L1 (confirmed on the owner's scooter) to L5 (a guess), and only L1 can justify a write.
+What is not proven is written down as unknown, contradictions stay visible, and nothing is carried over from
+another model silently: that is how the wrong "20 km/h" appeared (R-008).
+
 ### R-010 - Still read-only, and the motor switch stays (2026-12-27)
 Asked after every reading had been compared, the owner chose to keep the app read-only for now. T-001
 stays open. Switching motors stays among the settings the app should change, although they always ride
@@ -57,4 +68,7 @@ The owner did not pick these himself. Change them freely when there is a reason.
 | Foreign scripts and requests to other sites are blocked (CSP) | A bad dependency cannot quietly send scooter data out |
 | Works offline after the first visit | Parking places without signal |
 | Own implementation of the protocol | The reference app's license is noncommercial |
+| L1 for reading a setting does not count as L1 for writing it | Reading a byte shows where a value stands, not what a write does |
+| Anti-theft and settings missing from the stock app are never written | They can strand the rider and improve neither of the two reasons for the app |
+| No quotes from tr-lb-edition, only links to lines and a paraphrase | R-011 asks for a source, its license does not allow taking the text |
 | The owner merges pull requests | A merge changes the site used with the scooter |

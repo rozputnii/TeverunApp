@@ -28,13 +28,16 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 - scope: the first write path, with every one of the [write rules](protocol.md#write-rules)
 - ask the owner first: the lowest and the highest value and the step in the stock app. This app must not
   offer more
-- to find out: which write mode (0 or 2) stores the value, and whether it survives a restart of the
-  scooter
+- to find out first: the exact frame the stock app sends, the step, and whether the value survives a restart:
+  [X4 and X5](experiments.md#x4-the-exact-bytes-of-the-stock-app). Without that recording there is no write
+- the owner decides then: if the stock app always sends every byte, may this app send back the unchanged current
+  and voltage too? The rule "never write" was meant for new values
 - baseline for a test ride: gear 2 at 90 % with both motors reaches about 35 km/h on the flat
 - done when: the owner changes the limit by one step, sees it in the stock app and restores it
 
 ## T-003 - Write start strength and EABS
 - status: blocked by T-002
+- first: [X8 and X9](experiments.md#x8-eabs-one-step-down)
 - note: they share bytes, and EABS must be written to two of them. The stock app has one value for all
   gears; find out whether a change there reaches every gear, and do the same
 
@@ -42,9 +45,9 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 - status: blocked by T-002
 - note: they share bytes with cruise, ABS, eco, units and anti-theft; the bit positions of the motor
   mode are confirmed for reading, not for writing
-- find out first: whether this scooter has TCS at all. The stock app shows only "Safe Mode". The owner
-  switches it on there, copies a report of every gear, switches it off and copies another; the
-  difference shows what it changes and whether everything comes back
+- find out first: whether this scooter has TCS at all. Nothing found says that it does
+  ([settings.md](settings.md#abs-tcs-and-eco)). The stock app shows only "Safe Mode";
+  [X11](experiments.md#x11-safe-mode) shows what that changes and whether everything comes back
 - the owner wants the motor switch although they always ride with both motors on (R-010). It comes after
   the speed limit, start strength and EABS
 
@@ -64,6 +67,10 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 
 ## Done
 
+- T-008 (2026-12-27): a verified knowledge base of every setting, asked for by the owner:
+  [settings.md](settings.md), [sources.md](sources.md), [experiments.md](experiments.md), and
+  [protocol.md](protocol.md) corrected. Research only: no app code, nothing sent to the scooter. Six agents searched, a
+  seventh tried to refute the findings. No setting is proven for writing; the experiments are `NOT_RUN on the scooter`.
 - T-007 (2026-12-27): review of security, connection and diagnosis, asked for by the owner before the
   session with the scooter. The verdict tells apart silence, another protocol, a stopped stream and
   missing frames; a link lost on the way is no longer taken for a wrong device; Bluetooth that is off
