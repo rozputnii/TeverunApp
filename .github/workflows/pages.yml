@@ -1,4 +1,4 @@
-name: Перевірка й деплой
+name: Check and deploy
 
 on:
   push:

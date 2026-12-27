@@ -23,7 +23,7 @@ the same pull request, without being asked:
 |---|---|
 | a goal, a need, a limit, something they do not want | `docs/product.md` |
 | a choice between options, or a correction of yours | `docs/decisions.md`, as a new `R-nnn` |
-| a raw idea ("it would be nice if…") | `docs/ideas.md`, close to their words |
+| a raw idea ("it would be nice if…") | `docs/ideas.md`, translated, close to their meaning |
 | work they have agreed to | `docs/backlog.md`, as a `T-nnn` |
 | a fact seen on the real scooter | `docs/protocol.md`, marked `confirmed on the scooter` |
 
@@ -75,8 +75,10 @@ Look at the screenshots after a UI change. If Chrome is missing, report e2e as `
 
 ## Conventions
 
-- UI text in Ukrainian, informal "ти", sentence case. Code, comments, docs and commits in English;
-  ideas may stay in Ukrainian.
+- **Talk to the owner in Ukrainian. Write everything else in English**: docs, ideas, prompts, code,
+  comments, commits, pull requests. Translate what the owner says before recording it.
+- The app itself is in Ukrainian and English. Ukrainian copy uses the informal "ти"; both use sentence
+  case.
 - One branch per task, then a pull request into `main`. **The owner merges**: a merge deploys the site
   they use with the scooter.
 - The repository is public. Never commit backups (`*.teverun.json`), the scooter's name (it is its

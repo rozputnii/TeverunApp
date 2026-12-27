@@ -22,6 +22,10 @@ riding.
 
 Both ways: **one setting at a time** and **ready profiles in one tap**.
 
+## Languages
+
+The app is available in Ukrainian and English.
+
 ## Not chosen when offered
 
 - A riding dashboard, battery health, a trip log

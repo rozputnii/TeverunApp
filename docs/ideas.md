@@ -1,6 +1,6 @@
 # Ideas inbox
 
-Raw ideas from the owner, in any language, close to their words. Nothing here is agreed work: an idea
+Raw ideas from the owner, translated into English, close to their meaning. Nothing here is agreed work: an idea
 moves to [backlog.md](backlog.md) only after the owner accepts it. Agents never pick work from here.
 
 Statuses: new / discussing / moved (to T-nnn) / dropped.

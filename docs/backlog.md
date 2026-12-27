@@ -10,7 +10,16 @@ Work top to bottom. New items get the next free number.
   voltage and odometer with the scooter's display, save a backup, paste the report
 - the agent does: turn the masked report into a test fixture in `src/protocol/fixtures/`, fix what
   does not match, and record the findings in `docs/protocol.md`
-- done when: the verdict is "протокол підходить", the values match the display, and the owner says so
+- done when: the app says the protocol matches, the values match the display, and the owner says so
+
+- prompt for the session that picks this up:
+
+  ```
+  Continue with T-001 from docs/backlog.md. Reply to me in Ukrainian.
+  Report from the scooter:
+  <paste the report>
+  What matched the display and what did not: <short note>
+  ```
 
 ## T-002 - Write the speed limit of one gear
 - status: blocked by T-001

@@ -1,34 +1,42 @@
 # TeverunApp
 
-Сайт для налаштування Teverun Blade Mini Ultra через Web Bluetooth: без акаунта, хмари й сервера.
+A website for changing the settings of a Teverun Blade Mini Ultra over Web Bluetooth. No account, no
+cloud, no server.
 
-**Зараз (0.1): лише читання.** Підключається, перевіряє, чи самокат говорить відомим протоколом, показує налаштування кожної передачі й зберігає їх у файл. Єдине, що надсилається самокату, — привітання, без якого він не віддає даних.
+**Version 0.1 only reads.** It connects, checks that the scooter speaks the known protocol, shows the
+settings of each gear and saves them to a file. The only thing it sends is the greeting without which
+the scooter stays silent.
 
-Адреса: <https://rozputnii.github.io/TeverunApp/>. Працює в Chrome на Android; Firefox і браузери на iOS не мають Web Bluetooth.
+Open <https://rozputnii.github.io/TeverunApp/> in Chrome on Android. Firefox and iOS browsers have no
+Web Bluetooth.
 
-## Розробка
+## Development
 
 ```sh
 npm install
-npm run dev      # потрібен localhost або HTTPS, інакше Web Bluetooth недоступний
-npm run check    # тести, збірка й прогін у Chrome на фейковому самокаті
+npm run dev      # needs localhost or HTTPS, otherwise Web Bluetooth is unavailable
+npm run check    # tests, build and a run in Chrome against a fake scooter
 ```
 
-Без самоката: кнопка «Спробувати без самоката» запускає вигадані дані.
+The app has a demo mode, so no scooter is needed to try the interface.
 
-Деплой: кожен push у `main` через GitHub Actions. Один раз треба ввімкнути *Settings → Pages → Source: GitHub Actions*.
+Every push to `main` deploys through GitHub Actions. This needs *Settings → Pages → Source: GitHub
+Actions*, set once.
 
-## Документи
+## Documents
 
-- [docs/product.md](docs/product.md): навіщо застосунок і чого від нього треба
-- [docs/backlog.md](docs/backlog.md): що далі
-- [docs/decisions.md](docs/decisions.md): що вже вирішено
-- [docs/ideas.md](docs/ideas.md): сирі ідеї
-- [docs/protocol.md](docs/protocol.md): протокол самоката й правила запису
-- [AGENTS.md](AGENTS.md): правила для AI-агентів
+- [docs/product.md](docs/product.md): why the app exists and what it should do
+- [docs/backlog.md](docs/backlog.md): what comes next
+- [docs/decisions.md](docs/decisions.md): what is settled
+- [docs/ideas.md](docs/ideas.md): raw ideas
+- [docs/protocol.md](docs/protocol.md): the scooter protocol and the write rules
+- [AGENTS.md](AGENTS.md): rules for AI agents
 
-## Подяка
+## Credits
 
-Протокол описав автор [Laufbursche Edition](https://github.com/Laufbursche42/tr-lb-edition). Код тут написано з нуля за тим описом: той проєкт має ліцензію PolyForm Noncommercial, цей — MIT, тож звідти нічого не копіюємо.
+The protocol was described by the author of
+[Laufbursche Edition](https://github.com/Laufbursche42/tr-lb-edition). The code here is written from
+scratch from that description; nothing is copied, because that project is licensed under PolyForm
+Noncommercial and this one under MIT.
 
-Проєкт не пов'язаний із Teverun. Користуєшся на власний ризик.
+Not affiliated with Teverun. Use at your own risk.
