@@ -39,7 +39,7 @@
     async writeValueWithResponse(bytes) {
       fake.written.push(Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join(' '))
       fake.timer ??= setInterval(() => {
-        for (const f of stream()) {
+        for (const f of fake.mute ? [] : stream()) {
           notify.value = new DataView(f.buffer)
           notify.dispatchEvent(new Event('characteristicvaluechanged'))
         }
@@ -53,24 +53,36 @@
   const fake = {
     gear: 2,
     foreign: false,
+    mute: false,
+    /** Message of the NotFoundError that requestDevice should fail with. */
+    refusal: null,
     written: [],
     timer: null,
     drop() {
       clearInterval(fake.timer)
       fake.timer = null
+      device.gatt.connected = false
       device.dispatchEvent(new Event('gattserverdisconnected'))
     },
   }
   device.gatt = {
+    connected: false,
     disconnect: fake.drop,
-    connect: async () => ({
-      getPrimaryServices: async () => [
-        fake.foreign
-          ? { uuid: FOREIGN, getCharacteristics: async () => [] }
-          : { uuid: SERVICE, getCharacteristics: async () => [notify, write] },
-      ],
-    }),
+    connect: async () => {
+      device.gatt.connected = true
+      return {
+        getPrimaryServices: async () => [
+          fake.foreign
+            ? { uuid: FOREIGN, getCharacteristics: async () => [] }
+            : { uuid: SERVICE, getCharacteristics: async () => [notify, write] },
+        ],
+      }
+    },
   }
   window.fakeScooter = fake
-  Object.defineProperty(navigator, 'bluetooth', { configurable: true, value: { requestDevice: async () => device } })
+  const requestDevice = async () => {
+    if (fake.refusal) throw new DOMException(fake.refusal, 'NotFoundError')
+    return device
+  }
+  Object.defineProperty(navigator, 'bluetooth', { configurable: true, value: { requestDevice } })
 })()

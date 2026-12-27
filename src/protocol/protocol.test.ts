@@ -4,7 +4,7 @@ import { decodeControl, decodeDrive, decodeFaults, decodePack, decodeRide, speed
 import { DRIVE_FRAME, GEAR_FRAMES, RIDE_FRAME } from './fixtures/blade-mini-ultra'
 import { crc8, FrameSplitter, fromHex, handshakeFrame, isValidFrame, sealFrame, toHex } from './frame'
 import { applyFrame, emptyState, type ScooterState } from './state'
-import { judge, SILENCE_LIMIT_MS } from './verdict'
+import { judge, SILENCE_LIMIT_MS, type Traffic } from './verdict'
 
 /** Builds an incoming frame with the given bytes set and everything else zero. */
 function frame(id: number, bytes: Record<number, number>): Uint8Array {
@@ -45,13 +45,19 @@ describe('frames', () => {
     const splitter = new FrameSplitter()
     expect(splitter.push(Uint8Array.from([0x00, 0x55, ...a.slice(0, 7)]))).toEqual([])
     expect(splitter.push(Uint8Array.from([...a.slice(7), ...b]))).toEqual([a, b])
-    expect(splitter.dropped).toBe(2)
+    expect(splitter).toMatchObject({ received: 42, dropped: 2, unparsed: [0x00, 0x55] })
   })
 
   it('drops a frame with a damaged byte', () => {
     const f = demoFrames(1)[4]!.slice()
     f[10]! ^= 1
     expect(new FrameSplitter().push(f)).toEqual([])
+  })
+
+  it('keeps a reply too short to be a frame', () => {
+    const splitter = new FrameSplitter()
+    splitter.push(new TextEncoder().encode('ERROR'))
+    expect(splitter).toMatchObject({ received: 5, unparsed: [...new TextEncoder().encode('ERROR')] })
   })
 
   it('round-trips hex', () => {
@@ -92,7 +98,8 @@ describe('decoding', () => {
     [0b1000, 0b1000, 'dual'],
     [0, 0b1000, 'rear'],
     [0b1000, 0, 'front'],
-    [0, 0, 'unknown'],
+    [0, 0, 'none'],
+    [0b1000, 0x80, 'unknown'],
   ])('reads the motor mode from %i and %i as %s', (front, rear, mode) => {
     expect(decodeDrive(frame(0x72, { 3: front, 11: rear })).motorMode).toBe(mode)
   })
@@ -167,23 +174,55 @@ describe('state', () => {
 })
 
 describe('verdict', () => {
-  const later = SILENCE_LIMIT_MS + 1
+  const start: Traffic = { connectedMs: 0, quietMs: 0, received: 140, dropped: 0 }
+  const later: Traffic = { ...start, connectedMs: SILENCE_LIMIT_MS, received: 2000 }
 
-  it('accepts a healthy scooter', () => {
-    expect(judge(fold(demoFrames(1)), 0)).toEqual({ kind: 'ok' })
+  it('accepts a healthy scooter at once', () => {
+    expect(judge(fold(demoFrames(1)), start)).toEqual({ kind: 'ok' })
   })
 
   it('waits before calling the scooter silent', () => {
-    expect(judge(emptyState, 1000).kind).toBe('waiting')
-    expect(judge(emptyState, later).kind).toBe('silent')
+    expect(judge(emptyState, { ...start, received: 0 }).kind).toBe('waiting')
+    expect(judge(emptyState, { ...later, received: 0 }).kind).toBe('silent')
   })
 
-  it('notices missing settings', () => {
-    expect(judge(fold([demoFrames(1)[1]!]), later).kind).toBe('no-settings')
+  it('tells another protocol from silence', () => {
+    expect(judge(emptyState, later).kind).toBe('garbled')
+    // A frame or two that passed the CRC by chance, long ago.
+    const lucky = { ...later, dropped: 1960, quietMs: 2 * SILENCE_LIMIT_MS }
+    expect(judge(fold([demoFrames(1)[1]!]), lucky).kind).toBe('garbled')
   })
 
-  it('does not trust valid frames with impossible values', () => {
-    const state = fold([...demoFrames(1), frame(0x71, { 3: 1, 6: 90, 15: 61 })])
-    expect(judge(state, later)).toMatchObject({ kind: 'suspicious', problems: [expect.stringContaining('61 В')] })
+  it('notices that the stream has stopped', () => {
+    expect(judge(fold(demoFrames(1)), { ...later, quietMs: SILENCE_LIMIT_MS }).kind).toBe('stalled')
+  })
+
+  it('names the frames that never came', () => {
+    const only = (...ids: number[]) => fold(demoFrames(1).filter((f) => ids.includes(f[1]!)))
+    expect(judge(only(0x52), start).kind).toBe('waiting')
+    expect(judge(only(0x52), later)).toEqual({ kind: 'incomplete', missing: ['71', '72'] })
+    expect(judge(only(0x71, 0x72), later)).toEqual({ kind: 'incomplete', missing: ['52'] })
+  })
+
+  it.each([
+    ['an impossible nominal voltage', 0x71, { 3: 1, 6: 90, 15: 61 }, '61 В'],
+    ['a gear that does not exist', 0x71, { 3: 0, 6: 90, 15: 60 }, 'передача 0'],
+    ['an empty current field', 0x52, { 2: 0x02, 3: 0x76, 8: 87 }, 'струм'],
+    ['cells that do not add up to the pack', 0x53, { 14: 20, 15: 0x0f, 16: 0x50, 17: 0x0f, 18: 0x47 }, '20 комірок'],
+    ['no motor on', 0x72, {}, 'жоден мотор'],
+    ['cells in the wrong order', 0x53, { 14: 16, 15: 0x0f, 16: 0x47, 17: 0x0f, 18: 0x50 }, 'найслабша'],
+  ])('does not trust valid frames with %s', (_, id, bytes, problem) => {
+    const state = fold([...demoFrames(1), frame(id, bytes)])
+    expect(judge(state, later)).toMatchObject({ kind: 'suspicious', problems: [expect.stringContaining(problem)] })
+  })
+
+  it.each([0x00, 0xff])('does not mind cells that are not reported (%i)', (blank) => {
+    const cells = frame(0x53, Object.fromEntries([14, 15, 16, 17, 18].map((i) => [i, blank])))
+    expect(judge(fold([...demoFrames(1), cells]), later)).toEqual({ kind: 'ok' })
+  })
+
+  it('does not call the numbers wrong when only the motor mode is unknown', () => {
+    const state = fold([...demoFrames(1), fromHex(GEAR_FRAMES[1]!), fromHex(DRIVE_FRAME)])
+    expect(judge(state, later)).toEqual({ kind: 'partial' })
   })
 })

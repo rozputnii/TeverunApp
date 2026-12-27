@@ -4,6 +4,9 @@ const HINTS: Record<string, string> = {
   'no-service':
     'Самокат знайшовся, але знайомого сервісу на ньому немає. Скопіюй звіт: за ним видно, що самокат показує насправді.',
   'no-characteristics': 'Сервіс є, але канали в ньому інші. Скопіюй звіт, він покаже, які саме.',
+  unavailable: 'Увімкни Bluetooth і дозволь Chrome «Пристрої поблизу» в налаштуваннях Android, тоді спробуй ще раз.',
+  dropped:
+    "Самокат розірвав з'єднання, не надіславши налаштувань. Закрий застосунок Teverun, перезапусти самокат і спробуй ще раз.",
   failed: 'Закрий застосунок Teverun, перезапусти самокат і спробуй ще раз.',
 }
 
@@ -26,7 +29,7 @@ export function Home() {
         <section class="alert" role="alert">
           <h2>Не вдалося підключитися</h2>
           <p>{HINTS[failure.reason]}</p>
-          {failure.reason === 'failed' && <p class="fine">Відповідь Chrome: {failure.message}</p>}
+          {(failure.reason === 'failed' || failure.reason === 'unavailable') && <p class="fine">Відповідь Chrome: {failure.message}</p>}
           {services.value.length > 0 && (
             <button class="plain" onClick={copyReport}>
               Скопіювати звіт

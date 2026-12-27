@@ -2,6 +2,7 @@
 export const FRAME_SIZE = 20
 export const HEADER_IN = 0x55
 export const HEADER_OUT = 0xaa
+const SAMPLE_SIZE = 40
 
 /** CRC-8/ATM: poly 0x07, init 0x00, MSB-first, no reflection, no final XOR. */
 export function crc8(bytes: ArrayLike<number>, length = bytes.length): number {
@@ -48,10 +49,14 @@ export function handshakeFrame(): Uint8Array {
  */
 export class FrameSplitter {
   private buffer: number[] = []
+  /** Everything that arrived, valid or not: tells a silent scooter from one with another protocol. */
+  received = 0
   /** Bytes thrown away while looking for a valid frame. */
   dropped = 0
+  private noise: number[] = []
 
   push(chunk: Uint8Array): Uint8Array[] {
+    this.received += chunk.length
     this.buffer.push(...chunk)
     const frames: Uint8Array[] = []
     let start = 0
@@ -61,6 +66,7 @@ export class FrameSplitter {
         frames.push(candidate)
         start += FRAME_SIZE
       } else {
+        if (this.noise.length < SAMPLE_SIZE) this.noise.push(this.buffer[start]!)
         start++
         this.dropped++
       }
@@ -69,9 +75,16 @@ export class FrameSplitter {
     return frames
   }
 
+  /** The first bytes that made no frame, including a reply too short to be one. */
+  get unparsed(): number[] {
+    return [...this.noise, ...this.buffer].slice(0, SAMPLE_SIZE)
+  }
+
   reset() {
     this.buffer = []
+    this.received = 0
     this.dropped = 0
+    this.noise = []
   }
 }
 

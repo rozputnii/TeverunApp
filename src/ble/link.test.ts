@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { handshakeFrame } from '../protocol/frame'
-import { openLink, pickChannel, type LinkEvents } from './link'
+import { chooseScooter, openLink, pickChannel, type LinkEvents } from './link'
 import { ISSC_NOTIFY, ISSC_WRITE, OPTIONAL_SERVICES } from './uuids'
 
 const props = (...names: string[]) =>
@@ -60,11 +60,20 @@ function fakeScooter() {
   const service = { uuid: '49535343-fe7d-4ae5-8fa9-9fafd205e455', getCharacteristics: async () => [notify, write] }
   const device = new EventTarget() as EventTarget & { name: string; gatt: unknown }
   device.name = 'T2TEST'
-  device.gatt = {
-    connect: async () => ({ getPrimaryServices: async () => [service] }),
-    disconnect: vi.fn(() => device.dispatchEvent(new Event('gattserverdisconnected'))),
+  const gatt = {
+    connected: false,
+    connect: vi.fn(async () => {
+      gatt.connected = true
+      return { getPrimaryServices: async () => [service] }
+    }),
+    disconnect: vi.fn(() => drop()),
   }
-  return { device: device as unknown as BluetoothDevice, notify, write }
+  const drop = () => {
+    gatt.connected = false
+    device.dispatchEvent(new Event('gattserverdisconnected'))
+  }
+  device.gatt = gatt
+  return { device: device as unknown as BluetoothDevice, gatt, service, notify, write, drop }
 }
 
 describe('openLink', () => {
@@ -97,11 +106,76 @@ describe('openLink', () => {
   })
 
   it('stops greeting and reports once when the link drops', async () => {
-    const { device, write, seen, link } = await open()
-    device.dispatchEvent(new Event('gattserverdisconnected'))
+    const { drop, write, seen, link } = await open()
+    drop()
     link.close()
     await vi.advanceTimersByTimeAsync(20_000)
     expect(seen.onClosed).toHaveBeenCalledTimes(1)
     expect(write.written.length).toBe(1)
+  })
+
+  async function breakOff(prepare: (scooter: ReturnType<typeof fakeScooter>) => void) {
+    const scooter = fakeScooter()
+    const seen = events()
+    prepare(scooter)
+    const failure = openLink(scooter.device, seen).catch((error: unknown) => error)
+    await vi.advanceTimersByTimeAsync(1500)
+    return { ...scooter, seen, failure: await failure }
+  }
+
+  it('does not take a link lost during discovery for a wrong device', async () => {
+    const { service, seen, gatt, failure } = await breakOff(({ service, drop }) => {
+      service.getCharacteristics = async () => {
+        drop()
+        throw new DOMException('GATT Server is disconnected.', 'NetworkError')
+      }
+    })
+    expect(failure).toMatchObject({ reason: 'dropped' })
+    // What was found so far still goes to the report.
+    expect(seen.onServices).toHaveBeenCalledWith([{ uuid: service.uuid, characteristics: [] }])
+    expect(seen.onClosed).not.toHaveBeenCalled()
+    // The device is shared with the next attempt, which must not be cut off.
+    expect(gatt.disconnect).not.toHaveBeenCalled()
+  })
+
+  it('does not hand over a link lost during the greeting', async () => {
+    const { write, failure } = await breakOff(({ write, drop }) => {
+      write.writeValueWithResponse = async (bytes) => {
+        write.written.push(bytes)
+        drop()
+      }
+    })
+    expect(failure).toMatchObject({ reason: 'dropped' })
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(write.written.length).toBe(1)
+  })
+
+  it('leaves the device alone when the connection itself fails', async () => {
+    const { gatt, failure } = await breakOff(({ gatt }) => {
+      gatt.connect.mockRejectedValue(new DOMException('Connection attempt failed.', 'NetworkError'))
+    })
+    expect(failure).toMatchObject({ reason: 'failed', message: 'Connection attempt failed.' })
+    expect(gatt.disconnect).not.toHaveBeenCalled()
+  })
+
+  it('closes a connection it cannot use', async () => {
+    const { gatt, failure } = await breakOff(({ service }) => {
+      service.getCharacteristics = async () => []
+    })
+    expect(failure).toMatchObject({ reason: 'no-characteristics' })
+    expect(gatt.disconnect).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('chooseScooter', () => {
+  afterEach(() => void vi.unstubAllGlobals())
+
+  it.each([
+    ['User cancelled the requestDevice() chooser.', 'cancelled'],
+    ['Bluetooth adapter not available.', 'unavailable'],
+  ])('reads "%s" as %s', async (message, reason) => {
+    const requestDevice = async () => Promise.reject(new DOMException(message, 'NotFoundError'))
+    vi.stubGlobal('navigator', { bluetooth: { requestDevice } })
+    await expect(chooseScooter(false)).rejects.toMatchObject({ reason })
   })
 })

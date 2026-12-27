@@ -18,7 +18,7 @@ Work top to bottom, skipping what is blocked. New items get the next free number
   2. charge, voltage, odometer and the limits of the three gears compared with the display, and
      whether the display shows km or miles
   3. one report per motor mode: set front, rear and both in the stock app, close it, connect here and
-     copy the report each time. This settles the unknown bit; until then the verdict is "suspicious"
+     copy the report each time. This settles the unknown bit; until then the verdict is "partial"
 - done when: the app says the protocol matches, the values match the display, and the owner says so
 
 ## T-002 - Write the speed limit of one gear
@@ -55,5 +55,10 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 
 ## Done
 
+- T-007 (2026-12-27): review of security, connection and diagnosis, asked for by the owner before the
+  session with the scooter. The verdict tells apart silence, another protocol, a stopped stream and
+  missing frames; a link lost on the way is no longer taken for a wrong device; Bluetooth that is off
+  is explained; serials in undocumented frames are masked; requests to other sites are blocked.
+  Checked against a fake scooter only.
 - T-000 (2026-12-27): connection, diagnosis, reading, backup, masked report, demo, offline use, deploy.
   Checked against a fake scooter only.
