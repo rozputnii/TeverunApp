@@ -1,0 +1,339 @@
+/* Read outdoors, in the sun, one-handed: maximum contrast, big targets, no thin greys. */
+:root {
+  --sign: #0a4da3;
+  --sign-text: #ffffff;
+  --paper: #ffffff;
+  --concrete: #e4e9ed;
+  --asphalt: #1f272e;
+  --soft: #4a5660;
+  --link: #0a4da3;
+  --caution: #ffcd00;
+  --go: #0b7a4b;
+  color-scheme: light dark;
+  font-family: 'Overpass Variable', system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171d22;
+    --concrete: #2e3840;
+    --asphalt: #f1f4f6;
+    --soft: #b4bfc8;
+    --link: #8fc0ff;
+    --go: #4fcb94;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--paper);
+  color: var(--asphalt);
+}
+
+#app {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 0.6rem 0.6rem calc(6rem + env(safe-area-inset-bottom));
+}
+
+h2 {
+  font-size: 1.3rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+button {
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  min-height: 3.1rem;
+  padding: 0.5rem 1.1rem;
+  border: 0;
+  border-radius: 0.45rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--caution);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+/* Road direction sign: blue plate, white line just inside the edge. */
+.sign {
+  position: relative;
+  padding: 1.5rem 1.5rem 1.4rem;
+  border-radius: 0.9rem;
+  background: var(--sign);
+  color: var(--sign-text);
+}
+
+.sign::before {
+  content: '';
+  position: absolute;
+  inset: 0.35rem;
+  border: 3px solid currentColor;
+  border-radius: 0.65rem;
+  pointer-events: none;
+}
+
+.sign h1 {
+  font-size: clamp(1.9rem, 9.5vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.sign p {
+  margin-top: 0.35rem;
+  font-size: 1.1rem;
+}
+
+.sign .demo {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 0.3rem;
+  background: var(--caution);
+  color: #1f272e;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.sign-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+
+.sign-actions:empty {
+  display: none;
+}
+
+.sign-actions button {
+  flex: 1 1 auto;
+  background: var(--sign-text);
+  color: var(--sign);
+}
+
+.sign-actions .quiet {
+  background: transparent;
+  color: var(--sign-text);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+main {
+  padding: 0 0.6rem;
+}
+
+section {
+  padding: 1.5rem 0;
+}
+
+section + section {
+  border-top: 2px solid var(--concrete);
+}
+
+section > * + * {
+  margin-top: 0.7rem;
+}
+
+ul {
+  padding-left: 1.2rem;
+}
+
+li + li {
+  margin-top: 0.35rem;
+}
+
+.fine {
+  font-size: 0.95rem;
+  color: var(--soft);
+}
+
+.stack {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.plain {
+  width: 100%;
+  background: var(--concrete);
+  text-align: left;
+}
+
+.primary {
+  width: 100%;
+  background: var(--sign);
+  color: var(--sign-text);
+}
+
+.alert,
+.good {
+  margin: 1.2rem 0 0;
+  padding: 1rem 0 1.4rem 1rem;
+  border-left: 0.5rem solid var(--caution);
+}
+
+.good {
+  border-left-color: var(--go);
+}
+
+.alert + section,
+.good + section {
+  border-top: 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.55rem 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--concrete);
+}
+
+.row dd {
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.gears {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.gears button {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  text-align: center;
+}
+
+.track {
+  display: flex;
+  align-items: flex-end;
+  height: 9.5rem;
+  border-radius: 0.45rem;
+  background: var(--concrete);
+  overflow: hidden;
+}
+
+.gears button:disabled .track {
+  background: repeating-linear-gradient(-45deg, var(--concrete) 0 6px, transparent 6px 12px);
+}
+
+.bar {
+  width: 100%;
+  padding-top: 0.25rem;
+  overflow: hidden;
+  background: var(--soft);
+  color: var(--paper);
+  font-size: 1.15rem;
+  line-height: 1.1;
+  transition: height 0.35s ease-out;
+}
+
+.gears button[aria-pressed='true'] .bar {
+  background: var(--sign);
+  color: var(--sign-text);
+}
+
+.gear-name {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.gears button:disabled .gear-name {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.gear-now {
+  display: block;
+  min-height: 1.3rem;
+  font-size: 0.9rem;
+  line-height: 1.3rem;
+  font-weight: 700;
+  color: var(--link);
+}
+
+.frames > div + div {
+  margin-top: 0.8rem;
+}
+
+.frames dt {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.frames dd {
+  font-size: 0.95rem;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+nav {
+  position: fixed;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 0.6rem env(safe-area-inset-bottom);
+  background: var(--paper);
+  border-top: 2px solid var(--concrete);
+}
+
+nav button {
+  flex: 0 1 17rem;
+  min-height: 3.6rem;
+  background: none;
+  border-radius: 0;
+  border-top: 5px solid transparent;
+  color: var(--soft);
+}
+
+nav button[aria-current='page'] {
+  color: var(--link);
+  border-top-color: var(--link);
+}
+
+.notice {
+  position: fixed;
+  inset: auto 0.9rem calc(4.6rem + env(safe-area-inset-bottom));
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 0.8rem 1.1rem;
+  border-radius: 0.45rem;
+  background: var(--asphalt);
+  color: var(--paper);
+  font-weight: 700;
+}
+
+.notice:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+}

@@ -1,0 +1,65 @@
+import { bluetoothSupported, busy, connect, connectDemo, copyReport, error, services } from './store'
+
+const HINTS: Record<string, string> = {
+  'no-service':
+    'Самокат знайшовся, але знайомого сервісу на ньому немає. Скопіюй звіт: за ним видно, що самокат показує насправді.',
+  'no-characteristics': 'Сервіс є, але канали в ньому інші. Скопіюй звіт, він покаже, які саме.',
+  failed: 'Закрий застосунок Teverun, перезапусти самокат і спробуй ще раз.',
+}
+
+export function Home() {
+  if (!bluetoothSupported) {
+    return (
+      <section>
+        <h2>Відкрий у Chrome на Android</h2>
+        <p>Firefox і браузери на iPhone не дають сайтам доступу до Bluetooth. Подивитися застосунок можна й тут, у демо.</p>
+        <button class="plain" onClick={connectDemo}>
+          Відкрити демо
+        </button>
+      </section>
+    )
+  }
+  const failure = error.value
+  return (
+    <>
+      {failure && (
+        <section class="alert" role="alert">
+          <h2>Не вдалося підключитися</h2>
+          <p>{HINTS[failure.reason]}</p>
+          {failure.reason === 'failed' && <p class="fine">Відповідь Chrome: {failure.message}</p>}
+          {services.value.length > 0 && (
+            <button class="plain" onClick={copyReport}>
+              Скопіювати звіт
+            </button>
+          )}
+        </section>
+      )}
+      <section>
+        <h2>Перед підключенням</h2>
+        <ul>
+          <li>Увімкни самокат і стань поруч.</li>
+          <li>Закрий застосунок Teverun: поки він підключений, самокат може не з'явитися у списку.</li>
+          <li>Увімкни Bluetooth і дозволь Chrome шукати пристрої поблизу.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Що застосунок робить із самокатом</h2>
+        <p>
+          Лише читає. Єдине, що він надсилає, — привітання, без якого самокат не віддає даних. Налаштування ця версія не
+          змінює.
+        </p>
+      </section>
+      <section>
+        <h2>Інші способи</h2>
+        <div class="stack">
+          <button class="plain" disabled={busy.value} onClick={() => connect({ showAll: true })}>
+            Самоката немає у списку: показати всі пристрої
+          </button>
+          <button class="plain" disabled={busy.value} onClick={connectDemo}>
+            Спробувати без самоката
+          </button>
+        </div>
+      </section>
+    </>
+  )
+}

@@ -1,0 +1,90 @@
+import { speedKmh } from '../protocol/decode'
+import type { Verdict } from '../protocol/verdict'
+import { maskName } from '../report'
+import { copyReport, name, scooter, services, verdict } from './store'
+import { Row } from './Settings'
+
+function explain(v: Verdict): string {
+  switch (v.kind) {
+    case 'waiting':
+      return 'Збираємо перші пакети, це займає до десяти секунд.'
+    case 'silent':
+      return 'Сервіс є, але даних немає. Закрий застосунок Teverun, перезапусти самокат і підключись ще раз.'
+    case 'no-settings':
+      return 'Пакети правильні, але бракує тих, де лежать налаштування. Скопіюй звіт, щоб розібратися.'
+    case 'suspicious':
+      return `Формат той самий, але значення не сходяться: ${v.problems.join('; ')}.`
+    case 'ok':
+      return 'Пакети проходять перевірку, а числа в них правдоподібні. Порівняй їх з екраном самоката.'
+  }
+}
+
+export function Diagnostics() {
+  const { pack, cells, ride, versions, drive, common, faults, frames } = scooter.value
+  return (
+    <>
+      <section class={verdict.value.kind === 'ok' ? 'good' : verdict.value.kind === 'waiting' ? '' : 'alert'}>
+        <h2>Чи підходить протокол</h2>
+        <p>{explain(verdict.value)}</p>
+        <button class="primary" onClick={copyReport}>
+          Скопіювати звіт
+        </button>
+        <p class="fine">Номер рами й серійник батареї у звіт не потрапляють.</p>
+      </section>
+
+      <section>
+        <h2>Звір з екраном самоката</h2>
+        <dl>
+          <Row label="Заряд">{pack ? `${pack.soc} %` : 'немає даних'}</Row>
+          <Row label="Напруга">{pack ? `${pack.voltage} В` : 'немає даних'}</Row>
+          <Row label="Пробіг">{ride ? `${ride.odometerKm} км` : 'немає даних'}</Row>
+          <Row label="Швидкість">
+            {drive && common ? `${speedKmh(drive.speedRaw, common.wheel).toFixed(0)} км/год` : 'немає даних'}
+          </Row>
+          <Row label="Комірки, мін. і макс.">
+            {cells ? `${cells.minCellMv} і ${cells.maxCellMv} мВ` : 'немає даних'}
+          </Row>
+          <Row label="Цикли заряду">{cells ? cells.cycles : 'немає даних'}</Row>
+          <Row label="Помилки">
+            {!faults ? 'немає даних' : faults.length === 0 ? 'Немає' : faults.map((f) => `№${f.index} (рівень ${f.severity})`).join(', ')}
+          </Row>
+          <Row label="Прошивка">{versions?.software ?? 'немає даних'}</Row>
+          <Row label="Назва">{maskName(name.value)}</Row>
+        </dl>
+      </section>
+
+      <section>
+        <h2>Пакети</h2>
+        {Object.keys(frames).length === 0 && <p>Поки що жодного.</p>}
+        <dl class="frames">
+          {Object.entries(frames)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([id, f]) => (
+              <div key={id}>
+                <dt>
+                  {id}, отримано {f.count}
+                </dt>
+                <dd>{f.lastHex}</dd>
+              </div>
+            ))}
+        </dl>
+      </section>
+
+      <section>
+        <h2>Сервіси Bluetooth</h2>
+        <dl class="frames">
+          {services.value.map((s) => (
+            <div key={s.uuid}>
+              <dt>{s.uuid}</dt>
+              {s.characteristics.map((c) => (
+                <dd key={c.uuid}>
+                  {c.uuid} ({c.properties.join(', ')})
+                </dd>
+              ))}
+            </div>
+          ))}
+        </dl>
+      </section>
+    </>
+  )
+}
