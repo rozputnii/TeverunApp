@@ -1,8 +1,10 @@
 import { speedKmh } from '../protocol/decode'
 import type { Verdict } from '../protocol/verdict'
-import { maskName } from '../report'
-import { copyReport, name, scooter, services, verdict } from './store'
+import { maskFrame, maskName } from '../privacy'
+import { copyReport, name, scooter, services, traffic, verdict } from './store'
 import { Row } from './Settings'
+
+const TONE: Partial<Record<Verdict['kind'], string>> = { ok: 'good', waiting: '', partial: '' }
 
 function explain(v: Verdict): string {
   switch (v.kind) {
@@ -10,10 +12,16 @@ function explain(v: Verdict): string {
       return 'Збираємо перші пакети, це займає до десяти секунд.'
     case 'silent':
       return 'Сервіс є, але даних немає. Закрий застосунок Teverun, перезапусти самокат і підключись ще раз.'
-    case 'no-settings':
-      return 'Пакети правильні, але бракує тих, де лежать налаштування. Скопіюй звіт, щоб розібратися.'
+    case 'garbled':
+      return 'Самокат щось надсилає, але майже нічого з цього не схоже на відомий протокол. Скопіюй звіт, щоб розібратися.'
+    case 'stalled':
+      return "Дані йшли й зупинилися, числа нижче вже застарілі. Від'єднайся, перезапусти самокат і підключись ще раз."
+    case 'incomplete':
+      return `Пакети правильні, але бракує потрібних: ${v.missing.join(', ')}. Скопіюй звіт, щоб розібратися.`
     case 'suspicious':
       return `Формат той самий, але значення не сходяться: ${v.problems.join('; ')}.`
+    case 'partial':
+      return 'Пакети й числа сходяться, лише режим моторів самокат позначає не так, як в описі. Порівняй решту з екраном самоката.'
     case 'ok':
       return 'Пакети проходять перевірку, а числа в них правдоподібні. Порівняй їх з екраном самоката.'
   }
@@ -23,7 +31,7 @@ export function Diagnostics() {
   const { pack, cells, ride, versions, drive, common, faults, frames } = scooter.value
   return (
     <>
-      <section class={verdict.value.kind === 'ok' ? 'good' : verdict.value.kind === 'waiting' ? '' : 'alert'}>
+      <section class={TONE[verdict.value.kind] ?? 'alert'}>
         <h2>Чи підходить протокол</h2>
         <p>{explain(verdict.value)}</p>
         <button class="primary" onClick={copyReport}>
@@ -48,6 +56,9 @@ export function Diagnostics() {
           <Row label="Помилки">
             {!faults ? 'немає даних' : faults.length === 0 ? 'Немає' : faults.map((f) => `№${f.index} (рівень ${f.severity})`).join(', ')}
           </Row>
+          <Row label="Нерозпізнані байти">
+            {traffic.value.dropped} з {traffic.value.received}
+          </Row>
           <Row label="Прошивка">{versions?.software ?? 'немає даних'}</Row>
           <Row label="Назва">{maskName(name.value)}</Row>
         </dl>
@@ -64,7 +75,7 @@ export function Diagnostics() {
                 <dt>
                   {id}, отримано {f.count}
                 </dt>
-                <dd>{f.lastHex}</dd>
+                <dd>{maskFrame(id, f.lastHex)}</dd>
               </div>
             ))}
         </dl>

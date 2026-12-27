@@ -3,7 +3,8 @@ const u16 = (f: Uint8Array, i: number) => (f[i]! << 8) | f[i + 1]!
 const tenths = (raw: number) => Math.round(raw) / 10
 
 export type Cruise = 'off' | 'auto' | 'manual'
-export type MotorMode = 'dual' | 'rear' | 'front' | 'unknown'
+/** `none`: no motor is marked as on. `unknown`: marked in a way the description does not cover. */
+export type MotorMode = 'dual' | 'rear' | 'front' | 'none' | 'unknown'
 
 /** Values the scooter keeps separately for every gear. */
 export interface GearSettings {
@@ -82,7 +83,7 @@ export interface Drive {
 function decodeMotorMode(front: number, rear: number): MotorMode {
   if ((front | rear) & ~0x08) return 'unknown'
   if (front && rear) return 'dual'
-  return rear ? 'rear' : front ? 'front' : 'unknown'
+  return rear ? 'rear' : front ? 'front' : 'none'
 }
 
 export function decodeDrive(f: Uint8Array): Drive {

@@ -24,7 +24,7 @@ export interface Link {
 
 export class LinkError extends Error {
   constructor(
-    readonly reason: 'cancelled' | 'no-service' | 'no-characteristics' | 'failed',
+    readonly reason: 'cancelled' | 'unavailable' | 'no-service' | 'no-characteristics' | 'dropped' | 'failed',
     message: string,
   ) {
     super(message)
@@ -48,32 +48,47 @@ export async function chooseScooter(showAll: boolean): Promise<BluetoothDevice> 
           },
     )
   } catch (error) {
+    // Chrome uses NotFoundError both for a closed chooser and for Bluetooth that is off or not
+    // permitted. Only the first is the rider's own choice; the message is the only difference.
     if (error instanceof DOMException && error.name === 'NotFoundError') {
-      throw new LinkError('cancelled', 'Самокат не вибрано')
+      throw /cancel/i.test(error.message)
+        ? new LinkError('cancelled', 'Самокат не вибрано')
+        : new LinkError('unavailable', error.message)
     }
     throw new LinkError('failed', describe(error))
   }
 }
 
+/**
+ * Connects, finds the channel and starts greeting. A link that breaks on the way is an error of this
+ * call; `onClosed` is only for a link that was handed over.
+ */
 export async function openLink(device: BluetoothDevice, events: LinkEvents): Promise<Link> {
   const gatt = device.gatt
   if (!gatt) throw new LinkError('failed', 'Пристрій не підтримує GATT')
 
   let timer: ReturnType<typeof setInterval> | undefined
+  let connected = false
   let closed = false
+  let handedOver = false
   const finish = () => {
     if (closed) return
     closed = true
     clearInterval(timer)
     device.removeEventListener('gattserverdisconnected', finish)
-    events.onClosed()
+    if (handedOver) events.onClosed()
+  }
+  const assertAlive = () => {
+    if (closed || !gatt.connected) throw new LinkError('dropped', "Самокат розірвав з'єднання")
   }
 
   try {
     events.onStage('connecting')
     const server = await gatt.connect()
+    connected = true
     device.addEventListener('gattserverdisconnected', finish)
     await sleep(SETTLE_MS)
+    assertAlive()
 
     events.onStage('discovering')
     const services = await server.getPrimaryServices().catch((error: unknown) => {
@@ -89,6 +104,8 @@ export async function openLink(device: BluetoothDevice, events: LinkEvents): Pro
       })
     }
     events.onServices(found.map((f) => f.info))
+    // A link lost halfway leaves services without characteristics, which looks like a wrong device.
+    assertAlive()
 
     const channel = pickChannel(found.map((f) => ({ uuid: f.info.uuid, chars: f.chars })))
     channel.notify.addEventListener('characteristicvaluechanged', () => {
@@ -104,9 +121,10 @@ export async function openLink(device: BluetoothDevice, events: LinkEvents): Pro
       else await channel.write.writeValueWithoutResponse(frame)
     }
     await greet()
+    assertAlive()
     // A missed keep-alive is not fatal: the next one follows, and a dead link reports itself.
     timer = setInterval(() => void greet().catch(() => undefined), HANDSHAKE_EVERY_MS)
-    if (closed) clearInterval(timer)
+    handedOver = true
 
     return {
       name: device.name ?? '',
@@ -116,11 +134,13 @@ export async function openLink(device: BluetoothDevice, events: LinkEvents): Pro
       },
     }
   } catch (error) {
-    clearInterval(timer)
-    device.removeEventListener('gattserverdisconnected', finish)
-    closed = true
-    gatt.disconnect()
-    throw error instanceof LinkError ? error : new LinkError('failed', describe(error))
+    // The device object is shared between attempts, so only a link that this call still holds is
+    // closed: anything more could cut a newer one.
+    const dropped = connected && (closed || !gatt.connected)
+    finish()
+    if (connected && !dropped) gatt.disconnect()
+    if (error instanceof LinkError) throw error
+    throw new LinkError(dropped ? 'dropped' : 'failed', describe(error))
   }
 }
 

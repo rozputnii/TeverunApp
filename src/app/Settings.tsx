@@ -4,7 +4,7 @@ import type { Cruise, GearSettings, MotorMode } from '../protocol/decode'
 import { expectedGears, gearLabel } from './gears'
 import { name, saveBackup, scooter } from './store'
 
-const MOTORS: Record<MotorMode, string> = { dual: 'Обидва', rear: 'Задній', front: 'Передній', unknown: 'Не розпізнано' }
+const MOTORS: Record<MotorMode, string> = { dual: 'Обидва', rear: 'Задній', front: 'Передній', none: 'Жодного', unknown: 'Не розпізнано' }
 const CRUISE: Record<Cruise, string> = { off: 'Вимкнено', auto: 'Автоматичний', manual: 'Ручний' }
 const onOff = (value: boolean) => (value ? 'Увімкнено' : 'Вимкнено')
 
@@ -57,6 +57,7 @@ export function Settings() {
         <button class="primary" onClick={saveBackup}>
           Зберегти бекап
         </button>
+        <p class="fine">У файлі є повний номер самоката. Для публічних місць бери звіт із діагностики.</p>
       </section>
 
       <section>

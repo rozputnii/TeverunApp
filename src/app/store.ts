@@ -18,10 +18,22 @@ export const demo = signal(false)
 export const lastDataAt = signal<Date | null>(null)
 export const notice = signal<string | null>(null)
 
-const connectedFor = signal(0)
-const dropped = signal(0)
+/** Bytes received, and those of them that made no valid frame. */
+export const traffic = signal({ received: 0, dropped: 0 })
+const startedAt = signal(0)
+/** Ticks once a second while online, and stands still afterwards. */
+const now = signal(0)
 
-export const verdict = computed(() => judge(scooter.value, connectedFor.value))
+export const verdict = computed(() => {
+  const connectedMs = now.value - startedAt.value
+  const online = phase.value === 'online'
+  return judge(scooter.value, {
+    connectedMs,
+    // After a disconnect the silence is expected, so the verdict goes back to what was read.
+    quietMs: online ? now.value - (lastDataAt.value?.getTime() ?? startedAt.value) : 0,
+    ...traffic.value,
+  })
+})
 export const hasData = computed(() => scooter.value.common !== null)
 export const busy = computed(() => ['choosing', 'connecting', 'discovering', 'greeting'].includes(phase.value))
 export const bluetoothSupported = typeof navigator !== 'undefined' && 'bluetooth' in navigator
@@ -44,8 +56,8 @@ function begin(isDemo: boolean): LinkEvents {
     error.value = null
     demo.value = isDemo
     lastDataAt.value = null
-    connectedFor.value = 0
-    dropped.value = 0
+    startedAt.value = now.value = 0
+    traffic.value = { received: 0, dropped: 0 }
   })
   return {
     onStage(stage) {
@@ -58,7 +70,7 @@ function begin(isDemo: boolean): LinkEvents {
       if (!current()) return
       const frames = splitter.push(chunk)
       batch(() => {
-        dropped.value = splitter.dropped
+        traffic.value = { received: splitter.received, dropped: splitter.dropped }
         if (frames.length === 0) return
         scooter.value = frames.reduce(applyFrame, scooter.value)
         lastDataAt.value = new Date()
@@ -67,15 +79,22 @@ function begin(isDemo: boolean): LinkEvents {
     onClosed() {
       if (!current()) return
       stopClock()
+      const dropped = link !== null
       link = null
-      phase.value = hasData.value ? 'lost' : 'idle'
+      batch(() => {
+        phase.value = hasData.value ? 'lost' : 'idle'
+        // With data on screen the headline says it all; otherwise the rider would land on the start
+        // screen without a word.
+        if (dropped && !hasData.value) error.value = new LinkError('dropped', "Самокат розірвав з'єднання")
+      })
     },
   }
 }
 
 function startClock() {
-  const startedAt = Date.now()
-  clock = setInterval(() => (connectedFor.value = Date.now() - startedAt), 1000)
+  startedAt.value = now.value = Date.now()
+  clearInterval(clock)
+  clock = setInterval(() => (now.value = Date.now()), 1000)
   void keepScreenOn()
 }
 
@@ -88,7 +107,9 @@ function stopClock() {
 /** Chrome freezes a page behind a dark screen and the scooter then stops talking. */
 async function keepScreenOn() {
   try {
-    wakeLock = (await navigator.wakeLock?.request('screen')) ?? null
+    const lock = (await navigator.wakeLock?.request('screen')) ?? null
+    if (phase.value === 'online') wakeLock = lock
+    else void lock?.release()
   } catch {
     wakeLock = null
   }
@@ -133,7 +154,12 @@ export function connectDemo() {
 }
 
 export function disconnect() {
-  if (link) return link.close()
+  if (link) {
+    // Forgotten first: a link that closes while still held here was dropped by the scooter.
+    const ending = link
+    link = null
+    return ending.close()
+  }
   attempt++
   device?.gatt?.disconnect()
   phase.value = 'idle'
@@ -174,7 +200,10 @@ export async function copyReport() {
     services: services.value,
     state: scooter.value,
     verdict: verdict.value,
-    dropped: dropped.value,
+    phase: phase.value,
+    received: splitter.received,
+    dropped: splitter.dropped,
+    unparsed: splitter.unparsed,
     error: error.value?.message ?? null,
     appVersion: __APP_VERSION__,
   })

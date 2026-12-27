@@ -14,10 +14,16 @@ function headline(v: Verdict): string {
       return 'Підключено, слухаємо дані'
     case 'silent':
       return 'Підключено, але самокат мовчить'
-    case 'no-settings':
+    case 'garbled':
+      return 'Дані йдуть, але в іншому форматі'
+    case 'stalled':
+      return 'Підключено, але дані зупинилися'
+    case 'incomplete':
       return 'Дані йдуть, але не всі'
     case 'suspicious':
       return 'Дані йдуть, але числа дивні'
+    case 'partial':
+      return 'Підключено, невідомий лише режим моторів'
     case 'ok':
       return 'Підключено, протокол підходить'
   }

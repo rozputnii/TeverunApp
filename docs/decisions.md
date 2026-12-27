@@ -40,6 +40,7 @@ The owner did not pick these himself. Change them freely when there is a reason.
 | Chrome on Android only | Web Bluetooth does not exist in Firefox or on iOS |
 | Hardware limits are never written | A mistake there can burn the controller or kill the battery |
 | Look of a road direction sign, light and dark | Readable in the sun, large targets for one hand |
+| Foreign scripts and requests to other sites are blocked (CSP) | A bad dependency cannot quietly send scooter data out |
 | Works offline after the first visit | Parking places without signal |
 | Own implementation of the protocol | The reference app's license is noncommercial |
 | The owner merges pull requests | A merge changes the site used with the scooter |

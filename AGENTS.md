@@ -71,6 +71,7 @@ Look at the screenshots after a UI change. If Chrome is missing, report e2e as `
 - `src/protocol/`: frames, CRC, decoding, state, verdict. Pure functions, no DOM, no Bluetooth.
 - `src/ble/`: the Web Bluetooth link and the demo scooter.
 - `src/app/`: screens and state (Preact with signals). `src/backup.ts`, `src/report.ts`: exports.
+  `src/privacy.ts`: what is masked in the report and on the diagnostics screen.
 - `e2e/`: browser check with a fake `navigator.bluetooth`.
 
 ## Conventions
