@@ -4,7 +4,7 @@ import type { Cruise, GearSettings, MotorMode } from '../protocol/decode'
 import { expectedGears, gearLabel } from './gears'
 import { name, saveBackup, scooter } from './store'
 
-const MOTORS: Record<MotorMode, string> = { dual: 'Обидва', rear: 'Задній', front: 'Передній', none: 'Жодного', unknown: 'Не розпізнано' }
+const MOTORS: Record<MotorMode, string> = { dual: 'Обидва', rear: 'Задній', front: 'Передній', none: 'Жодного' }
 const CRUISE: Record<Cruise, string> = { off: 'Вимкнено', auto: 'Автоматичний', manual: 'Ручний' }
 const onOff = (value: boolean) => (value ? 'Увімкнено' : 'Вимкнено')
 
@@ -38,7 +38,7 @@ export function Settings() {
       <section>
         <h2>Для всіх передач</h2>
         <dl>
-          <Row label="Мотори">{MOTORS[drive?.motorMode ?? 'unknown']}</Row>
+          <Row label="Мотори">{drive ? MOTORS[drive.motorMode] : 'немає даних'}</Row>
           <Row label="Контроль тяги (TCS)">{onOff(common.tractionControl)}</Row>
           <Row label="ABS">{onOff(common.abs)}</Row>
           <Row label="Загальний ліміт">{common.mainSpeedLimit} км/год</Row>

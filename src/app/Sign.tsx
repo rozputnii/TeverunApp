@@ -22,8 +22,6 @@ function headline(v: Verdict): string {
       return 'Дані йдуть, але не всі'
     case 'suspicious':
       return 'Дані йдуть, але числа дивні'
-    case 'partial':
-      return 'Підключено, невідомий лише режим моторів'
     case 'ok':
       return 'Підключено, протокол підходить'
   }

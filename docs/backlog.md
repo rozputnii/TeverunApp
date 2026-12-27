@@ -10,12 +10,12 @@ Work top to bottom, skipping what is blocked. New items get the next free number
   voltage and odometer with the scooter's display, save a backup, paste the report
 - the agent does: turn the masked report into a test fixture in `src/protocol/fixtures/`, fix what
   does not match, and record the findings in `docs/protocol.md`
-- done so far (2026-12-27): a backup and two reports are fixtures. Gears, motor mode (front, both),
+- done so far (2026-12-27): a backup and three reports are fixtures. Gears, all three motor modes,
   units, charge, odometer and the overall limit agree with the display or the stock app, see
   [protocol.md](protocol.md#the-owners-scooter). Voltage cannot be compared: this scooter does not send
   it
-- still needed from the owner: one report with the rear motor only, taken with the version that no
-  longer reads empty battery fields. It should say `verdict: ok`
+- still needed from the owner: connect with the current version, see that it says "протокол підходить",
+  and say that T-001 is done
 - done when: the app says the protocol matches, the values match the display, and the owner says so
 
 ## T-002 - Write the speed limit of one gear
@@ -34,8 +34,10 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 ## T-004 - Write motor mode and TCS
 - status: blocked by T-002
 - note: they share bytes with cruise, ABS, eco, units and anti-theft; the bit positions of the motor
-  mode are confirmed for reading "front only" and "both", not for writing. The stock app shows no TCS
-  for this scooter, only "Safe Mode"; find out first whether TCS exists here
+  mode are confirmed for reading, not for writing
+- find out first: whether this scooter has TCS at all. The stock app shows only "Safe Mode". The owner
+  switches it on there, copies a report of every gear, switches it off and copies another; the
+  difference shows what it changes and whether everything comes back
 
 ## T-005 - Profiles
 - status: needs-grill, blocked by T-002

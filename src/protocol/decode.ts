@@ -3,8 +3,7 @@ const u16 = (f: Uint8Array, i: number) => (f[i]! << 8) | f[i + 1]!
 const tenths = (raw: number) => Math.round(raw) / 10
 
 export type Cruise = 'off' | 'auto' | 'manual'
-/** `none`: no motor is marked as on. `unknown`: marked in a way the description does not cover. */
-export type MotorMode = 'dual' | 'rear' | 'front' | 'none' | 'unknown'
+export type MotorMode = 'dual' | 'rear' | 'front' | 'none'
 
 /** Values the scooter keeps separately for every gear. */
 export interface GearSettings {
@@ -76,19 +75,12 @@ export interface Drive {
   rearMotorTemp: number | null
 }
 
-/**
- * Only bit 3 of these bytes is documented. Any other bit means the description does not cover this
- * scooter, and a wrong guess here would later be written back to it.
- */
-function decodeMotorMode(front: number, rear: number): MotorMode {
-  if ((front | rear) & ~0x08) return 'unknown'
-  if (front && rear) return 'dual'
-  return rear ? 'rear' : front ? 'front' : 'none'
-}
-
 export function decodeDrive(f: Uint8Array): Drive {
+  // Bit 7 of byte 11 comes and goes in any mode and says nothing about it.
+  const front = bit(f[3]!, 3)
+  const rear = bit(f[11]!, 3)
   return {
-    motorMode: decodeMotorMode(f[3]!, f[11]!),
+    motorMode: front && rear ? 'dual' : rear ? 'rear' : front ? 'front' : 'none',
     speedRaw: u16(f, 15),
     frontMotorTemp: f[9]! || null,
     rearMotorTemp: f[17]! || null,

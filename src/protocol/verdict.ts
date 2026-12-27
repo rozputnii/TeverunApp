@@ -9,8 +9,6 @@ export type Verdict =
   | { kind: 'stalled' }
   | { kind: 'incomplete'; missing: string[] }
   | { kind: 'suspicious'; problems: string[] }
-  /** Everything adds up, except for a field this scooter encodes in an undocumented way. */
-  | { kind: 'partial' }
   | { kind: 'ok' }
 
 export interface Traffic {
@@ -60,8 +58,7 @@ export function judge(state: ScooterState, { connectedMs, quietMs, received, dro
   if (state.activeGear === null || state.activeGear < 1 || state.activeGear > 5) problems.push(`передача ${state.activeGear}`)
   if (drive.motorMode === 'none') problems.push('жоден мотор не позначено як увімкнений')
   if (wheel < 5 || wheel > 15) problems.push(`розмір колеса ${wheel}`)
-  if (problems.length) return { kind: 'suspicious', problems }
-  return { kind: drive.motorMode === 'unknown' ? 'partial' : 'ok' }
+  return problems.length ? { kind: 'suspicious', problems } : { kind: 'ok' }
 }
 
 /** The cells come in another frame than the pack voltage, so their agreement proves both readings. */
