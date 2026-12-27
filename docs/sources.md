@@ -124,7 +124,7 @@ Do not spend time on these again without a new reason.
 | escooter-treff.de, rollerplausch.com, riedis-electric.com, forum.electricunicycle.org | 403 |
 | fccid.io | no filing for Teverun |
 | GitHub issues, releases and forks of R1 | not available to this session |
-| What Safe Mode does | 14 manuals searched, image pages by text recognition: O1 to O7, I1 to I3, and from teverun.com the French Mini manual, the Spanish and the English manual for Fighter Mini, Blade Mini and GT (some pictures of the English one could not be opened), and Fighter Q 2025. Only I3 has a sentence about it. Two more manuals of 2025 are listed there and answer 404: Fighter Mini / GT and Fighter 11 / Supreme |
+| What Safe Mode does | 21 manuals searched, image pages by text recognition: O1 to O7, I1 to I3; from teverun.com the French Mini manual, the Spanish and the English one for Fighter Mini, Blade Mini and GT (some pictures of the English one could not be opened), Fighter Q 2025, [Fighter Mini / GT 2025](https://teverun.com/wp-content/uploads/2025/01/fighter-mini-%EF%80%A2-GT-manual-2025.pdf), [Fighter 11 / Supreme 2025](https://teverun.com/wp-content/uploads/2025/01/fighter11%EF%80%A2supreme%EF%80%A27260R-manual-2025.pdf), Supreme 7260 2024, Blade Q, Tetra, Blade 10 and the remote key. Only I3 has a sentence about it. The two links of 2025 hold an invisible character: copied by hand from the list of the site they answer 404. **Not seen:** the official video guide of the app, see the row about YouTube |
 | Searches in Ukrainian, Russian, Polish, Czech, French, Italian and Spanish | no owner reports about these settings |
 
 **Not opened on purpose:** firmware files, the stock app and patched copies of it, and public repositories that hold
