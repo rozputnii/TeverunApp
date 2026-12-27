@@ -5,6 +5,10 @@ Newest first. The latest explicit owner decision wins. A replaced decision stays
 
 ## Owner decisions
 
+### R-009 - For one rider, with both motors on (2026-12-27)
+The owner is the only user of the app, and all settings and speeds are for them. They always ride with
+both motors on, so the speed is set up for both motors.
+
 ### R-008 - One speed limit, in percent (2026-12-27)
 The app showed 20 km/h for gears 1 and 2. The owner corrected it: gear 1 is locked at 15 km/h, the speed
 of gears 2 and 3 follows one shared percentage ("Speed Limit" in the stock app), and the stock app has no
