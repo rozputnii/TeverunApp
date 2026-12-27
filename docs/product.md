@@ -14,6 +14,11 @@ good argument.
 Parked, for a minute or two: connect, change, disconnect. No permanent connection, nothing while
 riding.
 
+## Who it is for
+
+Only the owner uses the app, so every setting and speed is tuned for them. They always ride with both
+motors on, so the speed is tuned for both motors (R-009).
+
 ## Settings the owner changes
 
 - Speed limit. The owner first asked for one per gear; this scooter has a single percentage for gears 2
