@@ -22,4 +22,6 @@ Statuses: new / discussing / moved (to T-nnn) / dropped.
 - notes: the stock app cannot do it. The described write command names the gear it is for, so writing the
   percentage (byte 11) for gear 2 only may work; so far all gears have always reported the same number.
   Byte 10 does differ between gears, but its meaning is unknown. Only a test write can tell: set gear 2
-  to 80, read gears 2 and 3, put 90 back. That needs T-001 done and the shared limit (T-002) working
+  to 80, read gears 2 and 3, put 90 back. That needs T-001 done and the shared limit (T-002) working.
+  Since T-008: every description found has byte 11 as one limit for the whole scooter, and byte 10 as the limit of
+  the gear. So the way would be byte 10, and nothing shows yet that this scooter obeys it
