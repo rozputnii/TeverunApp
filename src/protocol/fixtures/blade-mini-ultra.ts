@@ -29,3 +29,16 @@ export const FRONT_ONLY = {
   drive: '55 72 00 08 00 00 00 75 30 15 00 00 00 00 00 75 30 15 00 51',
   ride: RIDE_FRAME,
 }
+
+/** The next report, after the owner switched on both motors and km in the stock app. */
+export const BOTH_MOTORS: typeof FRONT_ONLY = {
+  gears: {
+    1: '55 71 00 01 00 1E 64 6E 51 51 14 50 0F 0F 30 3C 00 00 23 E8',
+    2: '55 71 00 02 00 1E 64 6E 51 51 14 50 0F 0F 30 3C 00 00 23 EE',
+    3: '55 71 00 03 00 1E 64 6E 51 51 3C 50 19 19 30 3C 00 00 23 57',
+  },
+  versions: '55 43 02 00 13 01 00 01 02 2D 00 00 00 00 00 00 00 31 00 6D',
+  pack: FRONT_ONLY.pack,
+  drive: '55 72 00 08 00 00 00 75 30 15 00 08 00 00 00 75 30 15 00 C9',
+  ride: '55 73 00 00 00 00 00 00 00 00 6C 00 00 49 00 3C 7C FF FF 2F',
+}

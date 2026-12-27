@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { demoFrames } from '../ble/demo'
 import { decodeControl, decodeDrive, decodeFaults, decodePack, decodeRide, speedKmh } from './decode'
-import { DRIVE_FRAME, FRONT_ONLY, GEAR_FRAMES, RIDE_FRAME } from './fixtures/blade-mini-ultra'
+import { BOTH_MOTORS, DRIVE_FRAME, FRONT_ONLY, GEAR_FRAMES, RIDE_FRAME } from './fixtures/blade-mini-ultra'
 import { crc8, FrameSplitter, fromHex, handshakeFrame, isValidFrame, sealFrame, toHex } from './frame'
 import { applyFrame, emptyState, type ScooterState } from './state'
 import { judge, SILENCE_LIMIT_MS, type Traffic } from './verdict'
@@ -160,12 +160,18 @@ describe("the owner's scooter", () => {
     expect(decodeRide(fromHex(RIDE_FRAME)).odometerKm).toBe(108)
   })
 
-  it('matches the display with the front motor on and units in miles', () => {
-    const { gears, versions, pack, drive, ride } = FRONT_ONLY
+  // What the display and the stock app showed at that moment.
+  it.each([
+    ['the front motor on and units in miles', FRONT_ONLY, 'front', true],
+    ['both motors on and units in km', BOTH_MOTORS, 'dual', false],
+  ])('agrees with the stock app with %s', (_, report, motorMode, miles) => {
+    const { gears, versions, pack, drive, ride } = report
     const state = fold([versions, pack, ...Object.values(gears), drive, ride].map(fromHex))
-    expect(state.drive?.motorMode).toBe('front')
-    expect(state.common?.miles).toBe(true)
+    expect(state.drive).toMatchObject({ motorMode, frontMotorTemp: 21, rearMotorTemp: 21 })
+    expect(state.common).toMatchObject({ miles, mainSpeedLimit: 80, cruise: 'off', startMode: false, antiTheft: false })
     expect(Object.values(state.gears).map((g) => g.speedLimit)).toEqual([20, 20, 60])
+    expect(state.gears[3]).toMatchObject({ eabsLevel: 5, frontStartLevel: 1, rearStartLevel: 1 })
+    expect(state.ride).toEqual({ odometerKm: 108, tripKm: 0 })
     expect(state.versions?.software).toBe('2.0.19')
     expect(state.pack).toEqual({ voltage: null, current: null, soc: 73, soh: null })
     expect(judge(state, { connectedMs: SILENCE_LIMIT_MS, quietMs: 0, received: 4040, dropped: 0 })).toEqual({ kind: 'ok' })

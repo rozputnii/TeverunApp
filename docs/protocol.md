@@ -41,43 +41,46 @@ them on the scooter.
 
 ## The owner's scooter
 
-Sources, both from 2026-12-27 and kept without the scooter's name in
-`src/protocol/fixtures/blade-mini-ultra.ts`: a backup, and an hour later a copied report together with
-a photo of the display. Name `T1…`, firmware 2.0.19.
+Sources, all from 2026-12-27: a backup, two copied reports (front motor only with units in miles, then
+both motors with units in km), a photo of the display and screenshots of the stock app. The frames are
+in `src/protocol/fixtures/blade-mini-ultra.ts`, without the scooter's name. Name `T1…`, firmware 2.0.19.
 
 Confirmed on the scooter (2026-12-27):
 
-- **Connection.** The ISSC service with notify `49535343-1e4d-…` and write `49535343-aca3-…`. All 4040
-  bytes of the report were valid 20-byte frames.
+- **Connection.** The ISSC service with notify `49535343-1e4d-…` and write `49535343-aca3-…`. Every
+  byte of both reports belonged to a valid 20-byte frame.
 - **Gears.** There are three, numbered 1 to 3 in byte 3 of `55 71`.
-- **Odometer.** 108 in the frame, 67 miles on the display: the frame is in km whatever the units.
-- **Units.** Bit 1 of byte 17 of `55 71` is set in every gear while the display shows mph. It is shared
-  by all gears and changes no other number in the frame.
-- **Front motor only.** Bytes 3 and 11 of `55 72` are `08` and `00`, with an "F" on the front wheel of
-  the display.
-- **EABS** stands in the high half of both byte 8 and byte 9 of `55 71`. Seen at one level only (5).
+- **Motor mode.** Bytes 3 and 11 of `55 72` are `08 00` for the front motor only and `08 08` for both.
+- **Units.** Bit 1 of byte 17 of `55 71` follows the units chosen in the stock app, for all gears at
+  once. No other number in the frame changes with it.
+- **Overall limit.** 80 in byte 11, and 80 in the stock app set to km.
+- **EABS and start strength.** 5 and 1, as in the stock app. EABS stands in the high half of both byte 8
+  and byte 9. Seen at these levels only.
+- **Charge.** 73 in bytes 8 to 11 of `55 52` and in byte 13 of `55 73`, 73.0 % in the stock app. The
+  scooter's own display showed 74 % a few minutes earlier.
+- **Odometer.** 108 in the frame, 108.0 km in the stock app, 67 miles on the display: always km.
+- **Motor temperatures.** 21 and 21, as in the stock app.
+- **Cruise, kick start and anti-theft** read as off, as in the stock app.
 - **Standstill** is a raw speed of 30000.
 - **No voltage, no current, no cells.** In `55 52` those fields are 0, and `55 53` and `55 54` never
-  come. An empty field must not be decoded: raw 0 would read as 0 V and -1000 A. The voltage in the
-  stock app, if it shows one, comes from somewhere else.
+  come. An empty field must not be decoded: raw 0 would read as 0 V and -1000 A.
 
-Read, but **not compared yet**:
-
-| Value | Read |
-|---|---|
-| Charge | 73 in bytes 8 to 11 of `55 52` and in byte 13 of `55 73`; the display showed 74 % some minutes earlier |
-| Limit of gears 1, 2, 3 | 20, 20, 60; km/h is assumed, because the units bit does not change them |
-| Overall limit | 80 |
-| Start strength, front and rear | 1 and 1 in every gear |
-| Current of gears 1, 2, 3, front and rear alike | 15, 15, 25 |
-| Pole pairs, wheel, protection temperature, nominal voltage | 30, 10, 110, 60 |
-| Motor temperatures, front and rear | 21, 21 |
+Read, but not compared with anything: the limits of gears 1 to 3 (20, 20, 60), their currents
+(15, 15, 25, front and rear alike), pole pairs 30, wheel 10, protection temperature 110, nominal
+voltage 60.
 
 Open:
 
-- **Bit 7 of byte 11 of `55 72`.** It was set in the backup and clear in the report. The mode at the
-  time of the backup is unknown, so the app shows "not recognized" for any bit other than 3.
-- **Bytes 4 and 5 of `55 52`** hold 102, meaning unknown.
+- **Rear motor only** has not been seen.
+- **Bit 7 of byte 11 of `55 72`** was set in the backup and clear in both reports. The app shows "not
+  recognized" for any bit other than 3.
+- **Limits with the units set to miles.** The number stays the same, so it is either always km/h or
+  means mph then.
+- **Timers.** Byte 18 is `23`. The stock app shows "Sleep Time 10" and "P Recovery Time 40", so the
+  upper field (4) looks like tens of the second one, not a power-off timer.
+- **TCS.** The stock app has no such switch for this scooter, only "Safe Mode". Whether that is bit 4 of
+  byte 17 is unknown.
+- Bytes 4 and 5 of `55 52` (102), 14 to 18 of `55 43` and 16 of `55 73` have no known meaning.
 
 ## Settings frame `AA 18` (not implemented)
 
@@ -103,8 +106,8 @@ share a byte. Numbers in brackets are bits.
 Unsettled:
 
 - **Motor mode.** Written to bit 7 of bytes 4 and 17, but read from bit 3 of bytes 11 and 3 of
-  `55 72`. The source itself asks to verify this on a device. Reading is confirmed for "front only";
-  another bit is [still open](#the-owners-scooter).
+  `55 72`. The source itself asks to verify this on a device. Reading is confirmed for "front only"
+  and "both"; the rest is [still open](#the-owners-scooter).
 - **Bytes 16 and 17 swap places** between the command and the answer.
 - **Gears.** Some units expect the frame repeated for gears 1 to 5 with about 200 ms between them.
 - **Country lock.** The controller may silently refuse some settings, so only reading back tells.

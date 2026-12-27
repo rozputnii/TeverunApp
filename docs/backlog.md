@@ -10,13 +10,12 @@ Work top to bottom, skipping what is blocked. New items get the next free number
   voltage and odometer with the scooter's display, save a backup, paste the report
 - the agent does: turn the masked report into a test fixture in `src/protocol/fixtures/`, fix what
   does not match, and record the findings in `docs/protocol.md`
-- done so far (2026-12-27): a backup and a report with only the front motor on are fixtures. Gears,
-  odometer, units and "front only" are confirmed, see [protocol.md](protocol.md#the-owners-scooter).
-  Voltage cannot be compared, because this scooter does not send it
-- still needed from the owner:
-  1. a report with both motors on and one with the rear motor only
-  2. the charge in the app and on the display at the same moment
-  3. the limit of gear 3 as the stock app shows it: 60 km/h, 37 mph or 60 mph
+- done so far (2026-12-27): a backup and two reports are fixtures. Gears, motor mode (front, both),
+  units, charge, odometer and the overall limit agree with the display or the stock app, see
+  [protocol.md](protocol.md#the-owners-scooter). Voltage cannot be compared: this scooter does not send
+  it
+- still needed from the owner: one report with the rear motor only, taken with the version that no
+  longer reads empty battery fields. It should say `verdict: ok`
 - done when: the app says the protocol matches, the values match the display, and the owner says so
 
 ## T-002 - Write the speed limit of one gear
@@ -24,7 +23,8 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 - why first: it has a byte of its own, so no neighbouring setting can be damaged
 - scope: the first write path, with every one of the [write rules](protocol.md#write-rules)
 - to find out: which write mode (0 or 2) stores a value for one gear, and whether the value survives a
-  restart of the scooter
+  restart of the scooter. Also what the number means when the units are set to miles; until that is
+  known, write only with the units set to km
 - done when: the owner changes a limit by 1 km/h, sees it on the scooter and restores it
 
 ## T-003 - Write start strength and EABS
@@ -34,7 +34,8 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 ## T-004 - Write motor mode and TCS
 - status: blocked by T-002
 - note: they share bytes with cruise, ABS, eco, units and anti-theft; the bit positions of the motor
-  mode are confirmed for reading "front only" and nothing else
+  mode are confirmed for reading "front only" and "both", not for writing. The stock app shows no TCS
+  for this scooter, only "Safe Mode"; find out first whether TCS exists here
 
 ## T-005 - Profiles
 - status: needs-grill, blocked by T-002
