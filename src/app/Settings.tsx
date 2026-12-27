@@ -26,7 +26,7 @@ export function Settings() {
         <p class="fine">
           {missing.length === 0
             ? 'Усі передачі зчитано.'
-            : 'Самокат показує лише ввімкнену передачу. Перемкни решту кнопкою на ньому, і стовпчики заповняться.'}
+            : 'Самокат показує лише ввімкнену передачу. Перемкни решту кнопкою на ньому, щоб зчитати всі.'}
         </p>
       </section>
 
@@ -36,12 +36,12 @@ export function Settings() {
       </section>
 
       <section>
-        <h2>Для всіх передач</h2>
+        <h2>Спільні налаштування</h2>
         <dl>
+          <Row label={'Ліміт швидкості, передачі\u00a02\u00a0і\u00a03'}>{`${common.speedLimitPercent}\u00a0%`}</Row>
           <Row label="Мотори">{drive ? MOTORS[drive.motorMode] : 'немає даних'}</Row>
           <Row label="Контроль тяги (TCS)">{onOff(common.tractionControl)}</Row>
           <Row label="ABS">{onOff(common.abs)}</Row>
-          <Row label="Загальний ліміт">{common.mainSpeedLimit} км/год</Row>
           <Row label="Круїз">{CRUISE[common.cruise]}</Row>
           <Row label="Eco">{onOff(common.eco)}</Row>
         </dl>
@@ -80,7 +80,6 @@ export function Settings() {
 function GearRows({ gear }: { gear: GearSettings }) {
   return (
     <dl>
-      <Row label="Ліміт передачі (не км/год)">{gear.speedLimit}</Row>
       <Row label="Старт, передній мотор">{gear.frontStartLevel}</Row>
       <Row label="Старт, задній мотор">{gear.rearStartLevel}</Row>
       <Row label="Гальмування моторами (EABS)">{gear.eabsLevel}</Row>
@@ -88,32 +87,24 @@ function GearRows({ gear }: { gear: GearSettings }) {
   )
 }
 
-/** Fills up column by column while the rider switches gears on the scooter. */
+/** Fills up tile by tile while the rider switches gears on the scooter. */
 function GearStrip({ picked, onPick }: { picked: number; onPick: (gear: number) => void }) {
   const { gears, activeGear } = scooter.value
   const all = [...new Set([...expectedGears(name.value), ...Object.keys(gears).map(Number)])].sort((a, b) => a - b)
-  const top = Math.max(...Object.values(gears).map((g) => g.speedLimit), 1)
   return (
     <div class="gears" role="group" aria-label="Вибір передачі">
       {all.map((g) => {
-        const gear = gears[g]
+        const read = g in gears
         const label = gearLabel(g, name.value)
         return (
           <button
             key={g}
-            disabled={!gear}
+            disabled={!read}
             aria-pressed={g === picked}
-            aria-label={gear ? `Передача ${label}, ліміт ${gear.speedLimit}` : `Передача ${label}, не зчитано`}
+            aria-label={`Передача ${label}, ${read ? 'зчитано' : 'не зчитано'}`}
             onClick={() => onPick(g)}
           >
-            <span class="track">
-              {gear && (
-                <span class="bar" style={{ height: `${Math.max(12, (gear.speedLimit / top) * 100)}%` }}>
-                  {gear.speedLimit}
-                </span>
-              )}
-            </span>
-            <span class="gear-name">{label}</span>
+            <span class="tile">{label}</span>
             <span class="gear-now">{g === activeGear ? 'зараз' : ''}</span>
           </button>
         )

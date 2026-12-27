@@ -72,7 +72,6 @@ describe('decoding', () => {
     )
     expect(gear).toEqual({
       gear: 3,
-      speedLimit: 35,
       frontStartLevel: 4,
       rearStartLevel: 5,
       eabsLevel: 3,
@@ -80,6 +79,7 @@ describe('decoding', () => {
       rearCurrent: 20,
     })
     expect(common).toMatchObject({
+      speedLimitPercent: 65,
       abs: true,
       cruise: 'auto',
       startMode: true,
@@ -130,13 +130,12 @@ describe("the owner's scooter", () => {
   })
 
   it.each([
-    [1, 20, 15],
-    [2, 20, 15],
-    [3, 60, 25],
-  ])('reads gear %i with a limit of %i', (gear, speedLimit, current) => {
+    [1, 15],
+    [2, 15],
+    [3, 25],
+  ])('reads gear %i', (gear, current) => {
     expect(decodeControl(fromHex(GEAR_FRAMES[gear]!)).gear).toEqual({
       gear,
-      speedLimit,
       frontStartLevel: 1,
       rearStartLevel: 1,
       eabsLevel: 5,
@@ -147,7 +146,7 @@ describe("the owner's scooter", () => {
 
   it('reads the same shared settings in every gear', () => {
     const [first, ...rest] = Object.values(GEAR_FRAMES).map((hex) => decodeControl(fromHex(hex)).common)
-    expect(first).toMatchObject({ mainSpeedLimit: 80, wheel: 10, nominalVoltage: 60, protectionTemp: 110, motorPolePairs: 30 })
+    expect(first).toMatchObject({ speedLimitPercent: 80, wheel: 10, nominalVoltage: 60, protectionTemp: 110, motorPolePairs: 30 })
     // The units were switched while the gears were being read; no number followed them.
     for (const { miles: _, ...common } of rest) expect(first).toMatchObject(common)
   })
@@ -159,27 +158,21 @@ describe("the owner's scooter", () => {
 
   // What the display and the stock app showed at that moment.
   it.each([
-    ['the front motor on and units in miles', FRONT_ONLY, 'front', true, [20, 20, 60]],
-    ['both motors on and units in km', BOTH_MOTORS, 'dual', false, [20, 20, 60]],
-    ['the rear motor on and units in km', REAR_ONLY, 'rear', false, [60]],
-  ])('agrees with the stock app with %s', (_, report, motorMode, miles, limits) => {
+    ['the front motor on and units in miles', FRONT_ONLY, 'front', true, 80],
+    ['both motors on and units in km', BOTH_MOTORS, 'dual', false, 80],
+    ['the rear motor on and units in km', REAR_ONLY, 'rear', false, 80],
+    ['the speed limit raised to 90 %', LIMIT_90, 'dual', false, 90],
+  ])('agrees with the stock app with %s', (_, report, motorMode, miles, speedLimitPercent) => {
     const { gears, versions, pack, drive, ride } = report
     const state = fold([versions, pack, ...Object.values(gears), drive, ride].map(fromHex))
     expect(state.drive).toMatchObject({ motorMode, frontMotorTemp: 21, rearMotorTemp: 21 })
-    expect(state.common).toMatchObject({ miles, mainSpeedLimit: 80, cruise: 'off', startMode: false, antiTheft: false })
-    expect(Object.values(state.gears).map((g) => g.speedLimit)).toEqual(limits)
+    expect(state.common).toMatchObject({ miles, speedLimitPercent, cruise: 'off', startMode: false, antiTheft: false })
+    expect(state.gearFrames).toEqual(gears)
     expect(state.gears[3]).toMatchObject({ eabsLevel: 5, frontStartLevel: 1, rearStartLevel: 1 })
     expect(state.ride).toEqual({ odometerKm: 108, tripKm: 0 })
     expect(state.versions?.software).toBe('2.0.19')
     expect(state.pack).toEqual({ voltage: null, current: null, soc: 73, soh: null })
     expect(judge(state, { connectedMs: SILENCE_LIMIT_MS, quietMs: 0, received: 4040, dropped: 0 })).toEqual({ kind: 'ok' })
-  })
-
-  it('follows the overall limit and leaves the gears alone', () => {
-    const read = (report: typeof LIMIT_90) => Object.values(report.gears).map((hex) => decodeControl(fromHex(hex)))
-    const [before, after] = [read(BOTH_MOTORS), read(LIMIT_90)]
-    expect(after.map((f) => f.common.mainSpeedLimit)).toEqual([90, 90, 90])
-    expect(after.map((f) => f.gear)).toEqual(before.map((f) => f.gear))
   })
 })
 
@@ -229,8 +222,9 @@ describe('verdict', () => {
   })
 
   it.each([
-    ['an impossible nominal voltage', 0x71, { 3: 1, 6: 90, 15: 61 }, '61 В'],
-    ['a gear that does not exist', 0x71, { 3: 0, 6: 90, 15: 60 }, 'передача 0'],
+    ['an impossible nominal voltage', 0x71, { 3: 1, 6: 90, 11: 65, 15: 61 }, '61 В'],
+    ['a gear that does not exist', 0x71, { 3: 0, 6: 90, 11: 65, 15: 60 }, 'передача 0'],
+    ['a limit above 100 %', 0x71, { 3: 1, 6: 90, 11: 120, 15: 60 }, '120 %'],
     ['an empty current field', 0x52, { 2: 0x02, 3: 0x76, 8: 87 }, 'струм'],
     ['cells that do not add up to the pack', 0x53, { 14: 20, 15: 0x0f, 16: 0x50, 17: 0x0f, 18: 0x47 }, '20 комірок'],
     ['no motor on', 0x72, {}, 'жоден мотор'],

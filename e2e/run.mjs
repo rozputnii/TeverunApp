@@ -55,9 +55,10 @@ try {
     await page.getByText('Підключено, протокол підходить').waitFor()
   })
   await step('collects gears as the rider switches them', async () => {
-    await button('Передача 2, ліміт 25').waitFor()
+    await button('Передача 2, зчитано').waitFor()
     await page.evaluate(() => (window.fakeScooter.gear = 3))
-    await button('Передача 3, ліміт 40').waitFor()
+    await button('Передача 3, зчитано').waitFor()
+    await page.getByText('65 %').waitFor()
     await page.waitForTimeout(400)
     await shot('2-settings')
   })

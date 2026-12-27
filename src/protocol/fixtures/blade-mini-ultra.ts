@@ -60,7 +60,7 @@ export const REAR_ONLY: Report = {
   ride: RIDE_FRAME,
 }
 
-/** Both motors again, with the overall limit at 90 instead of 80. */
+/** Both motors again, with the speed limit at 90 % instead of 80 %. */
 export const LIMIT_90: Report = {
   gears: {
     1: '55 71 00 01 00 1E 64 6E 51 51 14 5A 0F 0F 30 3C 00 00 23 56',

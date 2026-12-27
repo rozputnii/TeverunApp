@@ -11,30 +11,30 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 - the agent does: turn the masked report into a test fixture in `src/protocol/fixtures/`, fix what
   does not match, and record the findings in `docs/protocol.md`
 - done so far (2026-12-27): a backup and four reports are fixtures. The verdict on the scooter is `ok`.
-  Gears, all three motor modes, units, charge, odometer and the overall limit agree with the display or
+  Gears, all three motor modes, units, charge, odometer and the speed limit agree with the display or
   the stock app, see [protocol.md](protocol.md#the-owners-scooter). Voltage cannot be compared: this
   scooter does not send it
-- does not match: the number of each gear (20, 20, 60) was shown as km/h, and the owner says gear 1 runs
-  at 15 and the others depend on a power setting in percent
-- still needed from the owner:
-  1. the percentages of the gears as the settings show them, to compare with byte 10
-  2. a report after changing the percentage of gear 2 by one step there: it shows every byte the stock
-     app touches, so that a later write can do exactly the same
-  3. whether they raised the overall limit from 80 to 90 themselves
+- corrected by the owner (R-008): the speed limit is a percentage, and there is no speed per gear
+- still needed from the owner: connect with the version that shows the limit in percent, compare once
+  more, and say that T-001 is done
 - done when: the app says the protocol matches, the values match the display, and the owner says so
 
-## T-002 - Write the speed limit of one gear
+## T-002 - Write the speed limit
 - status: blocked by T-001
-- why first: it has a byte of its own, so no neighbouring setting can be damaged
+- changed on 2026-12-27: it was the limit of one gear, but this scooter has one limit in percent (R-008)
+- why first: it has a byte of its own, so no neighbouring setting can be damaged, and the stock app shows
+  the same number, so the result is easy to check
 - scope: the first write path, with every one of the [write rules](protocol.md#write-rules)
-- find out first: what byte 10 means. It is not km/h on this scooter, so T-001 has to settle it
-- to find out: which write mode (0 or 2) stores a value for one gear, and whether the value survives a
-  restart of the scooter
-- done when: the owner changes the value of one gear by one step, sees it in the stock app and restores it
+- ask the owner first: the lowest and the highest value and the step in the stock app. This app must not
+  offer more
+- to find out: which write mode (0 or 2) stores the value, and whether it survives a restart of the
+  scooter
+- done when: the owner changes the limit by one step, sees it in the stock app and restores it
 
 ## T-003 - Write start strength and EABS
 - status: blocked by T-002
-- note: they share bytes, and EABS must be written to two of them
+- note: they share bytes, and EABS must be written to two of them. The stock app has one value for all
+  gears; find out whether a change there reaches every gear, and do the same
 
 ## T-004 - Write motor mode and TCS
 - status: blocked by T-002

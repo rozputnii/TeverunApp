@@ -45,7 +45,7 @@ export function judge(state: ScooterState, { connectedMs, quietMs, received, dro
   }
 
   const problems: string[] = []
-  const { nominalVoltage, wheel } = common
+  const { nominalVoltage, wheel, speedLimitPercent } = common
   const { voltage, current, soc } = pack
   if (!NOMINAL_VOLTAGES.includes(nominalVoltage)) {
     problems.push(`номінальна напруга ${nominalVoltage} В не схожа на справжню`)
@@ -56,6 +56,7 @@ export function judge(state: ScooterState, { connectedMs, quietMs, received, dro
   if (current !== null && Math.abs(current) > 300) problems.push(`струм батареї ${current} А`)
   problems.push(...cellProblems(state))
   if (state.activeGear === null || state.activeGear < 1 || state.activeGear > 5) problems.push(`передача ${state.activeGear}`)
+  if (speedLimitPercent < 1 || speedLimitPercent > 100) problems.push(`ліміт швидкості ${speedLimitPercent} %`)
   if (drive.motorMode === 'none') problems.push('жоден мотор не позначено як увімкнений')
   if (wheel < 5 || wheel > 15) problems.push(`розмір колеса ${wheel}`)
   return problems.length ? { kind: 'suspicious', problems } : { kind: 'ok' }
