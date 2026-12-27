@@ -30,6 +30,10 @@ Actions*, set once.
 - [docs/decisions.md](docs/decisions.md): what is settled
 - [docs/ideas.md](docs/ideas.md): raw ideas
 - [docs/protocol.md](docs/protocol.md): the scooter protocol and the write rules
+- [docs/settings.md](docs/settings.md): what every setting means, its range, risk and evidence
+- [docs/experiments.md](docs/experiments.md): tests on the real scooter
+- [docs/sources.md](docs/sources.md): where the facts come from
+- [docs/review.md](docs/review.md): how every change is reviewed
 - [AGENTS.md](AGENTS.md): rules for AI agents
 
 ## Credits

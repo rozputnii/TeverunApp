@@ -89,7 +89,8 @@ Look at the screenshots after a UI change. If Chrome is missing, report e2e as `
   [docs/review.md](docs/review.md) (R-015). Then **the author merges it itself**, without asking the owner (R-014),
   once no blocker or fix is open, no review thread is open and CI is green on the newest commit. A merge deploys the
   site the owner uses with the scooter, so check that the deployment succeeded and fix what fails.
-- Merging alone does not loosen the [safety rules](#scooter-safety): only the owner can open the stage gate.
+- **The rules cannot loosen themselves.** Opening the stage gate, or weakening the [safety rules](#scooter-safety), the write
+  rules, the never-write list or the review, needs the owner's own words, recorded as an `R-nnn`. Tightening does not.
 - The repository is public. Never commit backups (`*.teverun.json`), the scooter's name (it is its
   unique number) or serials. The copied report is already masked and safe.
 - Do not copy code from Laufbursche42/tr-lb-edition: its license is noncommercial, ours is MIT.

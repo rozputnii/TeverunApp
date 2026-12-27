@@ -124,7 +124,8 @@ Open:
   in km.
 - **Bytes 2 to 5 of `55 73`** are described as average (or live) and maximum speed in tenths of km/h. Byte 5
   read 0, 67 and 57 here, which is not the maximum of a ride at 35 km/h.
-- Bytes 14 to 18 of `55 43` and byte 16 of `55 73` (0 or 124) have no known meaning.
+- Byte 16 of `55 73` (0 or 124 here) is described as status bits: battery lock, GPS lock, power level. Unconfirmed.
+- Bytes 14 to 18 of `55 43` have no known meaning.
 
 ## Settings frame `AA 18` (not implemented)
 
@@ -149,7 +150,7 @@ nothing is known about firmware 2.0.19. Numbers in brackets are bits.
 | 12, 13 | front and rear current | 12, 13 | **never** |
 | 14, 15 | voltage code, nominal voltage | 14, 15 | **never** |
 | 16 | eco (0), miles (1), anti-theft (2), TCS (4) | 17 | T-004 |
-| 17 | cruise (0 to 2), ABS (3) and start mode (6) again, both motors (7) | 16, which reads 0 here | T-004 |
+| 17 | cruise (0 to 2), ABS (3) and start mode (6) again, front motor (7) | 16, which reads 0 here | T-004 |
 | 18 | timers; a Fighter Mini Pro ignores them | 18 | not planned |
 
 Unsettled:
@@ -157,7 +158,9 @@ Unsettled:
 - **What the unchanged bytes must hold**: `FF` or the current values. If the stock app always sends all of them,
   even the "never" bytes travel in every frame, with their old values. Whether this app may do the same is the
   owner's decision, after [X4](experiments.md#x4-the-exact-bytes-of-the-stock-app).
-- **Motor mode.** Written to bit 7 of bytes 4 and 17, read from `55 72`. Here `55 71` shows 0 in both places while
+- **Motor mode.** Written to bit 7 of byte 4 (rear) and of byte 17 (front), read from `55 72`. The reference calls the
+  second one "dual motor", but sets it for front only as well; the author's other project doubts that it is a front motor
+  bit at all. Here `55 71` shows 0 in both places while
   the motors are on, so a frame copied from it would say "both motors off". Reading is
   [confirmed for all three modes](#the-owners-scooter), writing is not.
 - **Bytes 16 and 17 swap places** between the command and the answer.
@@ -191,7 +194,8 @@ None of these may appear in the code, not even in a test that could reach a scoo
 3. Neighbours in a shared byte come from the newest frame **of the gear being written**, never from
    another gear, memory, a file or a profile. Anything may have changed since another gear was read:
    the units did between two frames of the same backup. **The two motor bits are the exception:** they come from
-   `55 72`, because `55 71` always shows 0 there.
+   `55 72`, because `55 71` always shows 0 there. Rear: bit 3 of its byte 11 goes to bit 7 of byte 4. Front: bit 3 of its
+   byte 3 goes to bit 7 of byte 17. A recorded frame has to confirm this first.
 4. After each write, wait for two fresh frames of the same gear and compare every setting, not only the changed one.
    On any other difference stop, show it, and offer to put the old value back. If a byte marked **never** has changed,
    stop and restore nothing: the way that damaged it cannot be trusted to repair it.

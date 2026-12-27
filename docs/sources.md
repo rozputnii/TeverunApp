@@ -91,7 +91,7 @@ All of them ride the German eKFV version (52 V, other firmware), not ours.
 | Id | Source | Good for |
 |---|---|---|
 | W1 | [Thread 3274](https://www.escooter-stammtisch.de/forum/index.php?thread/3274-mein-teverun-blade-mini-ultra-ekfv-ist-offen/) | a value that would not go back until a factory reset; a per-gear page with 60 km/h and 25 A |
-| W2 | [Thread 3546](https://www.escooter-stammtisch.de/forum/index.php?thread/3546-teverun-blade-mini-ekfv-escooter-schneller-machen-tuning-optionen/) | updates stuck at 30 %; one report that raising the number of magnets raised the real speed |
+| W2 | [Thread 3546](https://www.escooter-stammtisch.de/forum/index.php?thread/3546-teverun-blade-mini-ekfv-escooter-schneller-machen-tuning-optionen/) | updates stuck at 30 %; one report that more magnets raised the real speed, withdrawn by its author a day later |
 | W3 | [Thread 3550](https://www.escooter-stammtisch.de/forum/index.php?thread/3550-meine-meinung-und-erkenntnisse-zur-offiziellen-teverun-app/) | the stock app is said to resend all gears from its memory. By the author of R1, about a Fighter Mini Pro |
 
 ## Engineering, about scooters and controllers in general
