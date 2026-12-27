@@ -41,8 +41,8 @@ them on the scooter.
 
 ## The owner's scooter
 
-Sources, all from 2026-12-27: a backup, four copied reports (front motor only with units in miles, then
-both motors, the rear one only and both again with units in km), a photo of the display, screenshots of
+Sources, all from 2026-12-27: a backup, five copied reports (front motor only with units in miles, then
+both motors, the rear one only, both again and both after a ride, with units in km), a photo of the display, screenshots of
 the stock app and what the owner knows from riding. The frames are in
 `src/protocol/fixtures/blade-mini-ultra.ts`, without the scooter's name. Name `T1…`, firmware 2.0.19.
 
@@ -64,9 +64,10 @@ Confirmed on the scooter (2026-12-27):
 - **EABS and start strength.** 5 and 1, as in the stock app. EABS stands in the high half of both byte 8
   and byte 9. Seen at these levels only.
 - **Charge.** 73 in bytes 8 to 11 of `55 52` and in byte 13 of `55 73`, 73.0 % in the stock app. The
-  scooter's own display showed 74 % a few minutes earlier.
+  scooter's own display showed 74 % a few minutes earlier. After a ride all five read 65.
 - **Odometer.** 108 in the frame, 108.0 km in the stock app, 67 miles on the display: always km.
-- **Motor temperatures.** 21 and 21, as in the stock app.
+  After a ride 111.
+- **Motor temperatures.** 21 and 21, as in the stock app. After a ride 17 and 18.
 - **Cruise, kick start and anti-theft** read as off, as in the stock app.
 - **Standstill** is a raw speed of 30000.
 - **No voltage, no current, no cells.** In `55 52` those fields are 0, and `55 53` and `55 54` never
@@ -91,8 +92,9 @@ Open:
 - **TCS.** The stock app has no such switch for this scooter, only "Safe Mode": "the vehicle will adjust
   certain parameters for enhanced safety". Which bits it changes, and whether TCS is among them, is
   unknown.
-- Bytes 4 and 5 of `55 52` (102), 14 to 18 of `55 43`, and 5 and 16 of `55 73` (67 and 0 in the last
-  report, 0 and 124 in an earlier one) have no known meaning.
+- **Bytes 4 and 5 of `55 52`** follow the charge: 102 at 73 %, 90 at 65 %. They may be the remaining range
+  in km.
+- Bytes 14 to 18 of `55 43`, and 5 and 16 of `55 73` (0, 67 or 57, and 0 or 124) have no known meaning.
 
 ## Settings frame `AA 18` (not implemented)
 
