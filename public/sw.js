@@ -10,7 +10,7 @@ self.addEventListener('install', (event) => {
       const html = await page.clone().text()
       await cache.put('./', page)
       const assets = [...html.matchAll(/(?:src|href)="([^"]+\/assets\/[^"]+)"/g)].map((m) => m[1])
-      await cache.addAll(assets)
+      await cache.addAll([...assets, 'icon.svg', 'icon-192.png', 'manifest.webmanifest'])
       // Only the two alphabets the interface uses; the rest load on demand.
       for (const css of assets.filter((url) => url.endsWith('.css'))) {
         const text = await (await cache.match(css)).text()

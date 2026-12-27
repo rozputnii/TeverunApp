@@ -11,8 +11,7 @@
 ```sh
 npm install
 npm run dev      # потрібен localhost або HTTPS, інакше Web Bluetooth недоступний
-npm test
-npm run build
+npm run check    # тести, збірка й прогін у Chrome на фейковому самокаті
 ```
 
 Без самоката: кнопка «Спробувати без самоката» запускає вигадані дані.
@@ -21,7 +20,12 @@ npm run build
 
 ## Документи
 
-- [docs/DESIGN.md](docs/DESIGN.md): що будуємо, етапи, правила безпеки, відкриті питання.
+- [docs/product.md](docs/product.md): навіщо застосунок і чого від нього треба
+- [docs/backlog.md](docs/backlog.md): що далі
+- [docs/decisions.md](docs/decisions.md): що вже вирішено
+- [docs/ideas.md](docs/ideas.md): сирі ідеї
+- [docs/protocol.md](docs/protocol.md): протокол самоката й правила запису
+- [AGENTS.md](AGENTS.md): правила для AI-агентів
 
 ## Подяка
 

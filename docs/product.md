@@ -1,0 +1,47 @@
+# What the owner wants
+
+Source: the owner, 2026-12-27. Change this file only when the owner says something new.
+
+## The need
+
+The owner rides a Teverun Blade Mini Ultra (v2, 2026) and uses an Android phone with Chrome. The stock
+Teverun app can already change the settings, but its **interface is inconvenient** and it has **no
+profiles**. Those two things are the reason this app exists; a feature that improves neither needs a
+good argument.
+
+## How it is used
+
+Parked, for a minute or two: connect, change, disconnect. No permanent connection, nothing while
+riding.
+
+## Settings the owner changes
+
+- Speed limit of each gear
+- Start strength and motor braking (EABS)
+- Motor mode (front, rear, both) and traction control (TCS)
+
+Both ways: **one setting at a time** and **ready profiles in one tap**.
+
+## Not chosen when offered
+
+- A riding dashboard, battery health, a trip log
+- Lights and the custom key
+
+## Order of delivery
+
+1. Diagnose: does this scooter speak the known protocol?
+2. Read every setting and save a backup.
+3. Write one setting at a time.
+4. Profiles.
+
+The owner chose read-only for the first version. Writing starts only after reading is proven on the
+real scooter.
+
+## Open questions for the owner
+
+Ask these before designing T-005, not earlier:
+
+- Which profiles, and what differs between them?
+- Does a profile cover all gears or only the current one?
+- Are profiles created in the app, or by saving the scooter's current state?
+- What should happen when a profile is applied only partly because one write failed?

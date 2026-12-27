@@ -1,0 +1,85 @@
+# TeverunApp
+
+A website that changes the settings of the owner's Teverun Blade Mini Ultra over Web Bluetooth.
+Preact, Vite, TypeScript, no backend. Deployed to <https://rozputnii.github.io/TeverunApp/>.
+
+This file is the entry point for every agent. The repository is the only memory of the project:
+earlier chats are not available, so what is not written here does not exist.
+
+## Read by task
+
+- What the owner wants and why: [docs/product.md](docs/product.md). Read it before any feature work.
+- What to do next: [docs/backlog.md](docs/backlog.md). Start with the item marked `next`.
+- What is already settled: [docs/decisions.md](docs/decisions.md). Do not reopen it unasked.
+- Anything touching Bluetooth or scooter data: [docs/protocol.md](docs/protocol.md).
+- [docs/ideas.md](docs/ideas.md) is the owner's raw inbox. Never pick work from it.
+
+## Keep the owner's intent in the repository
+
+When the owner says something that outlives the current task, write it down in the same session and
+the same pull request, without being asked:
+
+| The owner states | It goes to |
+|---|---|
+| a goal, a need, a limit, something they do not want | `docs/product.md` |
+| a choice between options, or a correction of yours | `docs/decisions.md`, as a new `R-nnn` |
+| a raw idea ("it would be nice if…") | `docs/ideas.md`, close to their words |
+| work they have agreed to | `docs/backlog.md`, as a `T-nnn` |
+| a fact seen on the real scooter | `docs/protocol.md`, marked `confirmed on the scooter` |
+
+Record only what they said, not what you concluded. Your own defaults go to the separate table in
+`docs/decisions.md`. If a new wish contradicts a recorded decision, point that out, then follow the
+newer one and mark the old one superseded.
+
+## Scooter safety
+
+These rules win over any request phrased as a quick fix.
+
+1. **Stage gate.** The app is read-only: the scooter receives the greeting and nothing else. No write
+   command enters the code until T-001 is `done`, which only the owner can report.
+2. **Never write** current limits, nominal voltage, protection temperature, motor pole pairs, wheel
+   size, firmware or the scooter's identity. No field in the UI, no function in the code.
+3. Every write follows [the write rules](docs/protocol.md#write-rules).
+4. No generic "send bytes" on `Link`. Each allowed operation is its own named method with a test.
+5. A passing test or demo proves nothing about the real scooter. Say `NOT_RUN on the scooter` until
+   the owner has tried it.
+
+## How to work
+
+- Act as a candid critic. If a request looks wrong, say so with the reason and a better option, then
+  follow the owner's choice unless it breaks the safety rules.
+- For a new feature: design, then plan, then code, then review of all three. Show the design before
+  coding when the item is marked `needs-grill`, and ask the open questions in one batch, each with
+  your recommendation. Small fixes go straight to code.
+- For a visible UI change, show 2 or 3 rendered variants first. Bug fixes need none.
+- Build the minimum that solves the item. Ask before adding a runtime dependency.
+- Do not ask about things the repository answers, or whether to continue an agreed plan.
+
+## Commands
+
+```sh
+npm test            # unit tests: protocol, link, export
+npm run build       # type check and production build
+npm run e2e         # the built site in Chrome against a fake scooter; screenshots in e2e/shots
+npm run check       # all three; run before every commit
+```
+
+Look at the screenshots after a UI change. If Chrome is missing, report e2e as `NOT_RUN`.
+
+## Code map
+
+- `src/protocol/`: frames, CRC, decoding, state, verdict. Pure functions, no DOM, no Bluetooth.
+- `src/ble/`: the Web Bluetooth link and the demo scooter.
+- `src/app/`: screens and state (Preact with signals). `src/backup.ts`, `src/report.ts`: exports.
+- `e2e/`: browser check with a fake `navigator.bluetooth`.
+
+## Conventions
+
+- UI text in Ukrainian, informal "ти", sentence case. Code, comments, docs and commits in English;
+  ideas may stay in Ukrainian.
+- One branch per task, then a pull request into `main`. **The owner merges**: a merge deploys the site
+  they use with the scooter.
+- The repository is public. Never commit backups (`*.teverun.json`), the scooter's name (it is its
+  unique number) or serials. The copied report is already masked and safe.
+- Do not copy code from Laufbursche42/tr-lb-edition: its license is noncommercial, ours is MIT.
+- `base` in `vite.config.ts` is `/TeverunApp/`, case-sensitive.
