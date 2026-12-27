@@ -22,7 +22,6 @@ export interface ReportInput {
 function verdictLine(v: Verdict): string {
   if (v.kind === 'suspicious') return `suspicious: ${v.problems.join('; ')}`
   if (v.kind === 'incomplete') return `incomplete: no ${v.missing.join(', ')}`
-  if (v.kind === 'partial') return 'partial: motor mode not recognized'
   return v.kind
 }
 

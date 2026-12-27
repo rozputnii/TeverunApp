@@ -8,21 +8,29 @@ export const GEAR_FRAMES: Record<number, string> = {
   3: '55 71 00 03 00 1E 64 6E 51 51 3C 50 19 19 30 3C 00 00 23 57',
 }
 
-/** The motor mode at that moment is unknown: byte 11 has bit 7 set, which nobody has documented. */
+/** Front motor only, with a bit in byte 11 that nobody has documented. */
 export const DRIVE_FRAME = '55 72 00 08 00 00 00 75 30 14 00 80 00 00 00 75 30 15 00 86'
 
 export const RIDE_FRAME = '55 73 00 00 00 00 00 00 00 00 6C 00 00 49 00 3C 00 FF FF B2'
+
+interface Report {
+  gears: Record<number, string>
+  versions: string
+  pack: string
+  drive: string
+  ride: string
+}
 
 /**
  * A copied report of the same scooter, an hour later: front motor only ("F" on the front wheel of the
  * display), units switched to miles. 55 41, 55 53 and 55 54 never came.
  */
-export const FRONT_ONLY = {
+export const FRONT_ONLY: Report = {
   gears: {
     1: '55 71 00 01 00 1E 64 6E 51 51 14 50 0F 0F 30 3C 00 02 23 C2',
     2: '55 71 00 02 00 1E 64 6E 51 51 14 50 0F 0F 30 3C 00 02 23 C4',
     3: '55 71 00 03 00 1E 64 6E 51 51 3C 50 19 19 30 3C 00 02 23 7D',
-  } as Record<number, string>,
+  },
   versions: '55 43 02 00 13 01 00 01 02 2D 00 00 00 00 03 01 7C 31 02 4E',
   /** No voltage and no current; the charge stands in four bytes. */
   pack: '55 52 00 00 00 66 00 00 49 49 49 49 00 00 00 00 00 00 00 68',
@@ -31,7 +39,7 @@ export const FRONT_ONLY = {
 }
 
 /** The next report, after the owner switched on both motors and km in the stock app. */
-export const BOTH_MOTORS: typeof FRONT_ONLY = {
+export const BOTH_MOTORS: Report = {
   gears: {
     1: '55 71 00 01 00 1E 64 6E 51 51 14 50 0F 0F 30 3C 00 00 23 E8',
     2: '55 71 00 02 00 1E 64 6E 51 51 14 50 0F 0F 30 3C 00 00 23 EE',
@@ -41,4 +49,13 @@ export const BOTH_MOTORS: typeof FRONT_ONLY = {
   pack: FRONT_ONLY.pack,
   drive: '55 72 00 08 00 00 00 75 30 15 00 08 00 00 00 75 30 15 00 C9',
   ride: '55 73 00 00 00 00 00 00 00 00 6C 00 00 49 00 3C 7C FF FF 2F',
+}
+
+/** The last report: rear motor only, still in km. The undocumented bit of byte 11 is back. */
+export const REAR_ONLY: Report = {
+  gears: { 3: BOTH_MOTORS.gears[3]! },
+  versions: BOTH_MOTORS.versions,
+  pack: FRONT_ONLY.pack,
+  drive: '55 72 00 00 00 00 00 75 30 15 00 88 00 00 00 75 30 15 00 66',
+  ride: RIDE_FRAME,
 }

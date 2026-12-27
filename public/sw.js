@@ -33,7 +33,8 @@ self.addEventListener('fetch', (event) => {
 async function networkFirst(request) {
   const cache = await caches.open(CACHE)
   try {
-    const response = await fetch(request)
+    // GitHub Pages lets the browser reuse a page for ten minutes; ask the server every time instead.
+    const response = await fetch(request, { cache: 'no-cache' })
     if (response.ok) await cache.put('./', response.clone())
     return response
   } catch {

@@ -4,7 +4,7 @@ import { maskFrame, maskName } from '../privacy'
 import { copyReport, name, scooter, services, traffic, verdict } from './store'
 import { Row } from './Settings'
 
-const TONE: Partial<Record<Verdict['kind'], string>> = { ok: 'good', waiting: '', partial: '' }
+const TONE: Partial<Record<Verdict['kind'], string>> = { ok: 'good', waiting: '' }
 
 function explain(v: Verdict): string {
   switch (v.kind) {
@@ -20,8 +20,6 @@ function explain(v: Verdict): string {
       return `Пакети правильні, але бракує потрібних: ${v.missing.join(', ')}. Скопіюй звіт, щоб розібратися.`
     case 'suspicious':
       return `Формат той самий, але значення не сходяться: ${v.problems.join('; ')}.`
-    case 'partial':
-      return 'Пакети й числа сходяться, лише режим моторів самокат позначає не так, як в описі. Порівняй решту з екраном самоката.'
     case 'ok':
       return 'Пакети проходять перевірку, а числа в них правдоподібні. Порівняй їх з екраном самоката.'
   }

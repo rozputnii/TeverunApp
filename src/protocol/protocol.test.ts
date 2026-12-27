@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { demoFrames } from '../ble/demo'
 import { decodeControl, decodeDrive, decodeFaults, decodePack, decodeRide, speedKmh } from './decode'
-import { BOTH_MOTORS, DRIVE_FRAME, FRONT_ONLY, GEAR_FRAMES, RIDE_FRAME } from './fixtures/blade-mini-ultra'
+import { BOTH_MOTORS, DRIVE_FRAME, FRONT_ONLY, GEAR_FRAMES, REAR_ONLY, RIDE_FRAME } from './fixtures/blade-mini-ultra'
 import { crc8, FrameSplitter, fromHex, handshakeFrame, isValidFrame, sealFrame, toHex } from './frame'
 import { applyFrame, emptyState, type ScooterState } from './state'
 import { judge, SILENCE_LIMIT_MS, type Traffic } from './verdict'
@@ -100,7 +100,8 @@ describe('decoding', () => {
     [0, 0b1000, 'rear'],
     [0b1000, 0, 'front'],
     [0, 0, 'none'],
-    [0b1000, 0x80, 'unknown'],
+    [0b1000, 0x80, 'front'],
+    [0, 0x88, 'rear'],
   ])('reads the motor mode from %i and %i as %s', (front, rear, mode) => {
     expect(decodeDrive(frame(0x72, { 3: front, 11: rear })).motorMode).toBe(mode)
   })
@@ -151,10 +152,6 @@ describe("the owner's scooter", () => {
     for (const { miles: _, ...common } of rest) expect(first).toMatchObject(common)
   })
 
-  it('does not guess the motor mode from an undocumented bit', () => {
-    expect(drive.motorMode).toBe('unknown')
-  })
-
   it('stands still, with 108 km on the odometer', () => {
     expect(speedKmh(drive.speedRaw, 10)).toBe(0)
     expect(decodeRide(fromHex(RIDE_FRAME)).odometerKm).toBe(108)
@@ -162,14 +159,15 @@ describe("the owner's scooter", () => {
 
   // What the display and the stock app showed at that moment.
   it.each([
-    ['the front motor on and units in miles', FRONT_ONLY, 'front', true],
-    ['both motors on and units in km', BOTH_MOTORS, 'dual', false],
-  ])('agrees with the stock app with %s', (_, report, motorMode, miles) => {
+    ['the front motor on and units in miles', FRONT_ONLY, 'front', true, [20, 20, 60]],
+    ['both motors on and units in km', BOTH_MOTORS, 'dual', false, [20, 20, 60]],
+    ['the rear motor on and units in km', REAR_ONLY, 'rear', false, [60]],
+  ])('agrees with the stock app with %s', (_, report, motorMode, miles, limits) => {
     const { gears, versions, pack, drive, ride } = report
     const state = fold([versions, pack, ...Object.values(gears), drive, ride].map(fromHex))
     expect(state.drive).toMatchObject({ motorMode, frontMotorTemp: 21, rearMotorTemp: 21 })
     expect(state.common).toMatchObject({ miles, mainSpeedLimit: 80, cruise: 'off', startMode: false, antiTheft: false })
-    expect(Object.values(state.gears).map((g) => g.speedLimit)).toEqual([20, 20, 60])
+    expect(Object.values(state.gears).map((g) => g.speedLimit)).toEqual(limits)
     expect(state.gears[3]).toMatchObject({ eabsLevel: 5, frontStartLevel: 1, rearStartLevel: 1 })
     expect(state.ride).toEqual({ odometerKm: 108, tripKm: 0 })
     expect(state.versions?.software).toBe('2.0.19')
@@ -238,10 +236,5 @@ describe('verdict', () => {
   it.each([0x00, 0xff])('does not mind cells that are not reported (%i)', (blank) => {
     const cells = frame(0x53, Object.fromEntries([14, 15, 16, 17, 18].map((i) => [i, blank])))
     expect(judge(fold([...demoFrames(1), cells]), later)).toEqual({ kind: 'ok' })
-  })
-
-  it('does not call the numbers wrong when only the motor mode is unknown', () => {
-    const state = fold([...demoFrames(1), fromHex(GEAR_FRAMES[1]!), fromHex(DRIVE_FRAME)])
-    expect(judge(state, later)).toEqual({ kind: 'partial' })
   })
 })
