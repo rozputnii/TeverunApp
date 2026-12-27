@@ -5,6 +5,11 @@ Newest first. The latest explicit owner decision wins. A replaced decision stays
 
 ## Owner decisions
 
+### R-010 - Still read-only, and the motor switch stays (2026-12-27)
+Asked after every reading had been compared, the owner chose to keep the app read-only for now. T-001
+stays open. Switching motors stays among the settings the app should change, although they always ride
+with both on (R-009).
+
 ### R-009 - For one rider, with both motors on (2026-12-27)
 The owner is the only user of the app, and all settings and speeds are for them. They always ride with
 both motors on, so the speed is set up for both motors.
