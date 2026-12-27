@@ -59,3 +59,16 @@ export const REAR_ONLY: Report = {
   drive: '55 72 00 00 00 00 00 75 30 15 00 88 00 00 00 75 30 15 00 66',
   ride: RIDE_FRAME,
 }
+
+/** Both motors again, with the overall limit at 90 instead of 80. */
+export const LIMIT_90: Report = {
+  gears: {
+    1: '55 71 00 01 00 1E 64 6E 51 51 14 5A 0F 0F 30 3C 00 00 23 56',
+    2: '55 71 00 02 00 1E 64 6E 51 51 14 5A 0F 0F 30 3C 00 00 23 50',
+    3: '55 71 00 03 00 1E 64 6E 51 51 3C 5A 19 19 30 3C 00 00 23 E9',
+  },
+  versions: BOTH_MOTORS.versions,
+  pack: FRONT_ONLY.pack,
+  drive: BOTH_MOTORS.drive,
+  ride: '55 73 00 00 00 43 00 00 00 00 6C 00 00 49 00 3C 00 FF FF 75',
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { demoFrames } from '../ble/demo'
 import { decodeControl, decodeDrive, decodeFaults, decodePack, decodeRide, speedKmh } from './decode'
-import { BOTH_MOTORS, DRIVE_FRAME, FRONT_ONLY, GEAR_FRAMES, REAR_ONLY, RIDE_FRAME } from './fixtures/blade-mini-ultra'
+import { BOTH_MOTORS, DRIVE_FRAME, FRONT_ONLY, GEAR_FRAMES, LIMIT_90, REAR_ONLY, RIDE_FRAME } from './fixtures/blade-mini-ultra'
 import { crc8, FrameSplitter, fromHex, handshakeFrame, isValidFrame, sealFrame, toHex } from './frame'
 import { applyFrame, emptyState, type ScooterState } from './state'
 import { judge, SILENCE_LIMIT_MS, type Traffic } from './verdict'
@@ -173,6 +173,13 @@ describe("the owner's scooter", () => {
     expect(state.versions?.software).toBe('2.0.19')
     expect(state.pack).toEqual({ voltage: null, current: null, soc: 73, soh: null })
     expect(judge(state, { connectedMs: SILENCE_LIMIT_MS, quietMs: 0, received: 4040, dropped: 0 })).toEqual({ kind: 'ok' })
+  })
+
+  it('follows the overall limit and leaves the gears alone', () => {
+    const read = (report: typeof LIMIT_90) => Object.values(report.gears).map((hex) => decodeControl(fromHex(hex)))
+    const [before, after] = [read(BOTH_MOTORS), read(LIMIT_90)]
+    expect(after.map((f) => f.common.mainSpeedLimit)).toEqual([90, 90, 90])
+    expect(after.map((f) => f.gear)).toEqual(before.map((f) => f.gear))
   })
 })
 

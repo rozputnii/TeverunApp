@@ -8,6 +8,7 @@ export type MotorMode = 'dual' | 'rear' | 'front' | 'none'
 /** Values the scooter keeps separately for every gear. */
 export interface GearSettings {
   gear: number
+  /** The description calls it a speed limit. On the owner's scooter it is not km/h, see docs/protocol.md. */
   speedLimit: number
   frontStartLevel: number
   rearStartLevel: number

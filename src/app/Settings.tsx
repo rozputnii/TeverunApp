@@ -80,7 +80,7 @@ export function Settings() {
 function GearRows({ gear }: { gear: GearSettings }) {
   return (
     <dl>
-      <Row label="Ліміт швидкості">{gear.speedLimit} км/год</Row>
+      <Row label="Ліміт передачі (не км/год)">{gear.speedLimit}</Row>
       <Row label="Старт, передній мотор">{gear.frontStartLevel}</Row>
       <Row label="Старт, задній мотор">{gear.rearStartLevel}</Row>
       <Row label="Гальмування моторами (EABS)">{gear.eabsLevel}</Row>
