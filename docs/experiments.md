@@ -29,8 +29,10 @@ test is useful alone. What is already known is in [settings.md](settings.md).
 - **Report**, in every test, means: disconnect and connect again with this app, switch through **all three gears** on the
   scooter, open "Діагностика", tap "Скопіювати звіт" (copy report). Reconnecting matters: the app keeps the last reading of a
   gear until then, so without it a report can show old values. The report is masked and safe to paste.
-- **Before the first test of a day** also tap "Зберегти бекап" (save backup). It holds the scooter's number: keep it on the
-  phone.
+- **Before each test: a report, [compared](#compare) with the three lines below, and "Зберегти бекап"** (save backup; it holds
+  the scooter's number, so keep it on the phone). If something already differs, do not start and send the report. Only if you
+  have changed that value yourself and know it, this report becomes the new reference.
+- **Switching off** always means holding the power button for 3 seconds. A short press releases parking mode instead.
 - **In the stock app, before the first tap:** after it connects, switch through all three gears on the scooter. The stock app
   is said to remember only the gears it has seen and to resend all of them with one tap, the unseen ones with old or
   default values ([W3], another model). So far no such damage was seen here.
@@ -62,7 +64,10 @@ If any **other** pair differs, in any gear: do not ride, do not tap "Reset", cha
 before and after. This holds above all for pairs 6, 7, 8, 11 and 13 to 16: magnets, wheel, temperature, the unknown limit of
 the gear, currents and voltage.
 
-There is one exception: a value you have changed by mistake **just now, in the menu on the display, and whose old value you
+**X11 and X13 are different:** there the changed pairs are the result, and which ones is unknown. Do not ride, finish the steps
+of the test, and apply this rule only to what has not returned after the last step.
+
+There is one exception for everything else: a value you have changed by mistake **just now, in the menu on the display, and whose old value you
 know**. Set it back at once in the same menu, then make a report, compare, and send it before riding.
 
 ## X1. What exactly is this scooter
@@ -145,7 +150,7 @@ Units are the setting to change: you have switched them before, both ways, and n
 2. Enable developer options (Settings, About phone, tap "Build number" seven times). There, set "Enable Bluetooth HCI
    snoop log" to **Enabled**, not "filtered". Switch Bluetooth off and on: the recording starts only then.
 3. Make the "before" report with this app and disconnect.
-4. Open the stock app, connect, switch through all three gears on the scooter, wait 10 seconds. Change the units from km to
+4. Note the clock time. Open the stock app, connect, switch through all three gears on the scooter, wait 10 seconds. Change the units from km to
    miles, once. Wait 10 seconds. Change them back, once. Wait 10 seconds. Close the app. Write down the clock time of each
    tap.
 5. In developer options choose "Take bug report", the full one. Then set the snoop log back to disabled and switch Bluetooth
@@ -155,13 +160,14 @@ Units are the setting to change: you have switched them before, both ways, and n
 7. Use the Mac: the owner has one and Windows, and there the commands work as written. Drag
    [Wireshark](https://www.wireshark.org/) into Applications, open Terminal in the unpacked folder and run the lines one by
    one. The first finds the recording: put its path in place of `btsnoop_hci.log` below. The third prints the settings
-   frames. The fourth counts what the phone has sent: only the channel number and the first two bytes, no contents:
+   frames. The fourth lists what the phone has sent, without contents: the channel number, the first two bytes, how many times
+   and when for the first time:
 
    ```sh
    find . -name "*btsnoop*"
    alias tshark=/Applications/Wireshark.app/Contents/MacOS/tshark
    tshark -r btsnoop_hci.log -Y "btatt.value[0:2] == aa:18 || btatt.value[0:2] == 55:71 || btatt.value[0:2] == 55:72" -T fields -e frame.time_epoch -e btatt.handle -e btatt.value | awk '{print $1, $2, substr($3,1,40)}'
-   tshark -r btsnoop_hci.log -Y "btatt.opcode == 0x12 || btatt.opcode == 0x52" -T fields -e btatt.handle -e btatt.value | awk '{print $1, substr($2,1,4)}' | sort | uniq -c
+   tshark -r btsnoop_hci.log -Y "btatt.opcode == 0x12 || btatt.opcode == 0x52" -T fields -e frame.time_epoch -e btatt.handle -e btatt.value | awk '{k=$2" "substr($3,1,4); if(!(k in t))t[k]=$1; n[k]++} END{for(k in n) print k, n[k], t[k]}' | sort
    ```
 
    The commands were tried on Linux with an artificial recording only. If they print nothing, say so instead of sending the file.
@@ -171,7 +177,7 @@ Units are the setting to change: you have switched them before, both ways, and n
 Copy the lines with their `awk` part. Without it a line can carry a second frame behind the first, and that one may be
 the frame number.
 
-**Send:** both reports, the times of the taps, all lines of the fourth command, and from the third the lines with `aa18` plus
+**Send:** both reports, the time from step 4 and those of the taps, all lines of the fourth command, and from the third the lines with `aa18` plus
 two or three `5571` lines around each. In those the last column must start with `aa18`, `5571` or `5572` and be **exactly 40
 characters** long. Send nothing else.
 
@@ -182,7 +188,7 @@ characters** long. Send nothing else.
 | Byte 2 is 0, 2, 5 or 8 | the write mode |
 | One frame, or several with gears 1 to 5 | whether a change has to be repeated for each gear |
 | Bytes 4 and 17 have bit 7 set | how the motors are kept on during any other change |
-| `aa18` stands on the same channel as `aa01` | this app sends its greeting, `aa01`, to `…aca3…`, so the settings go there too |
+| `aa18` stands on the channel whose first `aa01` came **before** the stock app was opened | that greeting is from this app, which writes to `…aca3…`, so the settings go there too. A later `aa01` proves nothing: the stock app greets as well |
 | `aa18` stands on another channel | the stock app writes somewhere else. Nothing can be designed before that is understood |
 | Other numbers starting with `aa` | further commands of the stock app, worth knowing so that they are never copied |
 | No `aa18` at all | the stock app uses another command. Stop and send the times of the taps |
@@ -309,7 +315,7 @@ back. Do it only after X4, so that the recording shows what is sent.
 | Something does not return | apply the stop rule |
 | Nothing changes in `55 71` | it lives somewhere else, and this app cannot show it |
 
-**Undo:** switch it off. A setting that the stock app shows may be set back there by hand. Anything else: stop rule.
+**Undo:** switch it off. For whatever has not returned after step 4: stop rule, nothing by hand.
 
 ## X12. The menu on the display, optional
 

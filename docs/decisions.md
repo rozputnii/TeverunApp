@@ -7,8 +7,7 @@ Newest first. The latest explicit owner decision wins. A replaced decision stays
 
 ### R-015 - An independent agent reviews every pull request (2026-12-27)
 After a pull request is opened, an independent agent checks everything: security, correctness and the rest. The owner
-left the full list to the agent; it is in [review.md](review.md). This narrows R-014: a merge, or an automatic merge, comes
-only after the review is closed.
+left the full list to the agent; it is in [review.md](review.md).
 
 ### R-014 - The agent merges pull requests itself (2026-12-27)
 The owner wants as few routine actions as possible. The agent may merge every pull request itself, or set it to merge
@@ -85,4 +84,5 @@ The owner did not pick these himself. Change them freely when there is a reason.
 | Own implementation of the protocol | The reference app's license is noncommercial |
 | L1 for reading a setting does not count as L1 for writing it | Reading a byte shows where a value stands, not what a write does |
 | Anti-theft and settings missing from the stock app are never written | They can strand the rider and improve neither of the two reasons for the app |
+| A merge, or an automatic merge, only after the review is closed | R-014 alone would allow it as soon as CI is green, before the review that R-015 asks for |
 | No quotes from tr-lb-edition, only links to lines and a paraphrase | R-011 asks for a source, its license does not allow taking the text |

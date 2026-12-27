@@ -300,16 +300,16 @@ The commands behind these are listed in [protocol.md](protocol.md#commands-to-st
 Nobody has published a tested recovery for this scooter. In this order:
 
 1. **Do not ride.** Copy the report and save a backup of all three gears before touching anything else.
-2. Is one of the values in the [table above](#is-the-configuration-healthy) different? Then the
-   [stop rule](experiments.md#stop-rule) applies and nothing below does.
-3. Otherwise put the old value back **the same way it was changed**, one setting at a time, in the stock app. Then read all
-   three gears again.
+2. Is anything different besides the one setting you changed on purpose? Then the
+   [stop rule](experiments.md#stop-rule) applies: change nothing more, not even with a reset.
+3. Only that one setting differs, and you want it back: change it **the same way as before**, in the stock app. Then read
+   all three gears again.
 4. If it does not stick, switch the scooter off and on and read again. Owners of the German version had a value that
    would not go back until a factory reset ([W1], L4).
 5. **A reset in the stock app is not a safe undo.** It loads the values of the model picked from a list, and a wrong pick
    may write a wrong voltage or temperature (L5; an importer names a wrong model as the cause of a low-voltage error, [I2],
    in a chapter about another display). The LCD menu of the scooter has no reset in [O1], [O2] or [I1].
-6. A changed value in the table, an error code or no start: contact the dealer.
+6. A changed value in the [table above](#is-the-configuration-healthy), an error code or no start: contact the dealer.
    [I1] says that changing a factory setting voids the warranty.
 
 Error codes of the LCD display ([O1], [O2], [I1]): E1 motor phase, E2 motor Hall sensor, E4 throttle, E5 low voltage,
