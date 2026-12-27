@@ -53,8 +53,9 @@ in this app, which stays read-only (R-010).
 There is no published factory configuration of this scooter. The best reference is what it reported on 2026-12-27,
 when it rode normally. **The stock app had been used before that, so these are known good values, not proven factory
 values.** Asked after the readings, the owner says that Safe Mode is off and the
-[25 km/h limit](#the-25-kmh-limit) is taken off. Any difference in this table, in any gear, means: stop, do not ride,
-do not restore anything by hand, and compare with the backup first.
+[25 km/h limit](#the-25-kmh-limit) is taken off. Any difference in this table, in any gear, means the
+[stop rule](experiments.md#stop-rule). The same values as they look in a report, in hex, are
+[there too](experiments.md#compare).
 
 | Byte | Gear 1 | Gear 2 | Gear 3 | What Teverun publishes |
 |---|---|---|---|---|
@@ -128,7 +129,7 @@ after a full charge.
 |---|---|
 | Does | front motor, rear motor or both. On the scooter it is a long press: of "+" ([I1], [O2]) or of "M" ([O1]) |
 | Byte | read from `55 72`: bit 3 of byte 3 is the front motor, bit 3 of byte 11 the rear one (L1, all three modes) |
-| Writing | described as bit 7 of bytes 4 and 17 of `AA 18` ([R1], L4). The matching bytes 4 and 16 of `55 71` read **0 on this scooter even with the motors on** (L1), so a write that copies its neighbours from there would send "both motors off". What the scooter does with that is unknown |
+| Writing | described as bit 7 of byte 4 (rear) and bit 7 of byte 17 (front) of `AA 18` ([R1], L4). The matching bytes 4 and 16 of `55 71` read **0 on this scooter even with the motors on** (L1), so a write that copies its neighbours from there would send "both motors off". What the scooter does with that is unknown |
 | If wrong | one motor: less pull uphill and more heat in it. Front only: the wheel that steers also slips. A change while rolling: unknown, and controller makers advise against it ([G5]) |
 | Risk | **only after a test**, at a standstill |
 | Unknown | whether it survives a restart |
@@ -198,7 +199,7 @@ after a full charge.
 | | |
 |---|---|
 | Does | a separate limit switched by the remote key, not by the app |
-| Now | off. The scooter came with it and the owner took it off with the remote (L1) |
+| Now | off: the owner took it off with the remote (L1). Teverun says that all its scooters are delivered with a limit of 25 km/h ([O9], a banner for all models, L4) |
 | How | on the version before Bosch: lock and unlock together for 5 seconds take it off, the lightning button puts it back ([I10], L4) |
 | Bytes | unknown, see [X13](experiments.md#x13-the-limit-of-the-remote) |
 | If wrong | switched on by accident, the scooter suddenly seems weak. Switched off for another rider, it is much faster than they expect |
@@ -234,7 +235,7 @@ Risk: **never write** while the stock app does not offer them on this scooter.
 | Now | 20, 20, 60 for gears 1, 2 and 3 |
 | What the field is | on related models it is the gear's own "Speed limit", next to EABS, start strength and current. A Fighter manual shows gear 1 with "Speed limit 20%", "F start level 1", "F current 15" ([O5]): the same numbers as our gear 1 |
 | Units | **Contradictory.** Percent in [O5], "20km/h" in a screenshot of the app ([I6]), 60 km/h for gear 2 of a German Ultra ([W1]), percent of power in [R1], which treats it as a speed elsewhere |
-| Here | no reading works: gears 1 and 2 share the value 20 but do 15 and 35 km/h. It may be stored and not used, or left over from a rewrite of gear 2 (L5) |
+| Here | no reading works: gears 1 and 2 share the value 20 but do 15 and 35 km/h. It may be stored and not used, or left over from a rewrite of gear 2 (L5): the factory table of a Fighter Mini Pro is 20, 40, 60, 80, 100 ([R2], L4), and ours has 20 where that one has 40 |
 | If wrong | if it does act, a gear could become far faster than the rider expects |
 | Risk | **never write** while its meaning is unknown |
 
@@ -254,7 +255,7 @@ Risk: **never write** while the stock app does not offer them on this scooter.
 |---|---|
 | Now | 30 |
 | What the field is | "Speed magnet number 0-100 (default 30)" ([O1], L2). An older manual uses both names for it: "Speed measurement magnets (number of pole pairs)" ([O5]). Whether 30 counts magnets or pairs is **unknown** and does not matter for recognising a change |
-| If wrong | wrong speed and distance. One German owner reports that a higher number raised the **real** speed ([W2], one report), so a mistake here can also lift the limit |
+| If wrong | wrong speed and distance. One German owner first reported a higher real speed by GPS after raising the number, and the next day wrote that it no longer worked and was probably a bug ([W2]). So whether it can move a limit is a guess, L5 |
 | Risk | **never write.** The manual for the Ultra: "Réglage usine — ne pas modifier" ([I1]) |
 
 ### Wheel
@@ -299,14 +300,16 @@ The commands behind these are listed in [protocol.md](protocol.md#commands-to-st
 Nobody has published a tested recovery for this scooter. In this order:
 
 1. **Do not ride.** Copy the report and save a backup of all three gears before touching anything else.
-2. Put the old value back **the same way it was changed**, one setting at a time, in the stock app. Then read all three
-   gears again.
-3. If it does not stick, switch the scooter off and on and read again. Owners of the German version had a value that
+2. Is anything different besides the one setting you changed on purpose? Then the
+   [stop rule](experiments.md#stop-rule) applies: change nothing more, not even with a reset.
+3. Only that one setting differs, and you want it back: change it **the same way as before**, in the stock app. Then read
+   all three gears again.
+4. If it does not stick, switch the scooter off and on and read again. Owners of the German version had a value that
    would not go back until a factory reset ([W1], L4).
-4. **A reset in the stock app is not a safe undo.** It loads the values of the model picked from a list, and a wrong pick
+5. **A reset in the stock app is not a safe undo.** It loads the values of the model picked from a list, and a wrong pick
    may write a wrong voltage or temperature (L5; an importer names a wrong model as the cause of a low-voltage error, [I2],
    in a chapter about another display). The LCD menu of the scooter has no reset in [O1], [O2] or [I1].
-5. A changed value in the [table above](#is-the-configuration-healthy), an error code or no start: contact the dealer.
+6. A changed value in the [table above](#is-the-configuration-healthy), an error code or no start: contact the dealer.
    [I1] says that changing a factory setting voids the warranty.
 
 Error codes of the LCD display ([O1], [O2], [I1]): E1 motor phase, E2 motor Hall sensor, E4 throttle, E5 low voltage,
@@ -320,6 +323,7 @@ for **other** faults ([O6]), so first make sure that the display is the one with
 [O6]: https://teverun.com/wp-content/uploads/2024/04/%E6%96%B0-blade-mini-manual-2024.pdf
 [O7]: https://teverun.com/wp-content/uploads/2022/09/BLADE-MINI-manual.pdf
 [O8]: https://teverunshop.com/products/blade-mini-ultra
+[O9]: https://teverun.com/product/blade-mini-ultra/
 [O10]: https://teverun.com/after-sale-guide/
 [I1]: https://cdn.shopify.com/s/files/1/0968/8318/files/Teverun-Blade-Mini-Ultra-Manuel-FR.pdf
 [I2]: https://www.volt-corp.com/document/share/154/19619142-59a5-48e5-a694-cfc63b6da82f

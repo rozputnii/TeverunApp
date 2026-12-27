@@ -16,6 +16,7 @@ earlier chats are not available, so what is not written here does not exist.
   writing one.
 - Tests for the owner on the real scooter: [docs/experiments.md](docs/experiments.md).
 - Where a fact comes from, and searches not worth repeating: [docs/sources.md](docs/sources.md).
+- Reviewing a pull request, or getting yours reviewed: [docs/review.md](docs/review.md).
 - [docs/ideas.md](docs/ideas.md) is the owner's raw inbox. Never pick work from it.
 
 ## Keep the owner's intent in the repository
@@ -84,10 +85,13 @@ Look at the screenshots after a UI change. If Chrome is missing, report e2e as `
   comments, commits, pull requests. Translate what the owner says before recording it.
 - The app is in Ukrainian for now, English joins with T-006. Ukrainian copy uses the informal "ти"; both
   languages use sentence case.
-- One branch per task, then a pull request into `main`. **The agent merges it itself** once CI is green on its
-  newest commit and no review thread is open, without asking (R-014). A merge deploys the site the owner uses
-  with the scooter, so check that the deployment succeeded and fix what fails.
-- Merging alone does not loosen the [safety rules](#scooter-safety): only the owner can open the stage gate.
+- One branch per task, then a pull request into `main`. An **independent agent reviews every one**, by
+  [docs/review.md](docs/review.md) (R-015). Then **the author merges it itself**, without asking the owner (R-014),
+  once the reviewer has seen the newest commit, no blocker or fix and no review thread is open, and CI is green.
+  A merge deploys the site the owner uses with the scooter, so check that the deployment succeeded and fix what
+  fails.
+- **The rules cannot loosen themselves.** Opening the stage gate, or weakening the [safety rules](#scooter-safety), the write
+  rules, the never-write list or the review, needs the owner's own words, recorded as an `R-nnn`. Tightening does not.
 - The repository is public. Never commit backups (`*.teverun.json`), the scooter's name (it is its
   unique number) or serials. The copied report is already masked and safe.
 - Do not copy code from Laufbursche42/tr-lb-edition: its license is noncommercial, ours is MIT.

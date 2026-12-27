@@ -24,14 +24,51 @@ test is useful alone. What is already known is in [settings.md](settings.md).
 
 - Scooter on its stand on flat ground, off the charger, battery between 40 and 80 %. Nobody on it, hands off the throttle.
 - **This scooter pulls away on the throttle alone**, without a push. Outside parking mode any touch launches it.
+- Change gears with **short** presses of "+" and "−". Holding "+" or "M" switches the motors.
 - Only one app can be connected. Close the stock app before opening this one, and the other way round.
-- **Before:** connect with this app, switch through **all three gears** on the scooter, tap "Зберегти бекап" (save backup),
-  then "Діагностика", "Скопіювати звіт" (copy report). The report is masked and safe to paste; the backup holds the
-  scooter's number, so keep it on the phone.
-- **After:** the same report again, all three gears. The stock app is said to resend every gear from its own memory with
-  one tap ([W3], another model), so damage could sit in a gear nobody was looking at.
-- **Stop rule.** If any of the [bytes that must never change](settings.md#is-the-configuration-healthy) differs in any
-  gear, do not ride, do not tap "Reset", change nothing more, and send both reports.
+- **Report**, in every test, means: disconnect and connect again with this app, switch through **all three gears** on the
+  scooter, open "Діагностика", tap "Скопіювати звіт" (copy report). Reconnecting matters: the app keeps the last reading of a
+  gear until then, so without it a report can show old values. The report is masked and safe to paste.
+- **Before each test: a report, [compared](#compare) with the three lines below, and "Зберегти бекап"** (save backup; it holds
+  the scooter's number, so keep it on the phone). If something already differs, do not start and send the report. Only if you
+  have changed that value yourself and know it, this report becomes the new reference.
+- **Switching off** always means holding the power button for 3 seconds. A short press releases parking mode instead.
+- **In the stock app, before the first tap:** after it connects, switch through all three gears on the scooter. The stock app
+  is said to remember only the gears it has seen and to resend all of them with one tap, the unseen ones with old or
+  default values ([W3], another model). So far no such damage was seen here.
+
+### Compare
+
+Do this after every change and **always before riding**. Under "gears:" the report must show these three lines. They are the
+readings of 2026-12-27 with the limit at 90 %, EABS 5, start strength 1 and km:
+
+```text
+1  55 71 00 01 00 1E 64 6E 51 51 14 5A 0F 0F 30 3C 00 00 23 56
+2  55 71 00 02 00 1E 64 6E 51 51 14 5A 0F 0F 30 3C 00 00 23 50
+3  55 71 00 03 00 1E 64 6E 51 51 3C 5A 19 19 30 3C 00 00 23 E9
+```
+
+The last pair is a checksum and changes with everything. Otherwise only the pair of the tested setting may differ:
+
+| Tested setting | Pair, counted from 1 | Now |
+|---|---|---|
+| EABS (X8) | 9 and 10, first digit | `5` |
+| Start strength (X9) | 9 and 10, second digit | `1` |
+| Speed limit (X5, X10) | 12 | `5A` = 90 |
+| Units (X4) | 18 | `00` = km, `02` = miles |
+| Timers (X7) | 19 | `23` |
+
+### Stop rule
+
+If any **other** pair differs, in any gear: do not ride, do not tap "Reset", change nothing more, and send the reports from
+before and after. This holds above all for pairs 6, 7, 8, 11 and 13 to 16: magnets, wheel, temperature, the unknown limit of
+the gear, currents and voltage.
+
+**X11 and X13 are different:** there the changed pairs are the result, and which ones is unknown. Do not ride, finish the steps
+of the test, and apply this rule only to what has not returned after the last step.
+
+There is one exception for everything else: a value you have changed by mistake **just now, in the menu on the display, and whose old value you
+know**. Set it back at once in the same menu, then make a report, compare, and send it before riding.
 
 ## X1. What exactly is this scooter
 
@@ -63,7 +100,8 @@ Bluetooth sends no voltage, but the manuals say that short presses of "M" on the
 trip, maximum and average speed, **voltage, current, motor temperature**.
 
 1. On the main screen press "M" briefly, once at a time, until a number with V appears. **Do not double-click**: that
-   opens the settings menu. If it opens anyway, press nothing else and switch the scooter off with the power button.
+   opens the settings menu. If it opens anyway, press nothing else and **hold** the power button for 3 seconds until the
+   scooter is off. A short press does something else: it releases parking mode and makes the throttle live.
 2. Write down the voltage and the charge in percent. Copy a report right away.
 3. Repeat on another day with a clearly different charge, for example 80 % and 40 %.
 
@@ -81,15 +119,16 @@ trip, maximum and average speed, **voltage, current, motor temperature**.
 Bit 7 of byte 11 of `55 72` comes and goes. The reference calls it "park".
 
 1. Let the scooter stand until P shows on the display. Copy a report.
-2. Stand **next to** the scooter, press one brake and keep holding it: P goes away. **The throttle is live now, do not touch it.** Copy the
+2. Stand on the **left** side of the scooter, right hand away from the handlebar: the throttle is on the right. Press the
+   **left** brake lever and keep holding it. P goes away. **The throttle is live now.** Without reconnecting, copy the
    second report within a few seconds.
-3. Count how many seconds pass until P comes back by itself.
+3. Release the brake, touch nothing, and count the seconds until P comes back by itself.
 
 **Send:** both reports, in order, and the seconds.
 
 | Result | Meaning |
 |---|---|
-| The byte is `88` with P and `08` without | the bit is parking mode |
+| Pair 12 of frame `72` is `88` with P and `08` without | the bit is parking mode |
 | P comes back after about 40 s | "P Recovery Time 40" is this time in seconds |
 
 **Undo:** P comes back by itself, or switch the scooter off.
@@ -105,14 +144,15 @@ Units are the setting to change: you have switched them before, both ways, and n
 
 > **The recording is private.** It holds the scooter's number and everything else the phone did over Bluetooth, and the bug
 > report around it holds much more. Never commit it, never upload it, never send the file. Send only the lines printed in
-> step 7. They contain settings and no names.
+> step 7. They are cut to one frame of settings each and hold no names.
 
 1. Switch off or disconnect the watch, headphones and other Bluetooth devices.
 2. Enable developer options (Settings, About phone, tap "Build number" seven times). There, set "Enable Bluetooth HCI
    snoop log" to **Enabled**, not "filtered". Switch Bluetooth off and on: the recording starts only then.
 3. Make the "before" report with this app and disconnect.
-4. Open the stock app, connect, wait 10 seconds. Change the units from km to miles, once. Wait 10 seconds. Change them back,
-   once. Wait 10 seconds. Close the app. Write down the time of each tap.
+4. Note the clock time. Open the stock app, connect, switch through all three gears on the scooter, wait 10 seconds. Change the units from km to
+   miles, once. Wait 10 seconds. Change them back, once. Wait 10 seconds. Close the app. Write down the clock time of each
+   tap.
 5. In developer options choose "Take bug report", the full one. Then set the snoop log back to disabled and switch Bluetooth
    off and on.
 6. Move the zip to a computer and unpack it. The recording is usually `FS/data/misc/bluetooth/logs/btsnoop_hci.log`;
@@ -120,21 +160,26 @@ Units are the setting to change: you have switched them before, both ways, and n
 7. Use the Mac: the owner has one and Windows, and there the commands work as written. Drag
    [Wireshark](https://www.wireshark.org/) into Applications, open Terminal in the unpacked folder and run the lines one by
    one. The first finds the recording: put its path in place of `btsnoop_hci.log` below. The third prints the settings
-   frames, the fourth which channel has which number:
+   frames. The fourth lists what the phone has sent, without contents: the channel number, the first two bytes, how many times
+   and when for the first time:
 
    ```sh
    find . -name "*btsnoop*"
    alias tshark=/Applications/Wireshark.app/Contents/MacOS/tshark
-   tshark -r btsnoop_hci.log -Y "btatt.value[0:2] == aa:18 || btatt.value[0:2] == 55:71 || btatt.value[0:2] == 55:72" -T fields -e frame.time_relative -e btatt.handle -e btatt.value
-   tshark -r btsnoop_hci.log -Y "btatt.opcode == 0x09" -T fields -e btatt.handle -e btatt.uuid128
+   tshark -r btsnoop_hci.log -Y "btatt.value[0:2] == aa:18 || btatt.value[0:2] == 55:71 || btatt.value[0:2] == 55:72" -T fields -e frame.time_epoch -e btatt.handle -e btatt.value | awk '{print $1, $2, substr($3,1,40)}'
+   tshark -r btsnoop_hci.log -Y "btatt.opcode == 0x12 || btatt.opcode == 0x52" -T fields -e frame.time_epoch -e btatt.handle -e btatt.value | awk '{k=$2" "substr($3,1,4); if(!(k in t))t[k]=$1; n[k]++} END{for(k in n) print k, n[k], t[k]}' | sort
    ```
 
    The commands were tried on Linux with an artificial recording only. If they print nothing, say so instead of sending the file.
 8. Delete the zip, the unpacked folder and the bug report on the phone.
 9. Make the "after" report with this app.
 
-**Send:** what step 7 printed (from the settings frames, the lines with `aa18` and two or three `5571` lines around each are
-enough) and both reports. Every line must start with `aa18`, `5571` or `5572` in the last column; send nothing else.
+Copy the lines with their `awk` part. Without it a line can carry a second frame behind the first, and that one may be
+the frame number.
+
+**Send:** both reports, the time from step 4 and those of the taps, all lines of the fourth command, and from the third the lines with `aa18` plus
+two or three `5571` lines around each. In those the last column must start with `aa18`, `5571` or `5572` and be **exactly 40
+characters** long. Send nothing else.
 
 | Result | Meaning |
 |---|---|
@@ -143,7 +188,9 @@ enough) and both reports. Every line must start with `aa18`, `5571` or `5572` in
 | Byte 2 is 0, 2, 5 or 8 | the write mode |
 | One frame, or several with gears 1 to 5 | whether a change has to be repeated for each gear |
 | Bytes 4 and 17 have bit 7 set | how the motors are kept on during any other change |
-| The handle belongs to `…aca3…` or `…8841…` | the channel for writing |
+| `aa18` stands on the channel whose first `aa01` came **before** the stock app was opened | that greeting is from this app, which writes to `…aca3…`, so the settings go there too. A later `aa01` proves nothing: the stock app greets as well |
+| `aa18` stands on another channel | the stock app writes somewhere else. Nothing can be designed before that is understood |
+| Other numbers starting with `aa` | further commands of the stock app, worth knowing so that they are never copied |
 | No `aa18` at all | the stock app uses another command. Stop and send the times of the taps |
 
 **Undo:** the units are back after step 4. If not, set them in the stock app.
@@ -162,7 +209,7 @@ Answers the open questions of T-002. Record it as in X4 if that worked.
 | Result | Meaning |
 |---|---|
 | Only byte 11 changed, in all gears | one shared limit, and the change is clean |
-| Byte 10 changed too | a write of the limit also touches the gears. Important for the design |
+| Byte 10 (pair 11) changed too | **stop rule**, do not ride. It would mean that a write of the limit also touches the gears |
 | The old number is back after the restart | the change is not stored |
 
 **Undo:** set 90 again.
@@ -202,10 +249,11 @@ Answers the open questions of T-002. Record it as in X4 if that worked.
 Down, because weaker braking is the safer surprise. **Never on a full battery.**
 
 1. Check that both hydraulic brakes work.
-2. In the stock app change EABS from 5 to 4 and copy a report of all three gears.
+2. In the stock app change EABS from 5 to 4. Make a report and [compare](#compare) all three gears. **Ride only if nothing
+   but EABS differs.**
 3. On a dry, flat, empty place, wearing a helmet: brake gently from walking speed, then from 15 km/h, always with the
    levers.
-4. Put 5 back and copy a report.
+4. Put 5 back, make a report and compare again.
 
 **Send:** the reports, and whether the difference can be felt.
 
@@ -218,9 +266,10 @@ Down, because weaker braking is the safer surprise. **Never on a full battery.**
 
 ## X9. Start strength, one step up
 
-1. In the stock app change it from 1 to 2 and copy a report of all three gears.
+1. In the stock app change it from 1 to 2. Make a report and [compare](#compare) all three gears. **Ride only if nothing but
+   the start strength differs.**
 2. Same place and helmet as in X8. Pull away at walking pace, front wheel straight.
-3. Put 1 back and copy a report.
+3. Put 1 back, make a report and compare again.
 
 **Send:** the reports. **Result:** the same table as in X8, plus whether the front and the rear value moved together.
 **Undo:** set 1 again.
@@ -232,16 +281,18 @@ direction, tyre pressure and nearly the same charge each time. Speed from GPS, n
 
 Low percentages on purpose: they give a bigger difference at a lower speed.
 
-1. Gear 2 at 60 %: note the highest steady speed. Then at 40 %.
-2. The same in gear 3. If the scooter barely pulls at 40 %, stop there and note it.
-3. Put 90 back.
+1. Set 60 %. Make a report and [compare](#compare) all three gears. **Ride only if nothing but the limit differs** (`3C`).
+2. Note the highest steady speed in gear 2, then in gear 3.
+3. Set 40 %, report, compare (`28`), and ride both gears again. If the scooter barely pulls, stop there and note it.
+4. Put 90 back, report, compare.
 
 **Send:** gear, percent, speed and charge of each run.
 
 | Result | Meaning |
 |---|---|
 | At 40 % the speed is about a third lower than at 60 % | a limit of speed or of motor voltage |
-| It is only about an eighth lower | a limit of power: the power that air drag takes grows with the cube of the speed |
+| It is about 15 to 20 % lower | a limit of power: air drag takes far more power as the speed grows |
+| Something in between | not decided by this test: send the numbers |
 | Gear 2 does not change at all | gear 2 has a limit of its own |
 
 **Undo:** set 90 again.
@@ -264,28 +315,31 @@ back. Do it only after X4, so that the recording shows what is sent.
 | Something does not return | apply the stop rule |
 | Nothing changes in `55 71` | it lives somewhere else, and this app cannot show it |
 
-**Undo:** switch it off. If a value stays, set it by hand in the stock app; if the app does not show that value, stop.
+**Undo:** switch it off. For whatever has not returned after step 4: stop rule, nothing by hand.
 
 ## X12. The menu on the display, optional
 
 The menu shows the factory values under their official names, which would prove which byte is which. **It is also the one
 place where a slip can change the battery voltage or switch off the overheating protection**, so it comes last and may be skipped.
 
-The manuals disagree about the buttons. In one a double click on "M" leaves the menu, in the other it opens the value on
-the screen for editing. So: "+" and "−" are safe only while the number does **not** blink.
+The manuals disagree about the buttons, and none covers this version. In one a double click on "M" leaves the menu, in another
+it opens the value on the screen for editing, and on some older displays "+" changes the value at once and "M" goes on to the
+next item. So: "+" and "−" are safe only while the number does **not** blink and P01 really gives way to the next number.
 
 1. Start filming. Double-click "M" on the main screen. P01 (units) appears.
-2. Press only "+", once at a time, and let each number stand for two seconds. Go around until P01 is back.
+2. Press "+" once. **If P01 stays and its value changes, this display works the third way:** press "−" until the value is 0
+   again, touch nothing more, and hold the power button for 3 seconds. The test is over.
+   Otherwise go on with "+", once at a time, and let each number stand for two seconds. Go around until P01 is back.
 3. Leave **from P01 only**, with a double click on "M". If the number starts to blink, do not press "+" or "−": double-click
    "M" once more.
 4. Copy a report of all three gears and compare it with the one before.
 
 **Send:** every P-number with its value.
 
-**Expected if the names match the bytes:** P02 60, P03 10, P04 10.0, P05 30, P06 90 (one manual leaves P06 out), P08 1, PA 40, PC 5, PE 110. Any other pair is a
-finding. Do not "correct" it.
+**Expected if the names match the bytes:** P02 60, P03 10, P04 10.0, P05 30, P06 90 (one manual leaves P06 out), P08 1,
+PA 40, PC 5, PE 110. Any other pair is a finding. Do not "correct" it.
 
-**Undo:** nothing to undo. If a value was changed by accident, set it back at once and apply the stop rule.
+**Undo:** nothing to undo. After a slip follow the exception in the [stop rule](#stop-rule).
 
 ## X13. The limit of the remote
 
