@@ -58,9 +58,12 @@ Confirmed on the scooter (2026-12-27):
 - **Units.** Bit 1 of byte 17 of `55 71` follows the units chosen in the stock app, for all gears at
   once. No other number in the frame changes with it.
 - **Speed limit.** Byte 11 is the "Speed Limit" of the stock app. It is a **percentage**, not km/h, and
-  one number for gears 2 and 3 together (the owner says so). It read 80 and later 90,
-  each time the same as in the stock app, with no other byte of `55 71` changed. Switching between km and miles does
-  not change it, as expected of a percentage.
+  one number for gears 2 and 3 together (the owner says so). It read 80 and later 90, each time the same
+  as in the stock app, with no other byte of `55 71` changed. Switching between km and miles does not
+  change it, as expected of a percentage.
+- **Real speed.** At 90 % with both motors, gear 2 tops out at about 35 km/h on the flat and 30 km/h up a
+  slight slope (the owner measured it). It gives way to a slope, so the percentage may limit power rather
+  than hold a speed.
 - **EABS and start strength.** 5 and 1, as in the stock app. EABS stands in the high half of both byte 8
   and byte 9. Seen at these levels only.
 - **Charge.** 73 in bytes 8 to 11 of `55 52` and in byte 13 of `55 73`, 73.0 % in the stock app. The
@@ -77,7 +80,7 @@ Confirmed on the scooter (2026-12-27):
 Does not match the description:
 
 - **Byte 10 of `55 71` is not the speed limit of the gear.** It reads 20, 20 and 60 for gears 1 to 3. That
-  is not the speed of gear 1, and the stock app has no settings per gear at all. The meaning is unknown,
+  is not the speed of gear 1 (15 km/h) or gear 2 (about 35), and the stock app has no settings per gear at all. The meaning is unknown,
   so it is neither shown nor written.
 
 Read, but not compared with anything: bytes 12 and 13, described as the front and rear current of the

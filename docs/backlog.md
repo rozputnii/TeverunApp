@@ -29,6 +29,7 @@ Work top to bottom, skipping what is blocked. New items get the next free number
   offer more
 - to find out: which write mode (0 or 2) stores the value, and whether it survives a restart of the
   scooter
+- baseline for a test ride: gear 2 at 90 % with both motors reaches about 35 km/h on the flat
 - done when: the owner changes the limit by one step, sees it in the stock app and restores it
 
 ## T-003 - Write start strength and EABS
