@@ -84,8 +84,10 @@ Look at the screenshots after a UI change. If Chrome is missing, report e2e as `
   comments, commits, pull requests. Translate what the owner says before recording it.
 - The app is in Ukrainian for now, English joins with T-006. Ukrainian copy uses the informal "ти"; both
   languages use sentence case.
-- One branch per task, then a pull request into `main`. **The owner merges**: a merge deploys the site
-  they use with the scooter.
+- One branch per task, then a pull request into `main`. **The agent merges it itself** once CI is green on its
+  newest commit and no review thread is open, without asking (R-014). A merge deploys the site the owner uses
+  with the scooter, so check that the deployment succeeded and fix what fails.
+- Merging alone does not loosen the [safety rules](#scooter-safety): only the owner can open the stage gate.
 - The repository is public. Never commit backups (`*.teverun.json`), the scooter's name (it is its
   unique number) or serials. The copied report is already masked and safe.
 - Do not copy code from Laufbursche42/tr-lb-edition: its license is noncommercial, ours is MIT.
