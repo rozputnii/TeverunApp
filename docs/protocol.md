@@ -2,8 +2,10 @@
 
 What this app relies on. Source: the description published by
 [Laufbursche42/tr-lb-edition](https://github.com/Laufbursche42/tr-lb-edition), read on 2026-12-27.
-Its author validated it on a Fighter Mini Pro. **Nothing here is confirmed on the owner's scooter
-yet**; when it is, mark the line `confirmed on the scooter (date)`.
+Its author validated it on a Fighter Mini Pro. What the owner's scooter has shown so far is in
+[its own section](#the-owners-scooter); **everything else is unconfirmed**. Mark a line
+`confirmed on the scooter (date)` only when the bytes alone prove it or the owner has compared it with
+the display.
 
 What that source says about the Blade Mini Ultra: cruise control can be written, but the stock
 firmware ignores it.
@@ -37,6 +39,45 @@ firmware ignores it.
 There is no known command to switch gears or to read all of them, so the rider has to switch through
 them on the scooter.
 
+## The owner's scooter
+
+Source: a backup saved at a standstill on 2026-12-27, kept without the scooter's name in
+`src/protocol/fixtures/blade-mini-ultra.ts`. Name `T1…`, firmware 2.0.19.
+
+Confirmed on the scooter (2026-12-27):
+
+- Frames are 20 bytes with header `55`, and the CRC-8 matches in `55 71`, `55 72` and `55 73`.
+- There are three gears (the owner says so), numbered 1 to 3 in byte 3 of `55 71`.
+- Byte 8 of `55 71` carries the same high half as byte 9, so EABS is reported in both. Seen at one
+  level only (5).
+- Raw speed at a standstill is 30000.
+
+Read and plausible, but **not compared with the display yet**:
+
+| Value | Read |
+|---|---|
+| Limit of gears 1, 2, 3 | 20, 20, 60 |
+| Overall limit | 80 |
+| Start strength, front and rear | 1 and 1 in every gear |
+| Current of gears 1, 2, 3, front and rear alike | 15, 15, 25 |
+| Pole pairs, wheel, protection temperature, nominal voltage | 30, 10, 110, 60 |
+| Motor temperatures, front and rear | 20, 21 |
+| Odometer, trip | 108, 0 |
+
+Does not match the description:
+
+- **Motor mode.** Bytes 3 and 11 of `55 72` are `08` and `80`: bit 3 is set in the first only, and the
+  second has bit 7, which is not described. By the description this is "front only". The owner does
+  not know which mode was on, so the app shows "not recognized" for any bit other than 3. Bytes 2 to 9
+  and 10 to 17 look like two equal halves, one per motor; that is a guess.
+- **Miles.** Bit 1 of byte 17 of `55 71` was set in gear 2 and clear in gears 1 and 3. Either the flags
+  are kept per gear, or the units were switched in between, or the bit means something else. The
+  overall limit reads 80 with the bit set and clear, so it does not rescale the numbers. The app
+  ignores the bit and labels limits km/h, which is still to be checked against the display.
+
+Not seen yet: `55 43` and `55 52` to `55 54` in raw form, the services, and the verdict. A backup does
+not hold them, the copied report does.
+
 ## Settings frame `AA 18` (not implemented)
 
 A payload byte left at `FF` means "no change". That works per byte, not per field, and several settings
@@ -48,7 +89,7 @@ share a byte. Numbers in brackets are bits.
 | 3 | gear being written | 3 | T-002 |
 | 4 | cruise (0 to 2), ABS (3), start mode (6), rear motor (7) | 4 | T-004 |
 | 5, 6, 7 | pole pairs, wheel, protection temperature | 5, 6, 7 | **never** |
-| 8 | EABS (high half), front start (low half) | 8, only the low half is documented | T-003 |
+| 8 | EABS (high half), front start (low half) | 8, the high half seen on the scooter only | T-003 |
 | 9 | EABS (high half), rear start (low half) | 9 | T-003 |
 | 10 | speed limit of the gear | 10 | T-002 |
 | 11 | overall speed limit | 11 | not planned |
@@ -61,7 +102,8 @@ share a byte. Numbers in brackets are bits.
 Unsettled:
 
 - **Motor mode.** Written to bit 7 of bytes 4 and 17, but read from bit 3 of bytes 11 and 3 of
-  `55 72`. The source itself asks to verify this on a device.
+  `55 72`. The source itself asks to verify this on a device, and the owner's scooter
+  [does not fit it](#the-owners-scooter).
 - **Bytes 16 and 17 swap places** between the command and the answer.
 - **Gears.** Some units expect the frame repeated for gears 1 to 5 with about 200 ms between them.
 - **Country lock.** The controller may silently refuse some settings, so only reading back tells.
@@ -70,7 +112,8 @@ Unsettled:
 
 1. Write only when the speed is 0 and the newest `55 71` and `55 72` are at most 2 s old.
 2. No write before a backup of the gear being changed has been saved.
-3. Neighbours in a shared byte come from the newest frame, never from memory, a file or a profile.
+3. Neighbours in a shared byte come from the newest frame **of the gear being written**, never from
+   another gear, memory, a file or a profile. The flags in byte 17 differed between gears.
 4. After each write, wait for a fresh frame and compare every setting, not only the changed one. On any
    other difference stop, show it, and offer to put the old value back.
 5. The first try of a new field is one step, then back.

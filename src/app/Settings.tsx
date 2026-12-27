@@ -17,7 +17,6 @@ export function Settings() {
   const shown = picked !== null && gears[picked] ? picked : activeGear!
   const gear = gears[shown]!
   const missing = expectedGears(name.value).filter((g) => !gears[g])
-  const speedUnit = common.miles ? 'миль/год' : 'км/год'
 
   return (
     <>
@@ -33,7 +32,7 @@ export function Settings() {
 
       <section>
         <h2>Передача {gearLabel(shown, name.value)}</h2>
-        <GearRows gear={gear} speedUnit={speedUnit} />
+        <GearRows gear={gear} />
       </section>
 
       <section>
@@ -42,9 +41,7 @@ export function Settings() {
           <Row label="Мотори">{MOTORS[drive?.motorMode ?? 'unknown']}</Row>
           <Row label="Контроль тяги (TCS)">{onOff(common.tractionControl)}</Row>
           <Row label="ABS">{onOff(common.abs)}</Row>
-          <Row label="Загальний ліміт">
-            {common.mainSpeedLimit} {speedUnit}
-          </Row>
+          <Row label="Загальний ліміт">{common.mainSpeedLimit} км/год</Row>
           <Row label="Круїз">{CRUISE[common.cruise]}</Row>
           <Row label="Eco">{onOff(common.eco)}</Row>
         </dl>
@@ -79,12 +76,10 @@ export function Settings() {
   )
 }
 
-function GearRows({ gear, speedUnit }: { gear: GearSettings; speedUnit: string }) {
+function GearRows({ gear }: { gear: GearSettings }) {
   return (
     <dl>
-      <Row label="Ліміт швидкості">
-        {gear.speedLimit} {speedUnit}
-      </Row>
+      <Row label="Ліміт швидкості">{gear.speedLimit} км/год</Row>
       <Row label="Старт, передній мотор">{gear.frontStartLevel}</Row>
       <Row label="Старт, задній мотор">{gear.rearStartLevel}</Row>
       <Row label="Гальмування моторами (EABS)">{gear.eabsLevel}</Row>
