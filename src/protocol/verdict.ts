@@ -51,11 +51,11 @@ export function judge(state: ScooterState, { connectedMs, quietMs, received, dro
   const { voltage, current, soc } = pack
   if (!NOMINAL_VOLTAGES.includes(nominalVoltage)) {
     problems.push(`номінальна напруга ${nominalVoltage} В не схожа на справжню`)
-  } else if (voltage < nominalVoltage * 0.65 || voltage > nominalVoltage * 1.25) {
+  } else if (voltage !== null && (voltage < nominalVoltage * 0.65 || voltage > nominalVoltage * 1.25)) {
     problems.push(`батарея показує ${voltage} В при номіналі ${nominalVoltage} В`)
   }
   if (soc > 100) problems.push(`заряд ${soc} %`)
-  if (Math.abs(current) > 300) problems.push(`струм батареї ${current} А`)
+  if (current !== null && Math.abs(current) > 300) problems.push(`струм батареї ${current} А`)
   problems.push(...cellProblems(state))
   if (state.activeGear === null || state.activeGear < 1 || state.activeGear > 5) problems.push(`передача ${state.activeGear}`)
   if (drive.motorMode === 'none') problems.push('жоден мотор не позначено як увімкнений')
@@ -66,7 +66,7 @@ export function judge(state: ScooterState, { connectedMs, quietMs, received, dro
 
 /** The cells come in another frame than the pack voltage, so their agreement proves both readings. */
 function cellProblems({ cells, pack }: ScooterState): string[] {
-  if (!cells || !pack) return []
+  if (!cells || !pack || pack.voltage === null) return []
   const { cellCount, minCellMv, maxCellMv } = cells
   // Zeros and FF stand for "not reported".
   if (!cellCount || cellCount === 0xff || [minCellMv, maxCellMv].some((mv) => !mv || mv === 0xffff)) return []
