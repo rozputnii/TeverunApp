@@ -224,8 +224,13 @@ try {
   await step('shows a new release at the next visit, and never half of one', async () => {
     const site = mkdtempSync(join(tmpdir(), 'blade-'))
     cpSync('dist', site, { recursive: true })
-    // Like GitHub Pages, 'mpa' answers 404 when a file is missing. The default would send the start page instead.
-    const updating = await preview({ appType: 'mpa', build: { outDir: site }, preview: { port: 4174, strictPort: false }, logLevel: 'error' })
+    // Like GitHub Pages: 404 when a file is missing, not the start page, and ten minutes in which the browser may reuse it.
+    const updating = await preview({
+      appType: 'mpa',
+      build: { outDir: site },
+      preview: { port: 4174, strictPort: false, headers: { 'Cache-Control': 'max-age=600' } },
+      logLevel: 'error',
+    })
     /** Publishes the same app built at another time, with new file names. What it is `without` never arrives. */
     const release = (iso, { without } = {}) => {
       let page = built.page
@@ -253,14 +258,15 @@ try {
       const second = '2030-01-02T03:04:05.678Z'
       release(second)
       await visits(second)
-      release('2030-02-03T04:05:06.789Z', { without: 'js' })
+      const last = '2030-02-03T04:05:06.789Z'
+      release(last, { without: 'js' })
       await visits(second)
       release('2030-03-04T05:06:07.890Z', { without: 'css' })
       await visits(second)
       // An error instead of the page.
       rmSync(join(site, 'index.html'))
       await visits(second)
-      const last = '2030-04-05T06:07:08.901Z'
+      // The release that had arrived without its script, now complete.
       release(last)
       await visits(last)
       // Something of the site that is not the app. For a bare picture Chrome asks for a favicon, which nobody has.
