@@ -23,12 +23,14 @@ test is useful alone. What is already known is in [settings.md](settings.md).
 ## Before and after each test
 
 - Scooter on its stand on flat ground, off the charger, battery between 40 and 80 %. Nobody on it, hands off the throttle.
-- **This scooter pulls away on the throttle alone**, without a push. Outside parking mode any touch launches it.
+- **This scooter pulls away on the throttle alone**, without a push. Outside parking mode any touch launches it. Gears can
+  be switched only there, so **during every report of all gears the throttle is live**.
 - Change gears with **short** presses of "+" and "−". Holding "+" or "M" switches the motors.
 - Only one app can be connected. Close the stock app before opening this one, and the other way round.
 - **Report**, in every test, means: disconnect and connect again with this app, switch through **all three gears** on the
-  scooter, open "Діагностика", tap "Скопіювати звіт" (copy report). Reconnecting matters: the app keeps the last reading of a
-  gear until then, so without it a report can show old values. The report is masked and safe to paste.
+  scooter until "Налаштування" says "Усі передачі зчитано." (all gears read), open "Діагностика", tap "Скопіювати звіт"
+  (copy report). Reconnecting matters: the app keeps the last reading of a gear until then, so without it a report can
+  show old values. The report is masked and safe to paste.
 - **Before each test: a report, [compared](#compare) with the three lines below, and "Зберегти бекап"** (save backup; it holds
   the scooter's number, so keep it on the phone). If something already differs, do not start and send the report. Only if you
   have changed that value yourself and know it, this report becomes the new reference.
@@ -39,18 +41,8 @@ test is useful alone. What is already known is in [settings.md](settings.md).
 
 ### Compare
 
-Do this after every change and **always before riding**. Under "gears:" the report must show these three lines. They are the
-readings of 2026-12-27 with the limit at 90 %, EABS 5, start strength 1 and km:
-
-```text
-1  55 71 00 01 00 1E 64 6E 51 51 14 5A 0F 0F 30 3C 00 00 23 56
-2  55 71 00 02 00 1E 64 6E 51 51 14 5A 0F 0F 30 3C 00 00 23 50
-3  55 71 00 03 00 1E 64 6E 51 51 3C 5A 19 19 30 3C 00 00 23 E9
-```
-
-**On 2026-12-29 the scooter had other values:** the limit at 100 %, EABS 3 and start strength 2, in the stock app and in
-gear 1 alike. Nothing else in gear 1 differed, and gears 2 and 3 were not read. If you have set these three yourself,
-compare with these lines instead:
+Do this after every change and **always before riding**. Under "gears:" the report must show these three lines: the limit
+at 100 %, EABS 3 and start strength 2, as the owner has set them, and km.
 
 ```text
 1  55 71 00 01 00 1E 64 6E 32 32 14 64 0F 0F 30 3C 00 00 23 3D
@@ -58,19 +50,20 @@ compare with these lines instead:
 3  55 71 00 03 00 1E 64 6E 32 32 3C 64 19 19 30 3C 00 00 23 82
 ```
 
-Line 1 was read. **Lines 2 and 3 are calculated** from the older ones, nobody has seen them yet. If gear 2 or 3 still shows
-`51`, `51` or `5A` in pairs 9, 10 and 12, the change has not reached that gear. These are its values of 2026-12-27, so it is
-a finding to send, not damage, but that gear brakes harder and starts softer than gear 1.
+Line 1 was read on 2026-12-29. **Lines 2 and 3 are calculated**, nobody has seen them yet: they are the readings of
+2026-12-27 with the three new values. Then pairs 9, 10 and 12 were `51`, `51` and `5A` in every gear. If gear 2 or 3 still
+shows these, the change has not reached it: a finding to send, not damage, but that gear brakes harder and starts softer
+than gear 1.
 
 The last pair is a checksum and changes with everything. Otherwise only the pair of the tested setting may differ:
 
-| Tested setting | Pair, counted from 1 | 2026-12-27 | 2026-12-29 |
-|---|---|---|---|
-| EABS (X8) | 9 and 10, first digit | `5` | `3` |
-| Start strength (X9) | 9 and 10, second digit | `1` | `2` |
-| Speed limit (X5, X10) | 12 | `5A` = 90 | `64` = 100 |
-| Units (X4) | 18 | `00` = km, `02` = miles | `00` |
-| Timers (X7) | 19 | `23` | `23` |
+| Tested setting | Pair, counted from 1 | Now |
+|---|---|---|
+| EABS (X8) | 9 and 10, first digit | `3` |
+| Start strength (X9) | 9 and 10, second digit | `2` |
+| Speed limit (X5, X10) | 12 | `64` = 100 |
+| Units (X4) | 18 | `00` = km, `02` = miles |
+| Timers (X7) | 19 | `23` |
 
 ### Stop rule
 
@@ -135,16 +128,19 @@ been at 73 and 65 %. So it is not the live voltage. **Still missing: the same at
 
 ## X3. Parking mode and the unknown bit
 
-Bit 7 of byte 11 of `55 72` comes and goes. The reference calls it "park". On 2026-12-29 the pair read `08`, although every
-photo of the display from that session shows P. Whether P was on during the report itself is not known.
+Bit 7 of byte 11 of `55 72` comes and goes. The reference calls it "park".
 
-1. Let the scooter stand until P shows on the display. Copy a report.
+**Answered in half on 2026-12-29:** with P off pair 12 of frame `72` was `08`, as described. **Still missing:** the same
+with P on, which is step 1. Steps 2 and 3 are only for the time until P comes back.
+
+1. Let the scooter stand until P shows on the display. Connect and copy a report **without switching gears**: for that P
+   would have to go off.
 2. Stand on the **left** side of the scooter, right hand away from the handlebar: the throttle is on the right. Press the
    **left** brake lever and keep holding it. P goes away. **The throttle is live now.** Without reconnecting, copy the
    second report within a few seconds.
 3. Release the brake, touch nothing, and count the seconds until P comes back by itself.
 
-**Send:** both reports, in order, and the seconds.
+**Send:** the reports, in order, and the seconds.
 
 | Result | Meaning |
 |---|---|
@@ -269,8 +265,8 @@ Answers the open questions of T-002. Record it as in X4 if that worked.
 
 Down, because weaker braking is the safer surprise. **Never on a full battery.**
 
-**The first question may need no test.** On 2026-12-29 EABS had gone from 5 to 3 and the start strength from 1 to 2, in both
-halves of gear 1. The next report of all three gears shows whether that reached gears 2 and 3 as well.
+**The first question may need no test.** The owner has changed EABS from 5 to 3 and the start strength from 1 to 2, and both
+halves of gear 1 followed (2026-12-29). The next report of all three gears shows whether gears 2 and 3 did as well.
 
 1. Check that both hydraulic brakes work.
 2. In the stock app note the EABS value and lower it by one. Make a report and [compare](#compare) all three gears. **Ride
@@ -363,7 +359,7 @@ next item. So: "+" and "−" are safe only while the number does **not** blink a
 
 **Expected if the names match the bytes:** P02 60, P03 10, P04 10.0, P05 30, P06 100 (one manual leaves P06 out), P08 2,
 PA 40, PC 3, PE 110. P06, P08 and PC are the limit, the start strength and EABS as of 2026-12-29: if you have changed them
-since, expect the new values. Any other pair is a finding. Do not "correct" it.
+again, expect the new values. Any other pair is a finding. Do not "correct" it.
 
 **Undo:** nothing to undo. After a slip follow the exception in the [stop rule](#stop-rule).
 

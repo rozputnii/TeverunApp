@@ -27,7 +27,7 @@ in this app, which stays read-only (R-010).
 ## Overview
 
 "Now" is the reading of 2026-12-29. It covers **gear 1 and the stock app**: gears 2 and 3 were last read on 2026-12-27,
-before the speed limit, EABS and start strength changed.
+before the owner changed the speed limit, EABS and the start strength.
 
 | Setting | Byte | Now | Range | Risk |
 |---|---|---|---|---|
@@ -97,7 +97,7 @@ Braking with the motors.
 | | |
 |---|---|
 | Range, step | probably 0 to 5, step 1. "E-ABS, 0 à 5" ([I1], Ultra, 2026, L4) and "EABS strength 0-5" ([O2], shared manual 2026, L4). [O1] names the Ultra and says "EABS (0-3) (default 3)", but this scooter reported 5, so that range is outdated here |
-| Now | 3. On 2026-12-27 it was 5, probably the strongest |
+| Now | 3, set by the owner. On 2026-12-27 it was 5, probably the strongest |
 | Per gear or shared | the frame carries it for every gear, in two bytes; the stock app has one value, and all gears read the same on 2026-12-27 (L1). Whether one change reaches every gear has not been seen: since the change to 3 only gear 1 was read |
 | Evidence | reading L1, at two values: 5 and 3 matched the stock app. Writing: not proven |
 | If wrong | 0: a longer stop for a rider used to it. High: abrupt braking, and a front wheel may lose grip on a wet road. Values above 5: unknown |
@@ -120,7 +120,7 @@ after a full charge.
 |---|---|
 | Does | how hard the motors pull away |
 | Range, step | 1 to 5, step 1: "Start intensity 1-5 (default 5)" ([O1], L2); [I1] says the same. 0 is described nowhere |
-| Now | 2 for the front and 2 for the rear motor. On 2026-12-27 it was 1 and 1 |
+| Now | 2 for the front and 2 for the rear motor, set by the owner. On 2026-12-27 it was 1 and 1 |
 | Per gear or shared | as with EABS: two values per gear in the frame, one in the stock app. In gear 1 both moved together (L1) |
 | Evidence | reading L1, at two values: 1 and 2 matched the stock app. Writing: not proven |
 | If wrong | high: a jerk, a spinning wheel, the front getting light, the highest motor current at the lowest speed |
