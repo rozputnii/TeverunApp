@@ -1,9 +1,10 @@
 # Settings of the scooter
 
 What is known about every setting of the owner's Blade Mini Ultra (v2, 2026, 60 V, firmware 2.0.19), as of
-2026-12-27. "Unknown" means nobody has proven it, not that nobody looked. Bytes are those of `55 71`, see
-[protocol.md](protocol.md). Ids such as [O1] link to the source; [sources.md](sources.md) says how far each can
-be trusted. The open points have a test in [experiments.md](experiments.md).
+2026-12-27, with the readings of 2026-12-29 added. "Unknown" means nobody has proven it, not that nobody looked.
+Bytes are those of `55 71`, see [protocol.md](protocol.md). Ids such as [O1] link to the source;
+[sources.md](sources.md) says how far each can be trusted. The open points have a test in
+[experiments.md](experiments.md).
 
 ## Evidence levels
 
@@ -25,12 +26,15 @@ in this app, which stays read-only (R-010).
 
 ## Overview
 
+"Now" is the reading of 2026-12-29. It covers **gear 1 and the stock app**: gears 2 and 3 were last read on 2026-12-27,
+before the speed limit, EABS and start strength changed.
+
 | Setting | Byte | Now | Range | Risk |
 |---|---|---|---|---|
-| [Speed Limit](#speed-limit) | 11 | 90 | 0 to 100 %, step unknown | safe to change |
+| [Speed Limit](#speed-limit) | 11 | 100 | 0 to 100 %, step unknown | safe to change |
 | [Units](#units) | 17, bit 1 | km | km or miles | safe to change |
-| [EABS](#eabs) | 8 and 9, high half | 5 | probably 0 to 5 | only after a test |
-| [Start strength](#start-strength) | 8 and 9, low half | 1 and 1 | 1 to 5 | only after a test |
+| [EABS](#eabs) | 8 and 9, high half | 3 | probably 0 to 5 | only after a test |
+| [Start strength](#start-strength) | 8 and 9, low half | 2 and 2 | 1 to 5 | only after a test |
 | [Motor mode](#motor-mode) | in `55 72` | both | front, rear, both | only after a test |
 | [Kick start](#kick-start) | 4, bit 6 | off: pulls away without a push | on, off | only after a test |
 | [Cruise](#cruise) | 4, bits 0 to 2 | off | off, on | only after a test |
@@ -52,9 +56,9 @@ in this app, which stays read-only (R-010).
 
 There is no published factory configuration of this scooter. The best reference is what it reported on 2026-12-27,
 when it rode normally. **The stock app had been used before that, so these are known good values, not proven factory
-values.** Asked after the readings, the owner says that Safe Mode is off and the
-[25 km/h limit](#the-25-kmh-limit) is taken off. Any difference in this table, in any gear, means the
-[stop rule](experiments.md#stop-rule). The same values as they look in a report, in hex, are
+values.** On 2026-12-29 gear 1 still had all of them; gears 2 and 3 were not read. Asked after the first readings, the
+owner says that Safe Mode is off and the [25 km/h limit](#the-25-kmh-limit) is taken off. Any difference in this table,
+in any gear, means the [stop rule](experiments.md#stop-rule). The same values as they look in a report, in hex, are
 [there too](experiments.md#compare).
 
 | Byte | Gear 1 | Gear 2 | Gear 3 | What Teverun publishes |
@@ -78,10 +82,10 @@ with that.
 | | |
 |---|---|
 | Does | One general limit for the scooter, in percent. Gear 1 stays at 15 km/h whatever it says |
-| Range, step | 0 to 100 %: "Speed limit 0-100% (default 100%)" ([O1], L2). The step is unknown |
+| Range, step | 0 to 100 %: "Speed limit 0-100% (default 100%)" ([O1], L2). 100 is the highest value of the stock app: its "+" is grey there (L1). The step is unknown |
 | Percent of what | **Unknown.** Speed: "Range 1%-100% of top speed" ([O4], Fighter 2026, L4). Power: "percentage power limitation" ([I3], Fighter Mini and others, L4), and [R1] agrees with that. A real 35 km/h on the flat and 30 uphill fits every kind of limit that does not actively hold a speed. No source describes a voltage limit |
 | Gears 2 and 3 apart | Not with this byte. Every description has one general limit plus a separate one per gear: "total speed limit and gear speed limit can be set" ([O5], Fighter, L4). On this scooter all gears always reported the same number (L1). The separate one would be [byte 10](#gear-limit-byte-10), whose effect here is unproven |
-| Evidence | reading L1: 80 and 90 matched the stock app and no other byte moved. Writing: not proven |
+| Evidence | reading L1: 80, 90 and 100 matched the stock app, and from 80 to 90 no other byte moved. Writing: not proven |
 | If wrong | too low: no power to clear a junction or a hill. Too high: more speed and a longer stop than expected. If it limits power, a descent can exceed it. Above 100: unknown |
 | Risk | **safe to change** in the stock app: the owner has done it and nothing else changed |
 | Unknown | the step, the lowest value the scooter accepts, whether it survives a restart |
@@ -92,10 +96,10 @@ Braking with the motors.
 
 | | |
 |---|---|
-| Range, step | probably 0 to 5, step 1. "E-ABS, 0 à 5" ([I1], Ultra, 2026, L4) and "EABS strength 0-5" ([O2], shared manual 2026, L4). [O1] names the Ultra and says "EABS (0-3) (default 3)", but this scooter reports 5, so that range is outdated here |
-| Now | 5, probably the strongest |
-| Per gear or shared | the frame carries it for every gear, in two bytes; the stock app has one value, and all gears read the same (L1). Whether one change reaches every gear has not been seen |
-| Evidence | reading L1, at one value only. Writing: not proven |
+| Range, step | probably 0 to 5, step 1. "E-ABS, 0 à 5" ([I1], Ultra, 2026, L4) and "EABS strength 0-5" ([O2], shared manual 2026, L4). [O1] names the Ultra and says "EABS (0-3) (default 3)", but this scooter reported 5, so that range is outdated here |
+| Now | 3. On 2026-12-27 it was 5, probably the strongest |
+| Per gear or shared | the frame carries it for every gear, in two bytes; the stock app has one value, and all gears read the same on 2026-12-27 (L1). Whether one change reaches every gear has not been seen: since the change to 3 only gear 1 was read |
+| Evidence | reading L1, at two values: 5 and 3 matched the stock app. Writing: not proven |
 | If wrong | 0: a longer stop for a rider used to it. High: abrupt braking, and a front wheel may lose grip on a wet road. Values above 5: unknown |
 | Risk | **only after a test**, one step, downwards first, battery between 40 and 80 % |
 | Unknown | which wheel it brakes, whether it follows the motor mode, what the scooter does when the battery is full |
@@ -104,8 +108,8 @@ Braking with the motors.
 battery. A full one cannot take it: the battery's protection may stop charging ([G1]), and motor braking then vanishes in
 the middle of a stop, "you will lose all regenerative braking" ([G2], another product). Teverun itself wrote "The
 electronic brakes do not operate when the battery is fully charged" ([O7]), but about the first Blade Mini of 2022, L4.
-Good controllers reduce it gradually ([G4]); whether this one does is unknown. This scooter sends no voltage, so an app
-can only see the charge.
+Good controllers reduce it gradually ([G4]); whether this one does is unknown. This app sees only the charge, not the
+voltage.
 
 The practical rule: stop with the hydraulic brakes and treat EABS as a helper, and do not begin a long descent right
 after a full charge.
@@ -116,9 +120,9 @@ after a full charge.
 |---|---|
 | Does | how hard the motors pull away |
 | Range, step | 1 to 5, step 1: "Start intensity 1-5 (default 5)" ([O1], L2); [I1] says the same. 0 is described nowhere |
-| Now | 1 for the front and 1 for the rear motor |
-| Per gear or shared | as with EABS: two values per gear in the frame, one in the stock app |
-| Evidence | reading L1, at one value only. Writing: not proven |
+| Now | 2 for the front and 2 for the rear motor. On 2026-12-27 it was 1 and 1 |
+| Per gear or shared | as with EABS: two values per gear in the frame, one in the stock app. In gear 1 both moved together (L1) |
+| Evidence | reading L1, at two values: 1 and 2 matched the stock app. Writing: not proven |
 | If wrong | high: a jerk, a spinning wheel, the front getting light, the highest motor current at the lowest speed |
 | Risk | **only after a test**, one step, then at walking pace |
 | Unknown | whether the app can set the front and the rear motor apart |
@@ -281,8 +285,9 @@ Risk: **never write** while the stock app does not offer them on this scooter.
 | | |
 |---|---|
 | Now | byte 15 is 60, byte 14 is 48 |
-| What they are | byte 15 is described as the nominal voltage, and it read 60 in every frame (L1). On a German Blade Mini the same byte showed the live voltage ([R1], L4), so it is worth one comparison, see [X2](experiments.md#x2-voltage-on-the-display). Byte 14 goes with it: 48 is the code for 60 V in [R1] |
-| A guess worth knowing | 48 may be the low-voltage cut-off in volts: 3.0 V for each of 16 cells, and a 60 V Fighter Mini controller has "48 ± 0.5V" on its label ([I8]). Against it: the spare controller of the Ultra says 41 V ([I7]). L5 |
+| What they are | byte 15 is described as the nominal voltage. It read 60 in every frame, at 73, 65 and 0 % of charge (L1), so here it is not the live voltage, as it is on a German Blade Mini ([R1], L4). Byte 14 goes with it: 48 is the code for 60 V in [R1] |
+| A guess worth knowing | 48 may be the low-voltage cut-off in volts: 3.0 V for each of 16 cells, and a 60 V Fighter Mini controller has "48 ± 0.5V" on its label ([I8]). The empty scooter fits that: at 0 % its display shows 48 V and it hardly moves (L1, 2026-12-29). Against it: the spare controller of the Ultra says 41 V ([I7]). Still L5 |
+| The live voltage | is on the display. Bluetooth probably carries only a part of it, see [the open points](protocol.md#open-points) |
 | If wrong | the battery may be drained too far, or its protection may trip. Deeply drained cells do not recover |
 | Risk | **never write**, a factory setting ([I1]) |
 

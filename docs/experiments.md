@@ -48,15 +48,29 @@ readings of 2026-12-27 with the limit at 90 %, EABS 5, start strength 1 and km:
 3  55 71 00 03 00 1E 64 6E 51 51 3C 5A 19 19 30 3C 00 00 23 E9
 ```
 
+**On 2026-12-29 the scooter had other values:** the limit at 100 %, EABS 3 and start strength 2, in the stock app and in
+gear 1 alike. Nothing else in gear 1 differed, and gears 2 and 3 were not read. If you have set these three yourself,
+compare with these lines instead:
+
+```text
+1  55 71 00 01 00 1E 64 6E 32 32 14 64 0F 0F 30 3C 00 00 23 3D
+2  55 71 00 02 00 1E 64 6E 32 32 14 64 0F 0F 30 3C 00 00 23 3B
+3  55 71 00 03 00 1E 64 6E 32 32 3C 64 19 19 30 3C 00 00 23 82
+```
+
+Line 1 was read. **Lines 2 and 3 are calculated** from the older ones, nobody has seen them yet. If gear 2 or 3 still shows
+`51`, `51` or `5A` in pairs 9, 10 and 12, the change has not reached that gear. These are its values of 2026-12-27, so it is
+a finding to send, not damage, but that gear brakes harder and starts softer than gear 1.
+
 The last pair is a checksum and changes with everything. Otherwise only the pair of the tested setting may differ:
 
-| Tested setting | Pair, counted from 1 | Now |
-|---|---|---|
-| EABS (X8) | 9 and 10, first digit | `5` |
-| Start strength (X9) | 9 and 10, second digit | `1` |
-| Speed limit (X5, X10) | 12 | `5A` = 90 |
-| Units (X4) | 18 | `00` = km, `02` = miles |
-| Timers (X7) | 19 | `23` |
+| Tested setting | Pair, counted from 1 | 2026-12-27 | 2026-12-29 |
+|---|---|---|---|
+| EABS (X8) | 9 and 10, first digit | `5` | `3` |
+| Start strength (X9) | 9 and 10, second digit | `1` | `2` |
+| Speed limit (X5, X10) | 12 | `5A` = 90 | `64` = 100 |
+| Units (X4) | 18 | `00` = km, `02` = miles | `00` |
+| Timers (X7) | 19 | `23` | `23` |
 
 ### Stop rule
 
@@ -75,7 +89,8 @@ know**. Set it back at once in the same menu, then make a report, compare, and s
 Answers which documents apply at all. Nothing is changed.
 
 **Answered on 2026-12-27:** BOSCH and tubeless, a remote is used, it pulls away without a push, Safe Mode is off and its "?"
-says nothing concrete ([settings.md](settings.md#safe-mode)). **Still missing:** only the report.
+says nothing concrete ([settings.md](settings.md#safe-mode)). **Still missing:** a report with all three gears. The one of
+2026-12-29 has only gear 1, and neither `44` nor `45` came in its two rounds of frames.
 
 1. Are the motor covers marked BOSCH? Do the tyres say TUBELESS?
 2. Did it come with a remote that has a lock and an unlock button?
@@ -96,27 +111,32 @@ says nothing concrete ([settings.md](settings.md#safe-mode)). **Still missing:**
 
 ## X2. Voltage on the display
 
-Bluetooth sends no voltage, but the manuals say that short presses of "M" on the main screen go through total distance,
-trip, maximum and average speed, **voltage, current, motor temperature**.
+Bluetooth sends no voltage in the field described for it, but the manuals say that short presses of "M" on the main
+screen go through total distance, trip, maximum and average speed, **voltage, current, motor temperature**.
+
+**Answered in part on 2026-12-29**, with the battery empty: the display showed 48 V at 0 %, and byte 15 stayed 60, as it had
+been at 73 and 65 %. So it is not the live voltage. **Still missing: the same at another charge**, because bytes 4 and 5 of
+`55 52` [look like a part of the voltage](protocol.md#open-points). Nothing is changed here, so any charge will do.
 
 1. On the main screen press "M" briefly, once at a time, until a number with V appears. **Do not double-click**: that
    opens the settings menu. If it opens anyway, press nothing else and **hold** the power button for 3 seconds until the
    scooter is off. A short press does something else: it releases parking mode and makes the throttle live.
 2. Write down the voltage and the charge in percent. Copy a report right away.
-3. Repeat on another day with a clearly different charge, for example 80 % and 40 %.
+3. Repeat with a clearly different charge, for example 80 % and 40 %.
 
 **Send:** the voltage, the percent and the report for each charge.
 
 | Result | Meaning |
 |---|---|
-| The voltage moves and byte 15 stays 60 | byte 15 is the nominal voltage, a fixed setting |
-| Byte 15 follows the display | it is a live reading, as on another model. Then a write would have to treat it differently |
+| Pair 6 of frame `52` follows the display: `58` to `61` for 60 V, `6C` to `75` for 62 V, `80` to `89` for 64 V, `94` to `9D` for 66 V, give or take a few tenths of a volt | the scooter sends its voltage in tenths of a volt and loses the high byte |
+| Pair 6 does not fit | the match at 0 % was a coincidence, and the meaning stays unknown |
 
 **Undo:** nothing to undo.
 
 ## X3. Parking mode and the unknown bit
 
-Bit 7 of byte 11 of `55 72` comes and goes. The reference calls it "park".
+Bit 7 of byte 11 of `55 72` comes and goes. The reference calls it "park". On 2026-12-29 the pair read `08`, although every
+photo of the display from that session shows P. Whether P was on during the report itself is not known.
 
 1. Let the scooter stand until P shows on the display. Copy a report.
 2. Stand on the **left** side of the scooter, right hand away from the handlebar: the throttle is on the right. Press the
@@ -129,6 +149,7 @@ Bit 7 of byte 11 of `55 72` comes and goes. The reference calls it "park".
 | Result | Meaning |
 |---|---|
 | Pair 12 of frame `72` is `88` with P and `08` without | the bit is parking mode |
+| Pair 12 is `08` with P as well | the bit is something else |
 | P comes back after about 40 s | "P Recovery Time 40" is this time in seconds |
 
 **Undo:** P comes back by itself, or switch the scooter off.
@@ -202,7 +223,7 @@ Answers the open questions of T-002. Record it as in X4 if that worked.
 1. In the stock app press "−" next to Speed Limit **once**. Note the new number: the difference is the step.
 2. Close the stock app and copy a report of all three gears.
 3. Switch the scooter off, wait a minute, switch it on, copy a report again.
-4. Put 90 back in the stock app and copy the last report.
+4. Put the old number back in the stock app and copy the last report.
 
 **Send:** the step, the three reports and, if recorded, the lines of X4.
 
@@ -212,7 +233,7 @@ Answers the open questions of T-002. Record it as in X4 if that worked.
 | Byte 10 (pair 11) changed too | **stop rule**, do not ride. It would mean that a write of the limit also touches the gears |
 | The old number is back after the restart | the change is not stored |
 
-**Undo:** set 90 again.
+**Undo:** set the old number again.
 
 ## X6. Motor mode
 
@@ -248,31 +269,34 @@ Answers the open questions of T-002. Record it as in X4 if that worked.
 
 Down, because weaker braking is the safer surprise. **Never on a full battery.**
 
+**The first question may need no test.** On 2026-12-29 EABS had gone from 5 to 3 and the start strength from 1 to 2, in both
+halves of gear 1. The next report of all three gears shows whether that reached gears 2 and 3 as well.
+
 1. Check that both hydraulic brakes work.
-2. In the stock app change EABS from 5 to 4. Make a report and [compare](#compare) all three gears. **Ride only if nothing
-   but EABS differs.**
+2. In the stock app note the EABS value and lower it by one. Make a report and [compare](#compare) all three gears. **Ride
+   only if nothing but EABS differs.**
 3. On a dry, flat, empty place, wearing a helmet: brake gently from walking speed, then from 15 km/h, always with the
    levers.
-4. Put 5 back, make a report and compare again.
+4. Put the old value back, make a report and compare again.
 
 **Send:** the reports, and whether the difference can be felt.
 
 | Result | Meaning |
 |---|---|
-| Both EABS halves read 4 in all gears | one change reaches every gear |
+| Both EABS halves read the new value in all gears | one change reaches every gear |
 | Only the current gear changed | it is a setting of the gear |
 
-**Undo:** set 5 again.
+**Undo:** set the old value again.
 
 ## X9. Start strength, one step up
 
-1. In the stock app change it from 1 to 2. Make a report and [compare](#compare) all three gears. **Ride only if nothing but
-   the start strength differs.**
+1. In the stock app note the value and raise it by one. Make a report and [compare](#compare) all three gears. **Ride only
+   if nothing but the start strength differs.**
 2. Same place and helmet as in X8. Pull away at walking pace, front wheel straight.
-3. Put 1 back, make a report and compare again.
+3. Put the old value back, make a report and compare again.
 
 **Send:** the reports. **Result:** the same table as in X8, plus whether the front and the rear value moved together.
-**Undo:** set 1 again.
+**Undo:** set the old value again.
 
 ## X10. Percent of what
 
@@ -281,10 +305,11 @@ direction, tyre pressure and nearly the same charge each time. Speed from GPS, n
 
 Low percentages on purpose: they give a bigger difference at a lower speed.
 
-1. Set 60 %. Make a report and [compare](#compare) all three gears. **Ride only if nothing but the limit differs** (`3C`).
+1. Note the present limit, then set 60 %. Make a report and [compare](#compare) all three gears. **Ride only if nothing but
+   the limit differs** (`3C`).
 2. Note the highest steady speed in gear 2, then in gear 3.
 3. Set 40 %, report, compare (`28`), and ride both gears again. If the scooter barely pulls, stop there and note it.
-4. Put 90 back, report, compare.
+4. Put the old limit back, report, compare.
 
 **Send:** gear, percent, speed and charge of each run.
 
@@ -295,7 +320,7 @@ Low percentages on purpose: they give a bigger difference at a lower speed.
 | Something in between | not decided by this test: send the numbers |
 | Gear 2 does not change at all | gear 2 has a limit of its own |
 
-**Undo:** set 90 again.
+**Undo:** set the old limit again.
 
 ## X11. Safe Mode
 
@@ -336,8 +361,9 @@ next item. So: "+" and "−" are safe only while the number does **not** blink a
 
 **Send:** every P-number with its value.
 
-**Expected if the names match the bytes:** P02 60, P03 10, P04 10.0, P05 30, P06 90 (one manual leaves P06 out), P08 1,
-PA 40, PC 5, PE 110. Any other pair is a finding. Do not "correct" it.
+**Expected if the names match the bytes:** P02 60, P03 10, P04 10.0, P05 30, P06 100 (one manual leaves P06 out), P08 2,
+PA 40, PC 3, PE 110. P06, P08 and PC are the limit, the start strength and EABS as of 2026-12-29: if you have changed them
+since, expect the new values. Any other pair is a finding. Do not "correct" it.
 
 **Undo:** nothing to undo. After a slip follow the exception in the [stop rule](#stop-rule).
 

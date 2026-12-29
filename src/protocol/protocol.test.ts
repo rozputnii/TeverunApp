@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { demoFrames } from '../ble/demo'
 import { decodeControl, decodeDrive, decodeFaults, decodePack, decodeRide, speedKmh } from './decode'
-import { BOTH_MOTORS, DRIVE_FRAME, FRONT_ONLY, GEAR_FRAMES, LIMIT_90, REAR_ONLY, RIDE_FRAME } from './fixtures/blade-mini-ultra'
+import { BOTH_MOTORS, DRIVE_FRAME, EMPTY_BATTERY, FRONT_ONLY, GEAR_FRAMES, LIMIT_90, REAR_ONLY, RIDE_FRAME } from './fixtures/blade-mini-ultra'
 import { crc8, FrameSplitter, fromHex, handshakeFrame, isValidFrame, sealFrame, toHex } from './frame'
 import { applyFrame, emptyState, type ScooterState } from './state'
 import { judge, SILENCE_LIMIT_MS, type Traffic } from './verdict'
@@ -173,6 +173,20 @@ describe("the owner's scooter", () => {
     expect(state.versions?.software).toBe('2.0.19')
     expect(state.pack).toEqual({ voltage: null, current: null, soc: 73, soh: null })
     expect(judge(state, { connectedMs: SILENCE_LIMIT_MS, quietMs: 0, received: 4040, dropped: 0 })).toEqual({ kind: 'ok' })
+  })
+
+  it('agrees with the display and the stock app on an empty battery', () => {
+    const { gears, versions, pack, drive, ride } = EMPTY_BATTERY
+    const frames = [versions, pack, ...Object.values(gears), drive, ride].map(fromHex)
+    for (const f of frames) expect(isValidFrame(f)).toBe(true)
+    const state = fold(frames)
+    // 0 % is a reading, not a missing value.
+    expect(state.pack).toEqual({ voltage: null, current: null, soc: 0, soh: null })
+    expect(state.common).toMatchObject({ speedLimitPercent: 100, nominalVoltage: 60, miles: false })
+    expect(state.gears[1]).toMatchObject({ eabsLevel: 3, frontStartLevel: 2, rearStartLevel: 2 })
+    expect(state.drive).toMatchObject({ motorMode: 'dual', frontMotorTemp: 28, rearMotorTemp: 29 })
+    expect(state.ride).toEqual({ odometerKm: 134, tripKm: 0.8 })
+    expect(judge(state, { connectedMs: 0, quietMs: 0, received: 240, dropped: 0 })).toEqual({ kind: 'ok' })
   })
 })
 
