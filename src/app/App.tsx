@@ -1,35 +1,39 @@
-import { useLayoutEffect, useState } from 'preact/hooks'
+import { useLayoutEffect } from 'preact/hooks'
 import { Diagnostics } from './Diagnostics'
-import { Home } from './Home'
+import { Display } from './Display'
+import { Failure, Home } from './Home'
 import { Settings } from './Settings'
 import { Sign } from './Sign'
-import { hasData, notice, phase } from './store'
-
-type Tab = 'settings' | 'diagnostics'
+import { error, hasData, notice, phase, tab, type Tab } from './store'
 
 export function App() {
-  const [tab, setTab] = useState<Tab>('settings')
   const inside = phase.value === 'online' || phase.value === 'lost'
-  // Every screen starts from its top. Otherwise the scroll position of the last one hides the main button.
-  useLayoutEffect(() => scrollTo(0, 0), [inside, tab])
+  const screen = inside || tab.value === 'display' ? tab.value : 'home'
+  // Every screen starts from its top. Otherwise the scroll position of the last one hides the main button, and a failed
+  // attempt ends without a word when the rider has scrolled down in the meantime.
+  useLayoutEffect(() => scrollTo(0, 0), [screen, error.value])
+
+  const link = (to: Tab, label: string, current = screen === to) => (
+    <button aria-current={current ? 'page' : undefined} onClick={() => (tab.value = to)}>
+      {label}
+    </button>
+  )
   return (
     <>
       <Sign />
       <main>
-        {!inside && <Home />}
-        {inside && tab === 'settings' && (hasData.value ? <Settings /> : <NoSettings open={() => setTab('diagnostics')} />)}
-        {inside && tab === 'diagnostics' && <Diagnostics />}
+        {!inside && <Failure />}
+        {screen === 'home' && <Home />}
+        {screen === 'settings' && (hasData.value ? <Settings /> : <NoSettings />)}
+        {screen === 'diagnostics' && <Diagnostics />}
+        {screen === 'display' && <Display />}
       </main>
-      {inside && (
-        <nav aria-label="Розділи">
-          <button aria-current={tab === 'settings' ? 'page' : undefined} onClick={() => setTab('settings')}>
-            Налаштування
-          </button>
-          <button aria-current={tab === 'diagnostics' ? 'page' : undefined} onClick={() => setTab('diagnostics')}>
-            Діагностика
-          </button>
-        </nav>
-      )}
+      <nav aria-label="Розділи">
+        {!inside && link('settings', 'Підключення', screen === 'home')}
+        {inside && link('settings', 'Налаштування')}
+        {inside && link('diagnostics', 'Діагностика')}
+        {link('display', 'Дисплей')}
+      </nav>
       <p class="notice" role="status">
         {notice.value}
       </p>
@@ -37,12 +41,12 @@ export function App() {
   )
 }
 
-function NoSettings({ open }: { open: () => void }) {
+function NoSettings() {
   return (
     <section>
       <h2>Налаштувань ще немає</h2>
       <p>Вони з'являться тут, щойно самокат надішле перші дані.</p>
-      <button class="plain" onClick={open}>
+      <button class="plain" onClick={() => (tab.value = 'diagnostics')}>
         Подивитися, що приходить
       </button>
     </section>

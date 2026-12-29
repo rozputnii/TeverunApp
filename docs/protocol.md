@@ -67,7 +67,9 @@ Confirmed on the scooter (2026-12-27, or the date given):
 - **Connection.** The ISSC service with notify `49535343-1e4d-…` and write `49535343-aca3-…`. Every
   byte of the reports belonged to a valid 20-byte frame.
 - **Gears.** There are three, numbered 1 to 3 in byte 3 of `55 71`. Gear 1 is locked at 15 km/h (the owner
-  says so). They can be switched only while parking mode P is off (the owner says so, 2026-12-29).
+  says so). **They can be switched with parking mode P on as well** (2026-12-29): `55 71` follows, while the display goes
+  on showing P, and the new gear stands there when P is released. The owner saw it in this app and on the display, and
+  corrected what they had said earlier that day.
 - **Motor mode.** Bit 3 of byte 3 of `55 72` is the front motor, bit 3 of byte 11 the rear one: `08 00`,
   `08 08` and `00 88` for front, both and rear. Bit 7 of byte 11 is not part of the mode: it was also
   set in the backup (`08 80`) and clear in the other reports. It may be parking mode, see the
@@ -87,9 +89,8 @@ Confirmed on the scooter (2026-12-27, or the date given):
   bytes have always been equal, so which of them belongs to the front motor has not been seen.
 - **The owner's change reached all gears and survived a restart** (2026-12-29). After they had changed the speed limit,
   EABS and the start strength, all three gears carried the new values, and nothing else in them had changed. Gear 1 had
-  them before and after the scooter was switched off and on. When and where they made the change is not recorded: the stock
-  app has these three settings, and by the manuals so does the
-  [menu on the display](experiments.md#x12-the-menu-on-the-display-optional).
+  them before and after the scooter was switched off and on. They had made the change in the stock app (the owner says so), so
+  a change there reaches all gears.
 - **Charge.** 73 in bytes 8 to 11 of `55 52` and in byte 13 of `55 73`, 73.0 % in the stock app. The
   scooter's own display showed 74 % a few minutes earlier. After a ride all five read 65,
   and so did the display, roughly. On 2026-12-29 all five read 0, like the stock app and the display. The scooter
@@ -131,8 +132,7 @@ temperature 110, voltage code 48 (byte 14), nominal voltage 60. These are the va
 ### Open points
 
 - **Lowest value and step of the speed limit** in the stock app.
-- **Whether a change in the stock app reaches all gears**, and with one frame or with one for each gear, is unknown. The
-  owner's change seen on 2026-12-29 did, but it may have been made on the display:
+- **How the stock app reaches all gears** with a change, by one frame or by one for each gear:
   [X4](experiments.md#x4-the-exact-bytes-of-the-stock-app).
 - **Bytes 4 and 5 of `55 52` look like the battery voltage without its high byte.** They read 102 at 73 %, 90 at 65 %,
   44 at 22 % and 231 at 0 %. As tenths of a volt, with the missing 512 or 256 added, that is 61.4, 60.2, 55.6 and 48.7 V.
@@ -145,10 +145,10 @@ temperature 110, voltage code 48 (byte 14), nominal voltage 60. These are the va
 - **Timers.** Byte 18 is `23`. The stock app shows "Sleep Time 10" and "P Recovery Time 40". The low field
   (3) is described as an index into off, 1, 5, 10, 30 and 60 minutes, which fits. The upper field (4) looks
   like tens of seconds until parking mode, not a power-off timer.
-- **Parking mode.** Bit 7 of byte 11 of `55 72` is described as "park". On 2026-12-29 it was 0, and the owner remembers
-  that P was off, which fits. So do the four reports with all gears, which need P off: 0 as well. An older one with a single
-  gear has 1. The backup has all gears and 1, which fits only if P had come back by then. Nobody has compared the bit with
-  P on, so it is not confirmed.
+- **Parking mode.** Bit 7 of byte 11 of `55 72` is described as "park". Nobody has compared it with the display at the same
+  moment. On 2026-12-29 it was 0 in the report, while all photos of the display from that session show P. The other
+  reports tell nothing, because gears can be switched with P on:
+  [X3](experiments.md#x3-parking-mode-and-the-unknown-bit).
 - **The 25 km/h limit of the remote.** Which byte shows it, if any, is unknown.
 - **TCS.** The stock app has no such switch for this scooter, only "Safe Mode": "the vehicle will adjust
   certain parameters for enhanced safety". Which bits it changes, and whether TCS is among them, is

@@ -18,13 +18,14 @@ test is useful alone. What is already known is in [settings.md](settings.md).
 | [X9](#x9-start-strength-one-step-up) | Start strength, one step up | start strength, and back | better with |
 | [X10](#x10-percent-of-what) | Percent of what | speed limit, and back | no |
 | [X11](#x11-safe-mode) | Safe Mode | unknown | better with |
-| [X12](#x12-the-menu-on-the-display-optional) | The menu on the display, optional | nothing, if no button slips | no |
+| [X12](#x12-the-menu-on-the-display) | The menu on the display | nothing, if no button slips | no |
 
 ## Before and after each test
 
 - Scooter on its stand on flat ground, off the charger, battery between 40 and 80 %. Nobody on it, hands off the throttle.
-- **This scooter pulls away on the throttle alone**, without a push. Outside parking mode any touch launches it. Gears can
-  be switched only there, so **during every report of all gears the throttle is live**.
+- **This scooter pulls away on the throttle alone**, without a push. Outside parking mode any touch launches it. So **leave P
+  on during every report**: gears can be switched with it, only the display goes on showing P. After releasing it, look at
+  the gear before you touch the throttle.
 - Change gears with **short** presses of "+" and "−". Holding "+" or "M" switches the motors.
 - Only one app can be connected. Close the stock app before opening this one, and the other way round.
 - **Report**, in every test, means: disconnect and connect again with this app, switch through **all three gears** on the
@@ -119,9 +120,8 @@ charger at once and neglect the minute in between. The next reading was to follo
 1. On the main screen press "M" briefly, once at a time, until a number with V appears. **Do not double-click**: that
    opens the settings menu. If it opens anyway, press nothing else and **hold** the power button for 3 seconds until the
    scooter is off. A short press does something else: it releases parking mode and makes the throttle live.
-2. Write down the voltage, the charge in percent and whether P is lit. Connect and copy a report right away, **without
-   switching gears**: only frame `52` matters here, so P can stay on and the throttle stays off. With P on, the same report
-   answers X3.
+2. Write down the voltage, the charge in percent and whether P is lit. Connect and copy a report right away: only frame
+   `52` matters here, so one gear will do. With P on, the same report is step 1 of X3.
 3. Repeat with a clearly different charge, for example 80 % and 40 %.
 
 **Send:** the voltage, the percent, whether P was lit, and the report for each charge.
@@ -150,12 +150,11 @@ charger at once and neglect the minute in between. The next reading was to follo
 
 Bit 7 of byte 11 of `55 72` comes and goes. The reference calls it "park".
 
-**Answered in half on 2026-12-29:** pair 12 of frame `72` was `08`, and the owner remembers that P was off, as described.
-**Still missing:** the same with P on, which is step 1. Every report of all three gears needs P off and shows the other half
-again, if it is copied before P comes back. So steps 2 and 3 are only for the time until P comes back.
+**Still open.** On 2026-12-29 pair 12 of frame `72` was `08` in the report, and all seven photos of the display from that
+session show P. They are not from the same second, so P may have been off in between. Whether it was on during the other
+reports is not known, because gears can be switched either way.
 
-1. Let the scooter stand until P shows on the display. Connect and copy a report **without switching gears**: for that P
-   would have to go off.
+1. Let the scooter stand until P shows on the display. Connect and copy a report.
 2. Stand on the **left** side of the scooter, right hand away from the handlebar: the throttle is on the right. Press the
    **left** brake lever and keep holding it. P goes away. **The throttle is live now.** Without reconnecting, copy the
    second report within a few seconds.
@@ -291,7 +290,7 @@ skipped, and the step of the "−" is what is left.
 Down, because weaker braking is the safer surprise. **Never on a full battery.**
 
 **Known already:** the owner has changed EABS from 5 to 3 and the start strength from 1 to 2, and both halves followed in
-all three gears (2026-12-29). Where they made the change, in the stock app or in the menu on the display, is not recorded.
+all three gears (2026-12-29). They did it in the stock app.
 
 1. Check that both hydraulic brakes work.
 2. In the stock app note the EABS value and lower it by one. Make a report and [compare](#compare) all three gears. **Ride
@@ -364,28 +363,38 @@ back. Do it only after X4, so that the recording shows what is sent.
 
 **Undo:** switch it off. For whatever has not returned after step 4: stop rule, nothing by hand.
 
-## X12. The menu on the display, optional
+## X12. The menu on the display
 
-The menu shows the factory values under their official names, which would prove which byte is which. **It is also the one
-place where a slip can change the battery voltage or switch off the overheating protection**, so it comes last and may be skipped.
+Changes nothing. The first part, steps 1 to 4, shows [how the buttons work](display.md#changing-a-value) on this scooter:
+the tab "Дисплей" goes through it as well, under "Перший раз". The second part would prove which byte is which, because
+the menu shows the factory values under their official names. **The menu is also the one place where a slip can change the
+battery voltage or switch off the overheating protection.** So: "+" and "−" are safe only while the number does **not**
+blink and P01 really gives way to the next number.
 
-The manuals disagree about the buttons, and none covers this version. In one a double click on "M" leaves the menu, in another
-it opens the value on the screen for editing, and on some older displays "+" changes the value at once and "M" goes on to the
-next item. So: "+" and "−" are safe only while the number does **not** blink and P01 really gives way to the next number.
+1. Connect with this app, read all three gears and save a backup.
+2. With P lit, double-click "M" on the main screen. P01 (units) appears. If the menu does not open with P lit, the test
+   is over.
+3. Press "+" once: P02 has to appear. Press "−" to go back. **If P01 stays and its value changes instead, this menu
+   stores whatever you touch:** press "−" until the value is 0 again, touch nothing more, and hold the power button for
+   3 seconds. The test is over.
+4. Double-click "M". If the number under P01 blinks, do not press "+" or "−": double-click "M" once more, and the menu
+   closes. If it has closed at once, that is a result too.
+5. Open the menu again and film the display. Press "+" once at a time and let each number stand for two seconds, until
+   P01 is back. Leave **from P01 only**, as in step 4.
+6. Open this app again, connect if the link is gone, and compare the film with the numbers in the tab "Дисплей". Copy a
+   report of all three gears and compare it with the one before.
 
-1. Start filming. Double-click "M" on the main screen. P01 (units) appears.
-2. Press "+" once. **If P01 stays and its value changes, this display works the third way:** press "−" until the value is 0
-   again, touch nothing more, and hold the power button for 3 seconds. The test is over.
-   Otherwise go on with "+", once at a time, and let each number stand for two seconds. Go around until P01 is back.
-3. Leave **from P01 only**, with a double click on "M". If the number starts to blink, do not press "+" or "−": double-click
-   "M" once more.
-4. Copy a report of all three gears and compare it with the one before.
+**Send:** what happened in step 4, and every P-number with its value.
 
-**Send:** every P-number with its value.
+| Result | Meaning |
+|---|---|
+| The number blinks in step 4 | the way of the newest manuals, the one the tab teaches |
+| The menu closes at once in step 4 | the way of January 2025: holding "M" opens and stores a value. The tab has to be changed |
+| The numbers are those of the tab | the names in the manuals and the bytes mean the same |
+| Another number, or an item that the tab does not have | a finding. Do not "correct" it |
 
-**Expected if the names match the bytes:** P02 60, P03 10, P04 10.0, P05 30, P06 100 (one manual leaves P06 out), P08 2,
-PA 40, PC 3, PE 110. P06, P08 and PC are the limit, the start strength and EABS as of 2026-12-29: if you have changed them
-again, expect the new values. Any other pair is a finding. Do not "correct" it.
+**Expected** as of 2026-12-29: P01 0, P02 60, P03 10, P04 10.0, P05 30, P06 100, P07 0, P08 2, P09 0, PA 40, PC 3, PE 110.
+One manual leaves out P06, P07, P09 and PF.
 
 **Undo:** nothing to undo. After a slip follow the exception in the [stop rule](#stop-rule).
 
@@ -412,7 +421,7 @@ off again: on the version before Bosch it is lock and unlock together for 5 seco
 - Strong braking on a full battery, or down a long hill right after charging.
 - "Reset", "System Upgrades" and "OTA" in the stock app.
 - Anti-theft away from home, cruise on a road.
-- The items P02, P04, P05, PE and PH of the display menu.
+- The items P02, P04, P05, PE, PF and PH of the display menu.
 - Web pages and patched apps that promise to unlock a Teverun.
 
 [W3]: https://www.escooter-stammtisch.de/forum/index.php?thread/3550-meine-meinung-und-erkenntnisse-zur-offiziellen-teverun-app/

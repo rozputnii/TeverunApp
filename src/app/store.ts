@@ -7,9 +7,12 @@ import { applyFrame, emptyState, type ScooterState } from '../protocol/state'
 import { judge } from '../protocol/verdict'
 import { makeReport } from '../report'
 
+export type Tab = 'settings' | 'diagnostics' | 'display'
 export type Phase = 'idle' | 'choosing' | 'connecting' | 'discovering' | 'greeting' | 'online' | 'lost'
 
 export const phase = signal<Phase>('idle')
+/** Without a scooter only `display` has something to show; the others then stand for the start screen. */
+export const tab = signal<Tab>('settings')
 export const scooter = signal<ScooterState>(emptyState)
 export const services = signal<ServiceInfo[]>([])
 export const error = signal<LinkError | null>(null)
@@ -46,12 +49,15 @@ let wakeLock: WakeLockSentinel | null = null
 /** Bumped on every attempt, so late events of an abandoned connection are ignored. */
 let attempt = 0
 
+/** No reading at all, except for what the settings were at first: they may change while the link is down. */
+const forgotten = (all = false): ScooterState => ({ ...emptyState, first: all ? null : scooter.value.first })
+
 function begin(isDemo: boolean): LinkEvents {
   const mine = ++attempt
   const current = () => mine === attempt
   splitter.reset()
   batch(() => {
-    scooter.value = emptyState
+    scooter.value = forgotten(isDemo)
     services.value = []
     error.value = null
     demo.value = isDemo
@@ -129,7 +135,9 @@ export async function connect(options: { showAll?: boolean; again?: boolean } = 
       phase.value = 'choosing'
       device = await chooseScooter(options.showAll ?? false)
     }
-    name.value = device.name ?? ''
+    const found = device.name ?? ''
+    if (found !== name.value) scooter.value = forgotten(true)
+    name.value = found
     const opened = await openLink(device, events)
     if (mine !== attempt) return opened.close()
     link = opened
@@ -169,7 +177,8 @@ export function goHome() {
   attempt++
   batch(() => {
     phase.value = 'idle'
-    scooter.value = emptyState
+    tab.value = 'settings'
+    scooter.value = forgotten()
     services.value = []
     demo.value = false
   })

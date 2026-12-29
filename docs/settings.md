@@ -100,7 +100,7 @@ Braking with the motors.
 |---|---|
 | Range, step | probably 0 to 5, step 1. "E-ABS, 0 à 5" ([I1], Ultra, 2026, L4) and "EABS strength 0-5" ([O2], shared manual 2026, L4). [O1] names the Ultra and says "EABS (0-3) (default 3)", but this scooter reported 5, so that range is outdated here |
 | Now | 3, set by the owner. On 2026-12-27 it was 5, probably the strongest |
-| Per gear or shared | the frame carries it for every gear, in two bytes; the stock app has one value, and all gears always read the same. The owner's change from 5 to 3 is in all three (L1) |
+| Per gear or shared | the frame carries it for every gear, in two bytes; the stock app has one value, and all gears always read the same. The owner's change from 5 to 3 in the stock app is in all three (L1) |
 | Restart | survives it (L1, 2026-12-29) |
 | Evidence | reading L1, at two values: 5 and 3 matched the stock app. Writing: not proven |
 | If wrong | 0: a longer stop for a rider used to it. High: abrupt braking, and a front wheel may lose grip on a wet road. Values above 5: unknown |
@@ -124,7 +124,7 @@ after a full charge.
 | Does | how hard the motors pull away |
 | Range, step | 1 to 5, step 1: "Start intensity 1-5 (default 5)" ([O1], L2); [I1] says the same. 0 is described nowhere |
 | Now | 2 for the front and 2 for the rear motor, set by the owner. On 2026-12-27 it was 1 and 1 |
-| Per gear or shared | as with EABS: two values per gear in the frame, one in the stock app. The owner's change from 1 to 2 is in both values of all three gears (L1) |
+| Per gear or shared | as with EABS: two values per gear in the frame, one in the stock app. The owner's change from 1 to 2 in the stock app is in both values of all three gears (L1) |
 | Restart | survives it (L1, 2026-12-29) |
 | Evidence | reading L1, at two values: 1 and 2 matched the stock app. Writing: not proven |
 | If wrong | high: a jerk, a spinning wheel, the front getting light, the highest motor current at the lowest speed |
@@ -135,7 +135,7 @@ after a full charge.
 
 | | |
 |---|---|
-| Does | front motor, rear motor or both. On the scooter it is a long press: of "+" ([I1], [O2]) or of "M" ([O1]) |
+| Does | front motor, rear motor or both. On the scooter it is a long press: of "+" ([I1], [O2]) or of "M" ([O1]), see [display.md](display.md#buttons) |
 | Byte | read from `55 72`: bit 3 of byte 3 is the front motor, bit 3 of byte 11 the rear one (L1, all three modes) |
 | Writing | described as bit 7 of byte 4 (rear) and bit 7 of byte 17 (front) of `AA 18` ([R1], L4). The matching bytes 4 and 16 of `55 71` read **0 on this scooter even with the motors on** (L1), so a write that copies its neighbours from there would send "both motors off". What the scooter does with that is unknown |
 | If wrong | one motor: less pull uphill and more heat in it. Front only: the wheel that steers also slips. A change while rolling: unknown, and controller makers advise against it ([G5]) |
@@ -322,15 +322,12 @@ Nobody has published a tested recovery for this scooter. In this order:
 6. A changed value in the [table above](#is-the-configuration-healthy), an error code or no start: contact the dealer.
    [I1] says that changing a factory setting voids the warranty.
 
-Error codes of the LCD display ([O1], [O2], [I1]): E1 motor phase, E2 motor Hall sensor, E4 throttle, E5 low voltage,
-E6 controller, E7 no link between controller and display, E8 overheating. The LED display of 2024 uses the same codes
-for **other** faults ([O6]), so first make sure that the display is the one with P-settings.
+What the error codes mean, and the menu on the scooter's own display: [display.md](display.md).
 
 [O1]: https://teverun.com/wp-content/uploads/2025/01/blade-mini-manual-2025.pdf
 [O2]: https://teverun.com/wp-content/uploads/2026/03/gt-manual-2026.pdf
 [O4]: https://drive.google.com/file/d/1UGNpTQ06ScQI43HKzWDD3TO86YMzrQ1I/view
 [O5]: https://www.voltride.cz/cs/attachment?id_attachment=286
-[O6]: https://teverun.com/wp-content/uploads/2024/04/%E6%96%B0-blade-mini-manual-2024.pdf
 [O7]: https://teverun.com/wp-content/uploads/2022/09/BLADE-MINI-manual.pdf
 [O8]: https://teverunshop.com/products/blade-mini-ultra
 [O9]: https://teverun.com/product/blade-mini-ultra/

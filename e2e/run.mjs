@@ -49,6 +49,17 @@ const rows = (page) =>
     Object.fromEntries(all.map((row) => [...row.children].map((cell) => cell.textContent.replaceAll('\u00a0', ' ')))),
   )
 
+/** The menu of the scooter's display as the tab lists it: "P08": "2". */
+const menu = (page) =>
+  page.locator('.item').evaluateAll((all) =>
+    Object.fromEntries(all.map((item) => [item.querySelector('[role=img]').ariaLabel, item.querySelector('dd').textContent])),
+  )
+/** The names and notes next to the item numbers in one of the two lists. */
+const names = (page, list) =>
+  page.locator(`${list} .item`).evaluateAll((all) =>
+    all.map((item) => [item.querySelector('[role=img]').ariaLabel, ...[...item.querySelectorAll('b, .fine')].map((e) => e.textContent)].join(' | ')),
+  )
+
 const BUILT_AT = /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/
 /** The text of the built page, and of the script and the stylesheet it names. */
 const built = (() => {
@@ -188,6 +199,106 @@ try {
     const lastData = Date.parse(report.match(/^last data: (.+)$/m)[1])
     assert.ok(Math.abs(Date.now() - lastData) < 5000, 'the report tells the time of the data')
   })
+  await step('explains the display of the scooter, with its own numbers once connected', async () => {
+    const help = await open()
+    const { page } = help
+    const tab = (name) => page.getByRole('navigation').getByRole('button', { name })
+    const tabs = () => page.getByRole('navigation').getByRole('button').allTextContents()
+    const stands = (current) => page.locator('nav [aria-current=page]').filter({ hasText: current }).waitFor()
+    /** The page from top to bottom, on a phone as long as that. */
+    const whole = async (name) => {
+      const height = await page.evaluate(() => document.documentElement.scrollHeight)
+      await page.setViewportSize({ width: 412, height })
+      await page.screenshot({ path: `${SHOTS}/${name}.png`, animations: 'disabled' })
+      await page.setViewportSize({ width: 412, height: 892 })
+    }
+    await page.evaluate((report) => Object.assign(window.fakeScooter, { report, gear: 1 }), CHARGED_22)
+
+    assert.deepEqual(await tabs(), ['Підключення', 'Дисплей'])
+    await stands('Підключення')
+    await tab('Дисплей').click()
+    await stands('Дисплей')
+    await page.getByRole('heading', { name: 'Кнопки' }).waitFor()
+    // A wrong name here sends the rider to the wrong item. The six at the end can ruin the battery or the controller.
+    assert.deepEqual(await names(page, 'dl:not(.factory)'), [
+      'P01 | Одиниці | 0 км, 1 милі',
+      'P03 | Автовимкнення | 1–60 хв, 0 ніколи',
+      'P06 | Ліміт швидкості | 0–100 %, передачі 2 і 3',
+      'P07 | Старт із поштовху | 0 не треба, 1 треба',
+      "P08 | Сила старту | 1 м'яко, 5 різко",
+      'P09 | Круїз | 0 вимкнено, краще так, 1 сам тримає швидкість',
+      'PA | Автоматичне P | через 10–300 с, 0 ніколи',
+      'PC | Гальмування моторами (EABS) | 0 вимкнено, 5 найсильніше',
+      'PL | Картка NFC | 0 вимкнено, 1 увімкнено. Як вмикати самокат без неї, інструкції не кажуть',
+    ])
+    assert.deepEqual(await names(page, '.factory'), [
+      'P02 | Напруга батареї',
+      'P04 | Діаметр колеса',
+      'P05 | Магніти датчика швидкості',
+      'PE | Захист від перегріву',
+      'PF | Пульт або пароль | інструкції пишуть різне',
+      'PH | Один чи два мотори',
+    ])
+    assert.deepEqual(new Set(Object.values(await menu(page))), new Set(['']))
+    await page.getByText('Підключи самокат, перш ніж відкривати його меню').waitFor()
+    await whole('7-display')
+
+    // An attempt that fails says so right here, although the rider has scrolled down while it was going on.
+    const foreign = (value) => page.evaluate((v) => (window.fakeScooter.foreign = v), value)
+    await foreign(true)
+    await page.getByRole('button', { name: 'Підключити самокат' }).click()
+    await page.getByRole('button', { name: 'Скасувати' }).waitFor()
+    await page.evaluate(() => scrollTo(0, 1e5))
+    await page.getByRole('alert').getByText('знайомого сервісу на ньому немає').waitFor()
+    assert.equal(await page.evaluate(() => scrollY), 0)
+    await stands('Дисплей')
+    await foreign(false)
+
+    await page.getByRole('button', { name: 'Підключити самокат' }).click()
+    await page.getByText('Праворуч числа, які передав самокат.').waitFor()
+    assert.deepEqual(await tabs(), ['Налаштування', 'Діагностика', 'Дисплей'])
+    await stands('Дисплей')
+    const own = {
+      P01: '0', P03: '10', P06: '100', P07: '0', P08: '2', P09: '0', PA: '40', PC: '3', PL: '?',
+      P02: '60', P04: '10.0', P05: '30', PE: '110', PF: '?', PH: '?',
+    }
+    assert.deepEqual(await menu(page), own)
+
+    // The rider sets the start strength from 2 to 3 on the scooter, and by mistake the voltage from 60 to 72.
+    await page.evaluate(() => {
+      const report = structuredClone(window.fakeScooter.report)
+      report.gears[1] = '55 71 00 01 00 1E 64 6E 33 33 14 64 0F 0F 30 48 00 00 23 20'
+      window.fakeScooter.report = report
+    })
+    const slip = page.locator('.factory .changed').filter({ hasText: '60 → 72' })
+    await slip.waitFor()
+    assert.deepEqual(await menu(page), { ...own, P08: '2 → 3', P02: '60 → 72' })
+    assert.equal(await page.locator('.factory .changed').count(), 1)
+    await whole('8-display-connected')
+
+    // Switching the scooter off does not hide it, nor does the way over the start screen.
+    const drop = () => page.evaluate(() => window.fakeScooter.drop())
+    await drop()
+    await page.getByRole('button', { name: 'Підключити знову' }).click()
+    await slip.waitFor()
+    await drop()
+    await page.getByRole('button', { name: 'На початок' }).click()
+    await page.getByRole('heading', { name: 'Перед підключенням' }).waitFor()
+    await stands('Підключення')
+    await page.getByRole('button', { name: 'Підключити самокат' }).click()
+    await tab('Налаштування').waitFor()
+    await tab('Дисплей').click()
+    await slip.waitFor()
+
+    // Set right again, and only the wanted change is left.
+    await page.evaluate((report) => (window.fakeScooter.report = report), {
+      ...CHARGED_22,
+      gears: { 1: '55 71 00 01 00 1E 64 6E 33 33 14 64 0F 0F 30 3C 00 00 23 4A' },
+    })
+    await slip.waitFor({ state: 'detached' })
+    assert.deepEqual(await menu(page), { ...own, P08: '2 → 3' })
+    assert.deepEqual([...new Set(await page.evaluate(() => window.fakeScooter.written))], [GREETING])
+  })
   await step('stops connecting when the rider changes their mind', async () => {
     const hasty = await open()
     await hasty.page.getByRole('button', { name: 'Підключити самокат' }).click()
@@ -204,6 +315,10 @@ try {
     await other.page.getByRole('heading', { name: 'Відкрий у Chrome на Android' }).waitFor()
     await other.page.getByText(/^Версія від /).waitFor()
     assert.equal(await other.page.getByRole('button', { name: 'Підключити самокат' }).count(), 0)
+    await other.page.getByRole('button', { name: 'Дисплей' }).click()
+    await other.page.getByRole('heading', { name: 'Що можна міняти' }).waitFor()
+    assert.equal(await other.page.getByText('Підключи самокат').count(), 0)
+    await other.page.getByRole('button', { name: 'Підключення' }).click()
     await other.page.getByRole('button', { name: 'Відкрити демо' }).click()
     await other.page.getByText('Демо: це вигаданий самокат').waitFor()
   })
@@ -344,6 +459,29 @@ try {
     assert.equal(await small.page.evaluate(() => scrollY), 0)
     await small.page.waitForTimeout(600)
     await fits('6-dark-demo')
+    await small.page.getByRole('button', { name: 'Дисплей' }).click()
+    await fits('9-dark-display')
+    // The narrowest phones in use, with every value at its longest.
+    const { page } = await open({ viewport: { width: 320, height: 640 } })
+    await page.evaluate((report) => Object.assign(window.fakeScooter, { report, gear: 1 }), CHARGED_22)
+    await page.getByRole('button', { name: 'Підключити самокат' }).click()
+    await page.getByRole('button', { name: 'Передача 1, зчитано' }).waitFor()
+    await page.evaluate((report) => (window.fakeScooter.report = report), {
+      ...CHARGED_22,
+      gears: { 1: '55 71 00 01 00 64 78 82 55 55 14 64 0F 0F 30 48 00 00 24 3E' },
+    })
+    await page.getByRole('button', { name: 'Дисплей' }).click()
+    await page.getByText('60 → 72').waitFor()
+    assert.deepEqual(await page.locator('.factory .changed').allTextContents(), ['60 → 72', '10.0 → 12.0', '30 → 100', '110 → 130'])
+    for (const width of [320, 280]) {
+      await page.setViewportSize({ width, height: 640 })
+      for (const name of ['Дисплей', 'Діагностика', 'Налаштування']) {
+        await page.getByRole('navigation').getByRole('button', { name }).click()
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${name} at ${width}`)
+        const nav = await page.locator('nav').evaluate((bar) => bar.scrollWidth <= bar.clientWidth)
+        assert.ok(nav, `the tabs fit with ${name} open at ${width}`)
+      }
+    }
   })
   assert.deepEqual(problems, [], 'errors in the browser console')
   console.log(`Screenshots: ${SHOTS}`)

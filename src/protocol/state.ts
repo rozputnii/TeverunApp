@@ -29,6 +29,8 @@ export interface ScooterState {
   /** The untouched 55 71 frame of every gear: the source of truth for a backup. */
   gearFrames: Record<number, string>
   common: CommonSettings | null
+  /** The settings as they were first read, to tell what has changed since. */
+  first: { common: CommonSettings; gears: Record<number, GearSettings> } | null
   drive: Drive | null
   pack: Pack | null
   cells: Cells | null
@@ -43,6 +45,7 @@ export const emptyState: ScooterState = {
   gears: {},
   gearFrames: {},
   common: null,
+  first: null,
   drive: null,
   pack: null,
   cells: null,
@@ -75,6 +78,7 @@ export function applyFrame(state: ScooterState, frame: Uint8Array): ScooterState
         ...next,
         activeGear: gear.gear,
         common,
+        first: { common: state.first?.common ?? common, gears: { [gear.gear]: gear, ...state.first?.gears } },
         gears: { ...state.gears, [gear.gear]: gear },
         gearFrames: { ...state.gearFrames, [gear.gear]: hex },
       }
