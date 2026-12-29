@@ -32,7 +32,7 @@ export const FRONT_ONLY: Report = {
     3: '55 71 00 03 00 1E 64 6E 51 51 3C 50 19 19 30 3C 00 02 23 7D',
   },
   versions: '55 43 02 00 13 01 00 01 02 2D 00 00 00 00 03 01 7C 31 02 4E',
-  /** No voltage and no current; the charge stands in four bytes. */
+  /** No current, and of the voltage only the low byte; the charge stands in four bytes. */
   pack: '55 52 00 00 00 66 00 00 49 49 49 49 00 00 00 00 00 00 00 68',
   drive: '55 72 00 08 00 00 00 75 30 15 00 00 00 00 00 75 30 15 00 51',
   ride: RIDE_FRAME,
@@ -99,4 +99,16 @@ export const CHARGED_22: Report = {
   pack: '55 52 00 00 00 2C 00 00 16 16 16 16 00 00 00 00 00 00 00 4E',
   drive: '55 72 00 08 00 00 00 75 30 17 00 08 00 00 00 75 30 18 00 F0',
   ride: '55 73 00 00 00 00 00 00 00 00 85 00 00 16 00 3C 00 FF FF 51',
+}
+
+/**
+ * The same evening after about six hours on the charger. The display showed 66 %, 60 V, 23 °C in front, 133 km, a trip of 0
+ * and P. The owner's backup of the same minute holds the same gears, drive and ride.
+ */
+export const CHARGED_66: Report = {
+  gears: CHARGED_22.gears,
+  versions: BOTH_MOTORS.versions,
+  pack: '55 52 00 00 00 5A 00 00 42 42 42 42 00 00 00 00 00 00 00 89',
+  drive: '55 72 00 08 00 00 00 75 30 17 00 88 00 00 00 75 30 17 00 8C',
+  ride: '55 73 00 00 00 00 00 00 00 00 85 00 00 42 00 3C 00 FF FF 1D',
 }

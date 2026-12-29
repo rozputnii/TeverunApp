@@ -6,8 +6,8 @@ test is useful alone. What is already known is in [settings.md](settings.md).
 
 | # | Test | What changes on the scooter | Needs a computer |
 |---|---|---|---|
-| [X1](#x1-what-exactly-is-this-scooter) | What exactly is this scooter | nothing | no |
-| [X2](#x2-voltage-on-the-display) | Voltage on the display | nothing | no |
+| [X1](#x1-what-exactly-is-this-scooter) | What exactly is this scooter: **answered** | nothing | no |
+| [X2](#x2-voltage-on-the-display) | Voltage on the display: **answered** | nothing | no |
 | [X3](#x3-parking-mode-and-the-unknown-bit) | Parking mode and the unknown bit | nothing | no |
 | [X4](#x4-the-exact-bytes-of-the-stock-app) | **The exact bytes of the stock app** | units, and back | yes |
 | [X5](#x5-speed-limit-one-step-and-a-restart) | Speed limit, one step and a restart | speed limit, and back | better with |
@@ -101,58 +101,29 @@ came in twenty rounds of frames, so this scooter does not send them on its own.
 
 ## X2. Voltage on the display
 
-Bytes 2 and 3 of `55 52`, described as the voltage, are always 0 here. But the manuals say that short presses of "M" on the
-main screen go through total distance, trip, maximum and average speed, **voltage, current, motor temperature**.
-
-**Answered in part on 2026-12-29**, with the battery empty: the display showed 48 V at 0 %, and byte 15 stayed 60, as it had
-been at 73 and 65 %. So it is not the live voltage. **Still missing: the volts at another charge**, because bytes 4 and 5 of
-`55 52` [look like a part of the voltage](protocol.md#open-points). At 22 % pair 6 was `2C`, which would be 55.6 V, but the
-display was not compared. Nothing is changed here, so any charge will do.
-
-**Going on:** the owner charges it in steps and sends a reading at each. After the one at 22 % they put it back on the
-charger at once and neglect the minute in between. The next reading was to follow in about an hour.
+**Answered on 2026-12-29:** pair 6 of frame `52` is the voltage in tenths of a volt without its high byte, see
+[protocol.md](protocol.md#the-owners-scooter). The app shows it under "Діагностика", so it can be compared with the
+display at any charge. The display shows whole volts and seems to cut the tenths off.
 
 | 2026-12-29, UTC | On the charger | Charge | Volts on the display | Pair 6 |
 |---|---|---|---|---|
-| about 15:00 | not yet | 0 % | 48 | `E7`, which would be 48.7 V |
-| 16:13 | about 73 min | 22 % | not noted | `2C`, which would be 55.6 V |
+| about 15:00 | not yet | 0 % | 48 | `E7`, 48.7 V |
+| 16:13 | about 73 min | 22 % | not noted | `2C`, 55.6 V |
+| 21:01 | about 6 hours in all | 66 % | 60 | `5A`, 60.2 V |
 
-1. On the main screen press "M" briefly, once at a time, until a number with V appears. **Do not double-click**: that
-   opens the settings menu. If it opens anyway, press nothing else and **hold** the power button for 3 seconds until the
-   scooter is off. A short press does something else: it releases parking mode and makes the throttle live.
-2. Write down the voltage, the charge in percent and whether P is lit. Connect and copy a report right away: only frame
-   `52` matters here, so one gear will do. With P on, the same report is step 1 of X3.
-3. Repeat with a clearly different charge, for example 80 % and 40 %.
-
-**Send:** the voltage, the percent, whether P was lit, and the report for each charge.
-
-| Result | Meaning |
-|---|---|
-| Pair 6 of frame `52` fits the table below, give or take a few tenths of a volt | the scooter sends its voltage in tenths of a volt and loses the high byte |
-| Pair 6 does not fit | the match at 0 % was a coincidence, and the meaning stays unknown |
-
-| Volts on the display | Pair 6 | Volts on the display | Pair 6 |
-|---|---|---|---|
-| 48 | `E0` to `E9` | 58 | `44` to `4D` |
-| 49 | `EA` to `F3` | 59 | `4E` to `57` |
-| 50 | `F4` to `FD` | 60 | `58` to `61` |
-| 51 | `FE` to `07` | 61 | `62` to `6B` |
-| 52 | `08` to `11` | 62 | `6C` to `75` |
-| 53 | `12` to `1B` | 63 | `76` to `7F` |
-| 54 | `1C` to `25` | 64 | `80` to `89` |
-| 55 | `26` to `2F` | 65 | `8A` to `93` |
-| 56 | `30` to `39` | 66 | `94` to `9D` |
-| 57 | `3A` to `43` | 67 | `9E` to `A7` |
-
-**Undo:** nothing to undo.
+**How long a charge takes** is what the owner wants to know, so they send a reading now and then. The minute without the
+charger is neglected, as they asked. The percentage is no measure for it: 22 % took 73 minutes and the next 44 %
+nearly 5 hours, on the same charger. It seems to follow the voltage: 60.2 V were 66 % now and 65 % two days before.
+[I1] gives about 13 hours for 27 Ah with a 2 A charger. The label of the owner's charger has not been read.
 
 ## X3. Parking mode and the unknown bit
 
 Bit 7 of byte 11 of `55 72` comes and goes. The reference calls it "park".
 
-**Still open.** On 2026-12-29 pair 12 of frame `72` was `08` in the report, and all seven photos of the display from that
-session show P. They are not from the same second, so P may have been off in between. Whether it was on during the other
-reports is not known, because gears can be switched either way.
+**Still open.** On 2026-12-29 there were two readings with photos of the display, and P is on every photo. At 0 % of charge
+pair 12 of frame `72` was `08` in the report, at 66 % it was `88` in the report and in the backup. Photos and reports are
+not from the same second, so P may have been off in between. Whether it was on during the other reports is not known,
+because gears can be switched either way.
 
 1. Let the scooter stand until P shows on the display. Connect and copy a report.
 2. Stand on the **left** side of the scooter, right hand away from the handlebar: the throttle is on the right. Press the
@@ -424,4 +395,5 @@ off again: on the version before Bosch it is lock and unlock together for 5 seco
 - The items P02, P04, P05, PE, PF and PH of the display menu.
 - Web pages and patched apps that promise to unlock a Teverun.
 
+[I1]: https://cdn.shopify.com/s/files/1/0968/8318/files/Teverun-Blade-Mini-Ultra-Manuel-FR.pdf
 [W3]: https://www.escooter-stammtisch.de/forum/index.php?thread/3550-meine-meinung-und-erkenntnisse-zur-offiziellen-teverun-app/

@@ -42,7 +42,7 @@ export function Diagnostics() {
         <h2>Звір з екраном самоката</h2>
         <dl>
           <Row label="Заряд">{pack ? `${pack.soc} %` : 'немає даних'}</Row>
-          <Row label="Напруга">{!pack ? 'немає даних' : pack.voltage === null ? 'самокат не передає' : `${pack.voltage} В`}</Row>
+          <Row label="Напруга">{pack?.voltage ? `${pack.voltage.toFixed(1)} В` : 'немає даних'}</Row>
           <Row label="Пробіг">{ride ? `${ride.odometerKm} км` : 'немає даних'}</Row>
           <Row label="Швидкість">
             {drive && common ? `${speedKmh(drive.speedRaw, common.wheel).toFixed(0)} км/год` : 'немає даних'}
