@@ -49,7 +49,8 @@ async function keep(page) {
   const html = await page.clone().text()
   const assets = [...html.matchAll(/(?:src|href)="([^"]+\/assets\/[^"]+)"/g)].map((m) => m[1])
   for (const url of assets) if (!(await cache.match(url, { ignoreVary: true }))) await cache.add(url)
-  await cache.put('./', page)
+  // An icon opened in the browser comes this way too, but it is not the app.
+  if (assets.length > 0) await cache.put('./', page)
   return assets
 }
 

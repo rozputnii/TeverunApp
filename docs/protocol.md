@@ -55,7 +55,7 @@ Sources from 2026-12-27: a backup, five copied reports (front motor only with un
 both motors, the rear one only, both again and both after a ride, with units in km), a photo of the
 display, screenshots of the stock app and what the owner saw and knows from riding. From 2026-12-29: with the
 battery ridden empty a sixth report, of gear 1 only, with photos of the display and screenshots of the stock
-app from the same session, though not from the same second; after 73 minutes on the charger and a restart a seventh
+app from the same session, though not from the same second; after about 73 minutes on the charger and a restart a seventh
 one, of all three gears. The frames are in
 `src/protocol/fixtures/blade-mini-ultra.ts`, without the scooter's name. Name `T1…`, firmware 2.0.19.
 
@@ -85,13 +85,14 @@ Confirmed on the scooter (2026-12-27, or the date given):
 - **EABS and start strength.** EABS is the high half of bytes 8 and 9, the start strength the low half: 5 and 1 on
   2026-12-27, 3 and 2 on 2026-12-29, after the owner had changed them, both times as in the stock app. The two
   bytes have always been equal, so which of them belongs to the front motor has not been seen.
-- **A change reaches all gears and survives a restart** (2026-12-29). After the owner had changed the speed limit, EABS and
-  the start strength, all three gears carried the new values, and nothing else in them had changed. Gear 1 had them before
-  and after the scooter was switched off and on.
+- **The owner's change reached all gears and survived a restart** (2026-12-29). After they had changed the speed limit,
+  EABS and the start strength, all three gears carried the new values, and nothing else in them had changed. Gear 1 had
+  them before and after the scooter was switched off and on. Where they made the change is not recorded: the stock app and
+  the [menu on the display](experiments.md#x12-the-menu-on-the-display-optional) have the same three settings.
 - **Charge.** 73 in bytes 8 to 11 of `55 52` and in byte 13 of `55 73`, 73.0 % in the stock app. The
   scooter's own display showed 74 % a few minutes earlier. After a ride all five read 65,
   and so did the display, roughly. On 2026-12-29 all five read 0, like the stock app and the display. The scooter
-  hardly moves then (the owner says so). After 73 minutes on the owner's charger they read 22, like the display.
+  hardly moves then (the owner says so). After about 73 minutes on the owner's charger they read 22, like the display.
 - **Odometer.** 108 in the frame, 108.0 km in the stock app, 67 miles on the display: always km.
   After a ride 111 in the frame and on the display, on 2026-12-29 134 in all three. **It can go back:** after the charge
   and the restart of that day it read 133, as if the last trip of 0.8 km had not been saved. Why is unknown.
@@ -129,7 +130,8 @@ temperature 110, voltage code 48 (byte 14), nominal voltage 60. These are the va
 ### Open points
 
 - **Lowest value and step of the speed limit** in the stock app.
-- **How the stock app reaches all gears**, with one frame or with one for each gear, is unknown:
+- **Whether a change in the stock app reaches all gears**, and with one frame or with one for each gear, is unknown. The
+  owner's change of 2026-12-29 did, but it may have been made on the display:
   [X4](experiments.md#x4-the-exact-bytes-of-the-stock-app).
 - **Bytes 4 and 5 of `55 52` look like the battery voltage without its high byte.** They read 102 at 73 %, 90 at 65 %,
   44 at 22 % and 231 at 0 %. As tenths of a volt, with the missing 512 or 256 added, that is 61.4, 60.2, 55.6 and 48.7 V.

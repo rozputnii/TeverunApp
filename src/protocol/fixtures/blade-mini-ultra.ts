@@ -86,7 +86,7 @@ export const EMPTY_BATTERY: Report = {
 }
 
 /**
- * The same day after 73 minutes on the charger and a restart: 22 % on the display. All gears carry the new settings.
+ * The same day after about 73 minutes on the charger and a restart: 22 % on the display. All gears carry the new settings.
  * The trip starts from 0 again, and the odometer has gone back from 134 to 133 km.
  */
 export const CHARGED_22: Report = {

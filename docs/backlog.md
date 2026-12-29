@@ -43,7 +43,8 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 - status: blocked by T-002
 - first: [X8 and X9](experiments.md#x8-eabs-one-step-down)
 - note: they share bytes, and EABS must be written to two of them. The stock app has one value for all
-  gears, and a change there reaches every gear (2026-12-29). How it does that shows X4: do the same
+  gears. The owner's change reached every gear (2026-12-29), but where they made it is not recorded. X4 shows whether and
+  how the stock app does that: do the same
 
 ## T-004 - Write motor mode and TCS
 - status: blocked by T-002
@@ -68,6 +69,13 @@ Work top to bottom, skipping what is blocked. New items get the next free number
   start screen, in the corner of the blue sign, or in a line under it
 - done when: both languages cover every screen, the first visit follows the browser language, and a
   manual choice is remembered
+
+## T-011 - Small things about connecting, seen in a review
+- status: ready, none is urgent and none is new
+- a double tap on "Підключити знову" hits "Скасувати", which appears in the same place, and the reading on screen is lost
+- with a very weak signal the tab stays blank until the network gives up, although the offline copy is ready
+- cancelled while Chrome was still connecting and started again at once, the second attempt failed too and a third one
+  worked. Seen only in Chrome's own emulation of Bluetooth, never on the phone: look there first
 
 ## Done
 

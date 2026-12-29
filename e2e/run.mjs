@@ -1,6 +1,6 @@
 // Checks the built site in a real Chrome against a fake scooter. Run `npm run build` first.
 import assert from 'node:assert/strict'
-import { cpSync, existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
@@ -50,11 +50,15 @@ const rows = (page) =>
   )
 
 const BUILT_AT = /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/
-/** The script of the release in this folder: its file name and its text. */
-function script(site) {
-  const file = readFileSync(join(site, 'index.html'), 'utf8').match(/assets\/[^"]+\.js/)[0]
-  return { file, text: readFileSync(join(site, file), 'utf8') }
-}
+/** The text of the built page, and of the script and the stylesheet it names. */
+const built = (() => {
+  const page = readFileSync('dist/index.html', 'utf8')
+  const read = (kind) => {
+    const file = page.match(new RegExp(`assets/[^"]+\\.${kind}`))[0]
+    return { file, text: readFileSync(join('dist', file), 'utf8') }
+  }
+  return { page, js: read('js'), css: read('css') }
+})()
 /** Fails unless the start screen names the release built at this time. The browser writes the date, as Node may write it another way. */
 async function showsVersion(page, iso) {
   const label = await page.getByText(/^Версія від /).textContent()
@@ -76,7 +80,9 @@ try {
   const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png` })
 
   await step('says on the start screen when this version was built', async () => {
-    await showsVersion(page, script('dist').text.match(BUILT_AT)[0])
+    const [builtAt] = built.js.text.match(BUILT_AT)
+    assert.ok(Math.abs(Date.parse(builtAt) - statSync('dist/index.html').mtimeMs) < 60_000, 'the time of this very build')
+    await showsVersion(page, builtAt)
   })
   await step('connects and recognizes the protocol', async () => {
     await shot('1-home')
@@ -172,7 +178,7 @@ try {
     await real.page.getByText('Звіт скопійовано').waitFor()
     const report = await real.page.evaluate(() => navigator.clipboard.readText())
     const { gears, versions, pack, drive, ride } = CHARGED_22
-    // Apart from the counters, this is the report the owner sent.
+    // The report the owner sent, apart from the counters, the masked frame number and the gear that was on.
     assert.equal(
       report.slice(report.indexOf('frames:')).replace(/ x\d+/g, ''),
       ['frames:', `  43  ${versions}`, `  52  ${pack}`, `  71  ${gears[3]}`, `  72  ${drive}`, `  73  ${ride}`]
@@ -220,32 +226,47 @@ try {
     cpSync('dist', site, { recursive: true })
     // Like GitHub Pages, 'mpa' answers 404 when a file is missing. The default would send the start page instead.
     const updating = await preview({ appType: 'mpa', build: { outDir: site }, preview: { port: 4174, strictPort: false }, logLevel: 'error' })
-    /** Publishes the same app built at another time. Without `complete` its script never arrives. */
-    const release = (iso, { complete }) => {
-      const { file, text } = script(site)
-      const next = `assets/index-${iso.slice(0, 10)}.js`
-      if (complete) writeFileSync(join(site, next), text.replace(BUILT_AT, iso))
-      writeFileSync(join(site, 'index.html'), readFileSync(join(site, 'index.html'), 'utf8').replace(file, next))
+    /** Publishes the same app built at another time, with new file names. What it is `without` never arrives. */
+    const release = (iso, { without } = {}) => {
+      let page = built.page
+      for (const kind of ['js', 'css']) {
+        const name = `assets/index-${iso.slice(0, 10)}.${kind}`
+        if (kind !== without) writeFileSync(join(site, name), built[kind].text.replace(BUILT_AT, iso))
+        page = page.replace(built[kind].file, name)
+      }
+      writeFileSync(join(site, 'index.html'), page)
     }
     try {
-      const phone = await open({}, { at: updating.resolvedUrls.local[0] })
+      const [start] = updating.resolvedUrls.local
+      const phone = await open({}, { at: start })
       const visit = async (expected, { offline }) => {
         await phone.context.setOffline(offline)
-        await phone.page.reload()
+        await phone.page.goto(start)
         await showsVersion(phone.page, expected)
       }
-      const [second, third] = ['2030-01-02T03:04:05.678Z', '2030-05-06T07:08:09.012Z']
+      const visits = async (expected) => {
+        await visit(expected, { offline: false })
+        await visit(expected, { offline: true })
+        await phone.context.setOffline(false)
+      }
       await phone.page.evaluate(() => navigator.serviceWorker.ready)
-      release(second, { complete: true })
-      await visit(second, { offline: false })
-      await visit(second, { offline: true })
-      release(third, { complete: false })
-      await visit(second, { offline: false })
-      await visit(second, { offline: true })
-      // The rest of it arrives on a later visit.
-      writeFileSync(join(site, `assets/index-${third.slice(0, 10)}.js`), script('dist').text.replace(BUILT_AT, third))
-      await visit(third, { offline: false })
-      await visit(third, { offline: true })
+      const second = '2030-01-02T03:04:05.678Z'
+      release(second)
+      await visits(second)
+      release('2030-02-03T04:05:06.789Z', { without: 'js' })
+      await visits(second)
+      release('2030-03-04T05:06:07.890Z', { without: 'css' })
+      await visits(second)
+      // An error instead of the page.
+      rmSync(join(site, 'index.html'))
+      await visits(second)
+      const last = '2030-04-05T06:07:08.901Z'
+      release(last)
+      await visits(last)
+      // Something of the site that is not the app. For a bare picture Chrome asks for a favicon, which nobody has.
+      await phone.context.route('**/favicon.ico', (route) => route.fulfill({ status: 204 }))
+      await phone.page.goto(`${start}icon.svg`)
+      await visit(last, { offline: true })
     } finally {
       await updating.close()
       rmSync(site, { recursive: true, force: true })
@@ -311,8 +332,10 @@ try {
     }
     await small.page.getByText(/^Версія від /).waitFor()
     await fits('5-dark-home')
+    // This button is at the bottom, and the next screen has to start from its top all the same.
     await small.page.getByRole('button', { name: 'Спробувати без самоката' }).click()
     await small.page.getByText('Демо: це вигаданий самокат').waitFor()
+    assert.equal(await small.page.evaluate(() => scrollY), 0)
     await small.page.waitForTimeout(600)
     await fits('6-dark-demo')
   })

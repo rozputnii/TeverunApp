@@ -108,6 +108,14 @@ been at 73 and 65 %. So it is not the live voltage. **Still missing: the volts a
 `55 52` [look like a part of the voltage](protocol.md#open-points). At 22 % pair 6 was `2C`, which would be 55.6 V, but the
 display was not compared. Nothing is changed here, so any charge will do.
 
+**Going on:** the owner charges it in steps and sends a reading at each. After the one at 22 % they put it back on the
+charger at once and neglect the minute in between. The next reading was to follow in about an hour.
+
+| 2026-12-29, UTC | On the charger | Charge | Volts on the display | Pair 6 |
+|---|---|---|---|---|
+| about 15:00 | not yet | 0 % | 48 | `E7`, which would be 48.7 V |
+| 16:13 | about 73 min | 22 % | not noted | `2C`, which would be 55.6 V |
+
 1. On the main screen press "M" briefly, once at a time, until a number with V appears. **Do not double-click**: that
    opens the settings menu. If it opens anyway, press nothing else and **hold** the power button for 3 seconds until the
    scooter is off. A short press does something else: it releases parking mode and makes the throttle live.
@@ -282,8 +290,8 @@ skipped, and the step of the "−" is what is left.
 
 Down, because weaker braking is the safer surprise. **Never on a full battery.**
 
-**The first question is answered:** the owner has changed EABS from 5 to 3 and the start strength from 1 to 2, and both
-halves followed in all three gears (2026-12-29). Only the feeling is left to test.
+**Known already:** the owner has changed EABS from 5 to 3 and the start strength from 1 to 2, and both halves followed in
+all three gears (2026-12-29). Where they made the change, in the stock app or in the menu on the display, is not recorded.
 
 1. Check that both hydraulic brakes work.
 2. In the stock app note the EABS value and lower it by one. Make a report and [compare](#compare) all three gears. **Ride

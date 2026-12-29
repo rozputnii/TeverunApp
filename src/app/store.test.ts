@@ -172,6 +172,7 @@ describe('the end of a connection', () => {
     expect(requestDevice).toHaveBeenCalledTimes(1)
     expect(store.phase.value).toBe('online')
     expect(store.hasData.value).toBe(false)
+    expect(store.lastDataAt.value).toBeNull()
     scooter.say(...stream(3))
     expect(store.scooter.value.gearFrames).toEqual({ 3: gears[3] })
     expect(store.traffic.value.received).toBe(100)
@@ -226,6 +227,15 @@ describe('the verdict over time', () => {
     await vi.advanceTimersByTimeAsync(SILENCE_LIMIT_MS + 1000)
     expect(kind(app)).toBe('stalled')
     app.scooter.say(...stream(1))
+    expect(kind(app)).toBe('ok')
+  })
+
+  it('goes back to what was read when a stopped stream is disconnected', async () => {
+    const app = await openConnected()
+    app.scooter.say(...stream(1))
+    await vi.advanceTimersByTimeAsync(SILENCE_LIMIT_MS + 1000)
+    expect(kind(app)).toBe('stalled')
+    app.store.disconnect()
     expect(kind(app)).toBe('ok')
   })
 
@@ -325,6 +335,8 @@ describe('the report', () => {
     scooter.drop()
     await store.copyReport()
     expect(writeText.mock.lastCall![0]).toContain('verdict: garbled\n')
+    // Bytes that make no frame are not a reading.
+    expect(writeText.mock.lastCall![0]).toContain('last data: none\n')
     expect(writeText.mock.lastCall![0]).toContain('unparsed: 4F 4B 0D 0A\n')
   })
 
