@@ -27,8 +27,8 @@ in this app, which stays read-only (R-010).
 ## Overview
 
 "Now" is the reading of 2026-12-29. It covers **gear 1 and the stock app**: gears 2 and 3 were last read on 2026-12-27,
-before the owner changed the speed limit, EABS and the start strength. Neither shows the 25 km/h limit: its "off" is the
-owner's word of 2026-12-27.
+before the owner changed the speed limit, EABS and the start strength. Neither the report nor the stock app shows the
+25 km/h limit: its "off" is the owner's word of 2026-12-27.
 
 | Setting | Byte | Now | Range | Risk |
 |---|---|---|---|---|

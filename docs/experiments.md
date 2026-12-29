@@ -52,10 +52,10 @@ at 100 %, EABS 3 and start strength 2, as the owner has set them, and km.
 
 Line 1 was read on 2026-12-29. **Lines 2 and 3 are calculated**, nobody has seen them yet: they are the readings of
 2026-12-27 with the three new values. Then pairs 9, 10 and 12 were `51`, `51` and `5A` in every gear. If gear 2 or 3 still
-shows **any** of these, the change has not fully reached it. Until both gears have been read once, these three pairs count as
-pairs of a tested setting: an old value there is no case for the [stop rule](#stop-rule), the scooter was ridden with it
-before. Send the report. You may ride if nothing else differs, but a gear with `51` brakes harder and starts softer than
-gear 1.
+shows **any** of these, the change has not fully reached it. As long as lines 2 and 3 are only calculated, these old values
+there (`51` in pair 9 or 10, `5A` in pair 12) are no case for the [stop rule](#stop-rule): the scooter was ridden with them
+before. **Any other value in these pairs is one.** Send the report. You may ride if nothing else differs, but a gear with `51`
+brakes harder and starts softer than gear 1.
 
 The last pair is a checksum and changes with everything. Otherwise only the pair of the tested setting may differ:
 
@@ -116,11 +116,12 @@ been at 73 and 65 %. So it is not the live voltage. **Still missing: the same at
 1. On the main screen press "M" briefly, once at a time, until a number with V appears. **Do not double-click**: that
    opens the settings menu. If it opens anyway, press nothing else and **hold** the power button for 3 seconds until the
    scooter is off. A short press does something else: it releases parking mode and makes the throttle live.
-2. Write down the voltage and the charge in percent. Connect and copy a report right away, **without switching gears**: only
-   frame `52` matters here, so P can stay on and the throttle stays off. With P on, the same report answers X3.
+2. Write down the voltage, the charge in percent and whether P is lit. Connect and copy a report right away, **without
+   switching gears**: only frame `52` matters here, so P can stay on and the throttle stays off. With P on, the same report
+   answers X3.
 3. Repeat with a clearly different charge, for example 80 % and 40 %.
 
-**Send:** the voltage, the percent and the report for each charge.
+**Send:** the voltage, the percent, whether P was lit, and the report for each charge.
 
 | Result | Meaning |
 |---|---|
@@ -129,14 +130,16 @@ been at 73 and 65 %. So it is not the live voltage. **Still missing: the same at
 
 | Volts on the display | Pair 6 | Volts on the display | Pair 6 |
 |---|---|---|---|
-| 52 | `08` to `11` | 60 | `58` to `61` |
-| 53 | `12` to `1B` | 61 | `62` to `6B` |
-| 54 | `1C` to `25` | 62 | `6C` to `75` |
-| 55 | `26` to `2F` | 63 | `76` to `7F` |
-| 56 | `30` to `39` | 64 | `80` to `89` |
-| 57 | `3A` to `43` | 65 | `8A` to `93` |
-| 58 | `44` to `4D` | 66 | `94` to `9D` |
-| 59 | `4E` to `57` | 67 | `9E` to `A7` |
+| 48 | `E0` to `E9` | 58 | `44` to `4D` |
+| 49 | `EA` to `F3` | 59 | `4E` to `57` |
+| 50 | `F4` to `FD` | 60 | `58` to `61` |
+| 51 | `FE` to `07` | 61 | `62` to `6B` |
+| 52 | `08` to `11` | 62 | `6C` to `75` |
+| 53 | `12` to `1B` | 63 | `76` to `7F` |
+| 54 | `1C` to `25` | 64 | `80` to `89` |
+| 55 | `26` to `2F` | 65 | `8A` to `93` |
+| 56 | `30` to `39` | 66 | `94` to `9D` |
+| 57 | `3A` to `43` | 67 | `9E` to `A7` |
 
 **Undo:** nothing to undo.
 
@@ -146,7 +149,7 @@ Bit 7 of byte 11 of `55 72` comes and goes. The reference calls it "park".
 
 **Answered in half on 2026-12-29:** pair 12 of frame `72` was `08`, and the owner remembers that P was off, as described.
 **Still missing:** the same with P on, which is step 1. Every report of all three gears needs P off and shows the other half
-again, so steps 2 and 3 are only for the time until P comes back.
+again, if it is copied before P comes back. So steps 2 and 3 are only for the time until P comes back.
 
 1. Let the scooter stand until P shows on the display. Connect and copy a report **without switching gears**: for that P
    would have to go off.
