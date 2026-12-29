@@ -24,7 +24,10 @@ export function isValidFrame(bytes: Uint8Array): boolean {
   )
 }
 
-/** Fills in the CRC. Bytes that are left out stay 0xFF, which the controller reads as "no change". */
+/**
+ * Fills in the CRC. Bytes that are left out stay 0xFF, as the greeting has them. In a settings frame FF may be stored
+ * as a value instead of "no change", see docs/protocol.md.
+ */
 export function sealFrame(header: number, id: number, payload: Record<number, number>): Uint8Array {
   const frame = new Uint8Array(FRAME_SIZE).fill(0xff)
   frame[0] = header

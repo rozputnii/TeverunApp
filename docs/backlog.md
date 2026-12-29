@@ -12,8 +12,11 @@ Work top to bottom, skipping what is blocked. New items get the next free number
   does not match, and record the findings in `docs/protocol.md`
 - done so far (2026-12-27): a backup and four reports are fixtures. The verdict on the scooter is `ok`.
   Gears, all three motor modes, units, charge, odometer and the speed limit agree with the display or
-  the stock app, see [protocol.md](protocol.md#the-owners-scooter). Voltage cannot be compared: this
-  scooter does not send it
+  the stock app, see [protocol.md](protocol.md#the-owners-scooter). Voltage cannot be compared: the
+  bytes described as the voltage are always 0
+- 2026-12-29: a sixth report, with the battery ridden empty, is a fixture too. Charge, odometer, trip, maximum speed,
+  temperatures, the speed limit, EABS and start strength agree with the stock app, and with the display where it shows
+  them. Only gear 1 was read
 - corrected by the owner (R-008): the speed limit is a percentage, and there is no speed per gear
 - the owner compared charge, odometer and the speed limit once more after a ride: all correct
 - the owner was asked on 2026-12-27 and chose to stay read-only for now (R-010). Nothing else is missing:
@@ -26,7 +29,7 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 - why first: it has a byte of its own, so no neighbouring setting can be damaged, and the stock app shows
   the same number, so the result is easy to check
 - scope: the first write path, with every one of the [write rules](protocol.md#write-rules)
-- ask the owner first: the lowest and the highest value and the step in the stock app. This app must not
+- ask the owner first: the lowest value and the step in the stock app; the highest is 100. This app must not
   offer more
 - to find out first: the exact frame the stock app sends, the step, and whether the value survives a restart:
   [X4 and X5](experiments.md#x4-the-exact-bytes-of-the-stock-app). Without that recording there is no write
@@ -63,6 +66,12 @@ Work top to bottom, skipping what is blocked. New items get the next free number
   start screen, in the corner of the blue sign, or in a line under it
 - done when: both languages cover every screen, the first visit follows the browser language, and a
   manual choice is remembered
+
+## T-009 - Say that the throttle is live when the app asks to switch gears
+- status: needs-grill, does not depend on the scooter
+- why: gears switch only while parking mode is off, and then a touch of the throttle launches the scooter. The app asks
+  to switch gears without saying so. Found by the review of #13, the owner has not asked for it
+- to decide with the owner: whether they want it, and the words
 
 ## Done
 

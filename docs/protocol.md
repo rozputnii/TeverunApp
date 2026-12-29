@@ -44,19 +44,21 @@ sends no `55 43` and runs firmware 3.4.6 or 3.4.8. This scooter sends `55 43` wi
 | `55 54` | faults |
 | `55 71` | **all settings, for the active gear only** |
 | `55 72` | motor mode, raw speed, motor temperatures |
-| `55 73` | trip, odometer |
+| `55 73` | trip, maximum speed, odometer |
 
 There is no known command to switch gears or to read all of them, so the rider has to switch through
 them on the scooter.
 
 ## The owner's scooter
 
-Sources, all from 2026-12-27: a backup, five copied reports (front motor only with units in miles, then
+Sources from 2026-12-27: a backup, five copied reports (front motor only with units in miles, then
 both motors, the rear one only, both again and both after a ride, with units in km), a photo of the
-display, screenshots of the stock app and what the owner saw and knows from riding. The frames are in
+display, screenshots of the stock app and what the owner saw and knows from riding. From 2026-12-29, with the
+battery ridden empty: a sixth report, of **gear 1 only**, with photos of the display and screenshots of the stock
+app from the same session, though not from the same second. The frames are in
 `src/protocol/fixtures/blade-mini-ultra.ts`, without the scooter's name. Name `T1…`, firmware 2.0.19.
 
-Confirmed on the scooter (2026-12-27):
+Confirmed on the scooter (2026-12-27, or the date given):
 
 - **Version.** 2026: BOSCH on the motor covers, tubeless tyres (the owner checked).
 - **State.** Asked after the readings, the owner says that Safe Mode is off and that they had taken the 25 km/h
@@ -64,33 +66,45 @@ Confirmed on the scooter (2026-12-27):
 - **Connection.** The ISSC service with notify `49535343-1e4d-…` and write `49535343-aca3-…`. Every
   byte of the reports belonged to a valid 20-byte frame.
 - **Gears.** There are three, numbered 1 to 3 in byte 3 of `55 71`. Gear 1 is locked at 15 km/h (the owner
-  says so).
+  says so). They can be switched only while parking mode P is off (the owner says so, 2026-12-29).
 - **Motor mode.** Bit 3 of byte 3 of `55 72` is the front motor, bit 3 of byte 11 the rear one: `08 00`,
   `08 08` and `00 88` for front, both and rear. Bit 7 of byte 11 is not part of the mode: it was also
-  set in the backup (`08 80`) and clear in the other reports. Its meaning is unknown.
+  set in the backup (`08 80`) and clear in the other reports. It may be parking mode, see the
+  [open points](#open-points).
 - **Units.** Bit 1 of byte 17 of `55 71` follows the units chosen in the stock app, for all gears at
   once. No other number in the frame changes with it.
 - **Speed limit.** Byte 11 is the "Speed Limit" of the stock app. It is a **percentage**, not km/h, and
   one number for gears 2 and 3 together (the owner says so). It read 80 and later 90, each time the same
-  as in the stock app, with no other byte of `55 71` changed. Switching between km and miles does not
+  as in the stock app, with no other byte of `55 71` changed, and 100 on 2026-12-29. At 100 the "+" of the
+  stock app is grey, so that is the highest value it offers. Switching between km and miles does not
   change it, as expected of a percentage.
 - **Real speed.** At 90 % with both motors, gear 2 tops out at about 35 km/h on the flat and 30 km/h up a
   slight slope (the owner measured it). It gives way to a slope, so the percentage may limit power rather
   than hold a speed.
-- **EABS and start strength.** 5 and 1, as in the stock app. EABS stands in the high half of both byte 8
-  and byte 9. Seen at these levels only.
+- **EABS and start strength.** EABS is the high half of bytes 8 and 9, the start strength the low half: 5 and 1 on
+  2026-12-27, 3 and 2 on 2026-12-29 (gear 1), after the owner had changed them, both times as in the stock app. The two
+  bytes have always been equal, so which of them belongs to the front motor has not been seen.
 - **Charge.** 73 in bytes 8 to 11 of `55 52` and in byte 13 of `55 73`, 73.0 % in the stock app. The
   scooter's own display showed 74 % a few minutes earlier. After a ride all five read 65,
-  and so did the display, roughly.
+  and so did the display, roughly. On 2026-12-29 all five read 0, like the stock app and the display. The scooter
+  hardly moves then (the owner says so).
 - **Odometer.** 108 in the frame, 108.0 km in the stock app, 67 miles on the display: always km.
-  After a ride 111 in the frame and on the display.
-- **Motor temperatures.** 21 and 21, as in the stock app. After a ride 17 and 18.
+  After a ride 111 in the frame and on the display, on 2026-12-29 134 in all three.
+- **Trip** (2026-12-29). Bytes 6 and 7 of `55 73`, in tenths of a km: 8 in the frame, 0.8 km in the stock app and on
+  the display.
+- **Maximum speed** (2026-12-29). Bytes 4 and 5 of `55 73`, in tenths of km/h: 329 in the frame, "MAX SPEED 32.9"
+  in the stock app.
+- **Motor temperatures.** 21 and 21, as in the stock app. After a ride 17 and 18. On 2026-12-29 byte 9 of `55 72` read
+  28 and byte 17 read 29. The stock app calls them F and R, the display F and A: front and rear.
 - **Cruise, kick start and anti-theft** read as off, as in the stock app.
 - **Kick start off, bit 6 of byte 4 at 0, means no push is needed**: the scooter pulls away from a standstill on the
   throttle alone (the owner says so). The reference describes this bit the other way round.
 - **Standstill** is a raw speed of 30000.
-- **No voltage, no current, no cells.** In `55 52` those fields are 0, and `55 53` and `55 54` never
-  come. An empty field must not be decoded: raw 0 would read as 0 V and -1000 A.
+- **No voltage, no current, no cells.** In `55 52` bytes 2 and 3, described as the voltage, and 6 and 7, described as the
+  current, are always 0, and `55 53` and `55 54` never come. An empty field must not be decoded: raw 0 would read as 0 V
+  and -1000 A. A part of the voltage may stand in [bytes 4 and 5](#open-points).
+- **Byte 15 of `55 71` is not the live voltage** (2026-12-29), unlike on a German Blade Mini. It read 60 at 73, 65 and
+  0 % of charge, the last time with 48 V on the display.
 
 Does not match the description:
 
@@ -106,24 +120,35 @@ amps; byte 5, 30 (Teverun's manuals call it speed magnets, the reference pole pa
 temperature 110, voltage code 48 (byte 14), nominal voltage 60. These are the values to
 [recognise a damaged configuration by](settings.md#is-the-configuration-healthy).
 
-Open:
+### Open points
 
-- **Range and step of the speed limit** in the stock app.
+- **Lowest value and step of the speed limit** in the stock app.
 - **EABS and start strength.** The stock app has one of each, while the frame carries them for every
-  gear. Whether a change there reaches all gears has not been seen.
+  gear. Whether a change there reaches all gears has not been seen: since the owner changed both, and the speed limit,
+  only gear 1 was read. There nothing else has changed.
+- **Bytes 4 and 5 of `55 52` look like the battery voltage without its high byte.** They read 102 at 73 %, 90 at 65 %
+  and 231 at 0 %. As tenths of a volt, with the missing 512 or 256 added, that is 61.4, 60.2 and 48.7 V. For 16 cells
+  this makes 3.84, 3.76 and 3.04 V each, plausible at each of these charges, and the display showed 48 V at 0 %. The
+  earlier guess, the remaining range, cannot be 231 on an empty battery. The display was compared only once, so this is
+  not proven and the app does not decode it. [X2](experiments.md#x2-voltage-on-the-display) at another charge settles it.
+- **Motor currents.** The stock app and the display show one for each motor, 0.0 A at a standstill (2026-12-29). Which
+  bytes carry them has not been seen.
 - **Timers.** Byte 18 is `23`. The stock app shows "Sleep Time 10" and "P Recovery Time 40". The low field
   (3) is described as an index into off, 1, 5, 10, 30 and 60 minutes, which fits. The upper field (4) looks
   like tens of seconds until parking mode, not a power-off timer.
-- **Parking mode.** Bit 7 of byte 11 of `55 72` is described as "park". Unconfirmed.
+- **Parking mode.** Bit 7 of byte 11 of `55 72` is described as "park". On 2026-12-29 it was 0, and the owner remembers
+  that P was off, which fits. So do three older reports with all gears, which need P off: 0 as well. The one with a single
+  gear has 1. The backup has all gears and 1, which fits only if P had come back by then. Nobody has compared the bit with
+  P on, so it is not confirmed.
 - **The 25 km/h limit of the remote.** Which byte shows it, if any, is unknown.
-- **Byte 15.** On a German Blade Mini the live voltage stands there. Here it was always 60.
 - **TCS.** The stock app has no such switch for this scooter, only "Safe Mode": "the vehicle will adjust
   certain parameters for enhanced safety". Which bits it changes, and whether TCS is among them, is
   unknown.
-- **Bytes 4 and 5 of `55 52`** follow the charge: 102 at 73 %, 90 at 65 %. They may be the remaining range
-  in km.
-- **Bytes 2 to 5 of `55 73`** are described as average (or live) and maximum speed in tenths of km/h. Byte 5
-  read 0, 67 and 57 here, which is not the maximum of a ride at 35 km/h.
+- **Bytes 2 and 3 of `55 73`** are described as the average or the live speed. They have always read 0 at a
+  standstill, also after a trip of 0.8 km, when the stock app showed "AVG SPEED 0.0".
+- **When the trip and its maximum speed start again** is unknown. On 2026-12-27 the maximum read 6.7 km/h with a trip
+  of 0.0 km, and 5.7 in the report after a ride that had reached about 35 km/h. So it is not always the maximum of the
+  last ride.
 - Byte 16 of `55 73` (0 or 124 here) is described as status bits: battery lock, GPS lock, power level. Unconfirmed.
 - Bytes 14 to 18 of `55 43` have no known meaning.
 
