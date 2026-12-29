@@ -71,7 +71,7 @@ describe('the menu on the display', () => {
     expect(menuValue('P02', read(CHARGED_22.pack, CHARGED_22.drive))).toEqual(nothing)
   })
 
-  it('tells what has changed since the scooter was connected', () => {
+  it('tells what is no longer as it was at first', () => {
     const before = read(first)
     expect(menuValue('P02', before)).toEqual({ was: '60', now: '60' })
     const slipped = applyFrame(applyFrame(before, changed(first, 15, 72)), changed(first, 15, 52))

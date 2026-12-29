@@ -18,17 +18,17 @@ before v2) and I1 (an importer's manual for the Ultra, November 2026).
 
 | Id | Source | Model, date | Good for |
 |---|---|---|---|
-| O1 | [blade-mini-manual-2025.pdf](https://teverun.com/wp-content/uploads/2025/01/blade-mini-manual-2025.pdf), p. 9 to 12 and 17 | Blade Mini, Pro **and Ultra**, 2025-01-02 | names and ranges of the display menu, error codes. Its defaults are shared by three models (52 V, 8.5 in), so they are **not** the Ultra's |
-| O2 | [gt-manual-2026.pdf](https://teverun.com/wp-content/uploads/2026/03/gt-manual-2026.pdf), p. 9 to 12 | shared manual, pictures a Blade Mini, does not name the Ultra, 2026-03 | newer ranges: EABS 0 to 5, temperature 80 to 150; newer buttons of the menu |
-| O3 | [space-manual.pdf](https://teverun.com/wp-content/uploads/2026/03/space-manual.pdf), p. 9 to 12 | Space, 2025-06 | the same menu and buttons as O2 |
+| O1 | [blade-mini-manual-2025.pdf](https://teverun.com/wp-content/uploads/2025/01/blade-mini-manual-2025.pdf), p. 9 to 12, 15 and 17 | Blade Mini, Pro **and Ultra**, 2025-01-02 | names and ranges of the display menu, buttons, error codes. Its defaults are shared by three models (52 V, 8.5 in), so they are **not** the Ultra's |
+| O2 | [gt-manual-2026.pdf](https://teverun.com/wp-content/uploads/2026/03/gt-manual-2026.pdf), p. 9 to 12 and 15 | shared manual, pictures a Blade Mini, does not name the Ultra, 2026-03 | newer ranges: EABS 0 to 5, temperature 80 to 150; newer buttons of the menu |
+| O3 | [space-manual.pdf](https://teverun.com/wp-content/uploads/2026/03/space-manual.pdf), p. 9 to 12 and 15 | Space, 2025-06 | the same menu and buttons as O2 |
 | O4 | [2026 Fighter manual](https://drive.google.com/file/d/1UGNpTQ06ScQI43HKzWDD3TO86YMzrQ1I/view), p. 9 | Fighter line, no Blade, 2026-03 | "Range 1%-100% of top speed" |
 | O5 | [FIGHTER manual](https://www.voltride.cz/cs/attachment?id_attachment=286), p. 12 | TEVERUN FIGHTER, colour display, 2022 | the only picture of the per-gear settings with values |
 | O6 | [Blade Mini manual 2024](https://teverun.com/wp-content/uploads/2024/04/%E6%96%B0-blade-mini-manual-2024.pdf), p. 9 to 11 and 16 | Blade Mini, Pro and Ultra with an LED display, 2024-03 | other error codes: proof that a code means nothing without the display. A menu that stores a value at once |
-| O7 | [BLADE-MINI-manual.pdf](https://teverun.com/wp-content/uploads/2022/09/BLADE-MINI-manual.pdf) | first Blade Mini, 2022-08 | the only official words on electronic brakes and a full battery |
+| O7 | [BLADE-MINI-manual.pdf](https://teverun.com/wp-content/uploads/2022/09/BLADE-MINI-manual.pdf), p. 9 for the menu | first Blade Mini with a round display, 2022-08 | the only official words on electronic brakes and a full battery; a button that changes a value at once |
 | O8 | [teverunshop.com](https://teverunshop.com/products/blade-mini-ultra) | 2026 Ultra | 25 A per controller, Bosch motors, "TEVERUN APP 1.0" |
 | O9 | [teverun.com](https://teverun.com/product/blade-mini-ultra/) | Ultra | 70 km/h, 3300 W, 25 km/h limit on delivery (a banner for all models) |
 | O10 | [After-sale guide](https://teverun.com/after-sale-guide/) | all models | the warning about firmware. The version table has no Blade Mini and no 2.0.x |
-| O11 | [Fighter Mini / GT manual 2025](https://teverun.com/wp-content/uploads/2025/01/fighter-mini-%EF%80%A2-GT-manual-2025.pdf), p. 9 to 11 | Fighter Mini Eco and Blade GT II, the models in it with an LED display, made in 2024-03 | the same item numbers with other meanings: P8 is the cruise |
+| O11 | [Fighter Mini / GT manual 2025](https://teverun.com/wp-content/uploads/2025/01/fighter-mini-%EF%80%A2-GT-manual-2025.pdf), p. 9 to 11 | Fighter Mini Eco and Blade GT II, the models in it with an LED display, made in 2024-03 | the same item numbers with other meanings: P8 is the cruise. The buttons are those of O1 |
 
 ## Importers and dealers
 

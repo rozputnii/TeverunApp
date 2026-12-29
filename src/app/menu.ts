@@ -26,7 +26,7 @@ const MENU: Record<string, (common: CommonSettings, gear: GearSettings) => strin
   PE: (c) => String(c.protectionTemp),
 }
 
-/** What the menu should show for an item now, and what it was when the scooter was connected. */
+/** What the menu should show for an item now, and what it was at first. */
 export function menuValue(code: string, { common, gears, activeGear, first }: ScooterState) {
   const read = MENU[code]
   if (!read || !common || !first || activeGear === null) return { was: undefined, now: undefined }

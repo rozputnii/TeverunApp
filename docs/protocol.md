@@ -67,7 +67,9 @@ Confirmed on the scooter (2026-12-27, or the date given):
 - **Connection.** The ISSC service with notify `49535343-1e4d-…` and write `49535343-aca3-…`. Every
   byte of the reports belonged to a valid 20-byte frame.
 - **Gears.** There are three, numbered 1 to 3 in byte 3 of `55 71`. Gear 1 is locked at 15 km/h (the owner
-  says so). They can be switched only while parking mode P is off (the owner says so, 2026-12-29).
+  says so). **They can be switched with parking mode P on as well** (2026-12-29): `55 71` follows, while the display goes
+  on showing P, and the new gear stands there when P is released. The owner saw it in this app and on the display, and
+  corrected what they had said earlier that day.
 - **Motor mode.** Bit 3 of byte 3 of `55 72` is the front motor, bit 3 of byte 11 the rear one: `08 00`,
   `08 08` and `00 88` for front, both and rear. Bit 7 of byte 11 is not part of the mode: it was also
   set in the backup (`08 80`) and clear in the other reports. It may be parking mode, see the
@@ -144,9 +146,8 @@ temperature 110, voltage code 48 (byte 14), nominal voltage 60. These are the va
   (3) is described as an index into off, 1, 5, 10, 30 and 60 minutes, which fits. The upper field (4) looks
   like tens of seconds until parking mode, not a power-off timer.
 - **Parking mode.** Bit 7 of byte 11 of `55 72` is described as "park". On 2026-12-29 it was 0, and the owner remembers
-  that P was off, which fits. So do the four reports with all gears, which need P off: 0 as well. An older one with a single
-  gear has 1. The backup has all gears and 1, which fits only if P had come back by then. Nobody has compared the bit with
-  P on, so it is not confirmed.
+  that P was off, which fits. The other reports and the backup prove nothing, because gears can be switched with P on.
+  Nobody has compared the bit with P on, so it is not confirmed.
 - **The 25 km/h limit of the remote.** Which byte shows it, if any, is unknown.
 - **TCS.** The stock app has no such switch for this scooter, only "Safe Mode": "the vehicle will adjust
   certain parameters for enhanced safety". Which bits it changes, and whether TCS is among them, is

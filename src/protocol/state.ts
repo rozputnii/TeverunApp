@@ -29,7 +29,7 @@ export interface ScooterState {
   /** The untouched 55 71 frame of every gear: the source of truth for a backup. */
   gearFrames: Record<number, string>
   common: CommonSettings | null
-  /** The settings as they were first read, to tell what has changed since the scooter was connected. */
+  /** The settings as they were first read, to tell what has changed since. */
   first: { common: CommonSettings; gears: Record<number, GearSettings> } | null
   drive: Drive | null
   pack: Pack | null

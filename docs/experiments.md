@@ -23,8 +23,9 @@ test is useful alone. What is already known is in [settings.md](settings.md).
 ## Before and after each test
 
 - Scooter on its stand on flat ground, off the charger, battery between 40 and 80 %. Nobody on it, hands off the throttle.
-- **This scooter pulls away on the throttle alone**, without a push. Outside parking mode any touch launches it. Gears can
-  be switched only there, so **during every report of all gears the throttle is live**.
+- **This scooter pulls away on the throttle alone**, without a push. Outside parking mode any touch launches it. So **leave P
+  on during every report**: gears can be switched with it, only the display goes on showing P. After releasing it, look at
+  the gear before you touch the throttle.
 - Change gears with **short** presses of "+" and "−". Holding "+" or "M" switches the motors.
 - Only one app can be connected. Close the stock app before opening this one, and the other way round.
 - **Report**, in every test, means: disconnect and connect again with this app, switch through **all three gears** on the
@@ -151,11 +152,10 @@ charger at once and neglect the minute in between. The next reading was to follo
 Bit 7 of byte 11 of `55 72` comes and goes. The reference calls it "park".
 
 **Answered in half on 2026-12-29:** pair 12 of frame `72` was `08`, and the owner remembers that P was off, as described.
-**Still missing:** the same with P on, which is step 1. Every report of all three gears needs P off and shows the other half
-again, if it is copied before P comes back. So steps 2 and 3 are only for the time until P comes back.
+**Still missing:** the same with P on, which is step 1. Whether P was on during the other reports is not known: gears can be
+switched either way.
 
-1. Let the scooter stand until P shows on the display. Connect and copy a report **without switching gears**: for that P
-   would have to go off.
+1. Let the scooter stand until P shows on the display. Connect and copy a report.
 2. Stand on the **left** side of the scooter, right hand away from the handlebar: the throttle is on the right. Press the
    **left** brake lever and keep holding it. P goes away. **The throttle is live now.** Without reconnecting, copy the
    second report within a few seconds.
@@ -366,31 +366,33 @@ back. Do it only after X4, so that the recording shows what is sent.
 
 ## X12. The menu on the display
 
-A round through the menu that changes nothing. It shows [how the buttons work](display.md#changing-a-value) on this scooter,
-and it would prove which byte is which, because the menu shows the factory values under their official names. **It is also
-the one place where a slip can change the battery voltage or switch off the overheating protection.** So: "+" and "−" are
-safe only while the number does **not** blink and P01 really gives way to the next number.
+Changes nothing. The first part, steps 1 to 4, shows [how the buttons work](display.md#changing-a-value) on this scooter:
+the tab "Дисплей" goes through it as well, under "Перший раз". The second part would prove which byte is which, because
+the menu shows the factory values under their official names. **The menu is also the one place where a slip can change the
+battery voltage or switch off the overheating protection.** So: "+" and "−" are safe only while the number does **not**
+blink and P01 really gives way to the next number.
 
-1. Connect with this app, read all three gears and save a backup. Open the tab "Дисплей" and stay connected: it shows the
-   number that each item should have.
-2. Wait until P is lit. Start filming. Double-click "M" on the main screen. P01 (units) appears. If the menu does not open
-   with P lit, the test is over.
-3. Press "+" once. **If P01 stays and its value changes, this display works like the old LED one:** press "−" until the
-   value is 0 again, touch nothing more, and hold the power button for 3 seconds. The test is over.
-   Otherwise go on with "+", once at a time, let each number stand for two seconds and compare it with the tab. Go around
-   until P01 is back.
-4. Leave **from P01 only**, with a double click on "M". If the number starts to blink, do not press "+" or "−":
-   double-click "M" once more.
-5. Copy a report of all three gears and compare it with the one before.
+1. Connect with this app, read all three gears and save a backup.
+2. With P lit, double-click "M" on the main screen. P01 (units) appears. If the menu does not open with P lit, the test
+   is over.
+3. Press "+" once: P02 has to appear. Press "−" to go back. **If P01 stays and its value changes instead, this menu
+   stores whatever you touch:** press "−" until the value is 0 again, touch nothing more, and hold the power button for
+   3 seconds. The test is over.
+4. Double-click "M". If the number under P01 blinks, do not press "+" or "−": double-click "M" once more, and the menu
+   closes. If it has closed at once, that is a result too.
+5. Open the menu again and film the display. Press "+" once at a time and let each number stand for two seconds, until
+   P01 is back. Leave **from P01 only**, as in step 4.
+6. Open this app again, connect if the link is gone, and compare the film with the numbers in the tab "Дисплей". Copy a
+   report of all three gears and compare it with the one before.
 
-**Send:** every P-number with its value, and whether the number blinked in step 4.
+**Send:** what happened in step 4, and every P-number with its value.
 
 | Result | Meaning |
 |---|---|
+| The number blinks in step 4 | the way of the newest manuals, the one the tab teaches |
+| The menu closes at once in step 4 | the way of January 2025: holding "M" opens and stores a value. The tab has to be changed |
 | The numbers are those of the tab | the names in the manuals and the bytes mean the same |
 | Another number, or an item that the tab does not have | a finding. Do not "correct" it |
-| The number blinks in step 4 | the way of the 2026 manuals, the one the tab teaches |
-| The menu closes at once in step 4 | the way of 2025: holding "M" opens and stores a value. The tab has to be changed |
 
 **Expected** as of 2026-12-29: P01 0, P02 60, P03 10, P04 10.0, P05 30, P06 100, P07 0, P08 2, P09 0, PA 40, PC 3, PE 110.
 One manual leaves out P06, P07, P09 and PF.

@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'preact/hooks'
 import { Diagnostics } from './Diagnostics'
-import { Display } from './Display'
+import { Display, Slip, slipped } from './Display'
 import { Failure, Home } from './Home'
 import { Settings } from './Settings'
 import { Sign } from './Sign'
@@ -9,9 +9,9 @@ import { error, hasData, notice, phase, tab, type Tab } from './store'
 export function App() {
   const inside = phase.value === 'online' || phase.value === 'lost'
   const screen = inside || tab.value === 'display' ? tab.value : 'home'
-  // Every screen starts from its top. Otherwise the scroll position of the last one hides the main button, and a failed
-  // attempt ends without a word when the rider has scrolled down in the meantime.
-  useLayoutEffect(() => scrollTo(0, 0), [screen, error.value])
+  // Every screen starts from its top. Otherwise the scroll position of the last one hides the main button, and an alert
+  // comes without a word when the rider has scrolled down in the meantime.
+  useLayoutEffect(() => scrollTo(0, 0), [screen, error.value, slipped.value])
 
   const link = (to: Tab, label: string, current = screen === to) => (
     <button aria-current={current ? 'page' : undefined} onClick={() => (tab.value = to)}>
@@ -22,7 +22,7 @@ export function App() {
     <>
       <Sign />
       <main>
-        {!inside && <Failure />}
+        {inside ? <Slip /> : <Failure />}
         {screen === 'home' && <Home />}
         {screen === 'settings' && (hasData.value ? <Settings /> : <NoSettings />)}
         {screen === 'diagnostics' && <Diagnostics />}

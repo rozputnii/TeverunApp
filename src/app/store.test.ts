@@ -190,6 +190,38 @@ describe('the end of a connection', () => {
     expect(requestDevice).toHaveBeenCalledTimes(2)
   })
 
+  it('remembers how the settings of a scooter were at first, but not for another one or the demo', async () => {
+    const { store, scooter } = await openConnected()
+    const first = () => Object.keys(store.scooter.value.first?.gears ?? {})
+    const reconnect = async () => {
+      if (scooter.gatt.connected) scooter.drop()
+      void store.connect({ again: true })
+      await vi.advanceTimersByTimeAsync(CONNECTING_MS)
+    }
+    scooter.say(...stream(1))
+    await reconnect()
+    expect(first()).toEqual(['1'])
+    scooter.say(...stream(2))
+    scooter.drop()
+    store.goHome()
+    expect([first(), store.hasData.value]).toEqual([['1', '2'], false])
+    await reconnect()
+    expect(first()).toEqual(['1', '2'])
+
+    // The reading of the demo is invented, so neither may stand next to the other.
+    store.disconnect()
+    store.connectDemo()
+    expect(store.scooter.value.first?.common).toEqual(store.scooter.value.common)
+    store.disconnect()
+    await reconnect()
+    expect(first()).toEqual([])
+
+    scooter.say(...stream(3))
+    Object.assign(scooter.device, { name: 'T2OTHER' })
+    await reconnect()
+    expect(first()).toEqual([])
+  })
+
   it('asks for the scooter when there is none to connect to again', async () => {
     const { store, requestDevice } = await openPage()
     void store.connect({ again: true })

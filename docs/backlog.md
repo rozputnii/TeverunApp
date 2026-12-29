@@ -80,9 +80,10 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 ## Done
 
 - T-012 (2026-12-29): a tab about the scooter's own display, asked for by the owner, who could not tell how to set anything
-  up there: the buttons, how to change a value, what each item means, which ones to leave alone, error codes. It opens
-  without a scooter as well. With one it shows the scooter's own number next to each item, and "60 → 72" after a change. The
-  sources and what they disagree about: [display.md](display.md). The menu itself is `NOT_RUN on the scooter`:
+  up there: the buttons, a first check that changes nothing, how to change a value, what each item means, which ones to leave
+  alone, error codes. It opens without a scooter as well. With one it shows the scooter's own number next to each item, and
+  "60 → 72" after a change. When a factory setting has changed, every screen says so. The sources and what they disagree
+  about: [display.md](display.md). The menu itself is `NOT_RUN on the scooter`:
   [X12](experiments.md#x12-the-menu-on-the-display).
 - T-010 (2026-12-29): the version on the start screen, and a second round of checks on fake scooters, both asked for by
   the owner. The app state had no unit test at all; now it has them, with random sequences of taps and breakdowns, and the
@@ -91,7 +92,8 @@ Work top to bottom, skipping what is blocked. New items get the next free number
   sense; a screen opened scrolled down, with its button out of sight. The report now tells the time of the data. Checked
   against fake scooters only.
 - T-009 (2026-12-29): **dropped** by the owner. The app was to say that the throttle is live when it asks to switch
-  gears. They know that anyway and want nothing superfluous.
+  gears. They know that anyway and want nothing superfluous. Later that day they found that gears can be switched with P on:
+  the app says now that P can stay.
 - T-008 (2026-12-27): a verified knowledge base of every setting, asked for by the owner:
   [settings.md](settings.md), [sources.md](sources.md), [experiments.md](experiments.md), and
   [protocol.md](protocol.md) corrected. Research only: no app code, nothing sent to the scooter. Six agents searched, a
