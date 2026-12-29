@@ -6,11 +6,8 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE)
-      const page = await fetch('./', { cache: 'no-cache' })
-      const html = await page.clone().text()
-      await cache.put('./', page)
-      const assets = [...html.matchAll(/(?:src|href)="([^"]+\/assets\/[^"]+)"/g)].map((m) => m[1])
-      await cache.addAll([...assets, 'icon.svg', 'icon-192.png', 'manifest.webmanifest'])
+      const assets = await keep(await fetch('./', { cache: 'no-cache' }))
+      await cache.addAll(['icon.svg', 'icon-192.png', 'manifest.webmanifest'])
       // Only the two alphabets the interface uses; the rest load on demand.
       for (const css of assets.filter((url) => url.endsWith('.css'))) {
         const text = await (await cache.match(css)).text()
@@ -31,15 +28,29 @@ self.addEventListener('fetch', (event) => {
 })
 
 async function networkFirst(request) {
-  const cache = await caches.open(CACHE)
   try {
     // GitHub Pages lets the browser reuse a page for ten minutes; ask the server every time instead.
-    const response = await fetch(request, { cache: 'no-cache' })
-    if (response.ok) await cache.put('./', response.clone())
-    return response
+    const page = await fetch(request, { cache: 'no-cache' })
+    await keep(page.clone())
+    return page
   } catch {
+    const cache = await caches.open(CACHE)
     return (await cache.match('./', { ignoreVary: true })) ?? Response.error()
   }
+}
+
+/**
+ * Makes a page the offline copy once its scripts and styles are here too. When the signal is lost halfway through a new
+ * release, this throws and the previous release stays whole.
+ */
+async function keep(page) {
+  if (!page.ok) throw new Error(`The site answered ${page.status}`)
+  const cache = await caches.open(CACHE)
+  const html = await page.clone().text()
+  const assets = [...html.matchAll(/(?:src|href)="([^"]+\/assets\/[^"]+)"/g)].map((m) => m[1])
+  for (const url of assets) if (!(await cache.match(url, { ignoreVary: true }))) await cache.add(url)
+  await cache.put('./', page)
+  return assets
 }
 
 async function cacheFirst(request) {

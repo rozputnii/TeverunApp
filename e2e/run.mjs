@@ -1,8 +1,11 @@
 // Checks the built site in a real Chrome against a fake scooter. Run `npm run build` first.
 import assert from 'node:assert/strict'
-import { existsSync, globSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
+import { CHARGED_22 } from '../src/protocol/fixtures/blade-mini-ultra.ts'
 
 const GREETING = 'aa 01 10 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff 50'
 const SHOTS = 'e2e/shots'
@@ -27,16 +30,39 @@ const url = server.resolvedUrls.local[0]
 const browser = await chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] })
 const problems = []
 
-async function open(options, { fakeClock = false } = {}) {
+async function open(options, { fakeClock = false, at = url, bluetooth = true } = {}) {
   const context = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 412, height: 892 }, ...options })
   const page = await context.newPage()
   page.setDefaultTimeout(8000)
   page.on('pageerror', (e) => problems.push(e.message))
   page.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
   if (fakeClock) await page.clock.install()
-  await page.addInitScript({ path: 'e2e/fake-bluetooth.js' })
-  await page.goto(url)
+  if (bluetooth) await page.addInitScript({ path: 'e2e/fake-bluetooth.js' })
+  else await page.addInitScript(() => delete Navigator.prototype.bluetooth)
+  await page.goto(at)
   return { context, page }
+}
+
+/** Everything the page shows as "label: value". */
+const rows = (page) =>
+  page.locator('.row').evaluateAll((all) =>
+    Object.fromEntries(all.map((row) => [...row.children].map((cell) => cell.textContent.replaceAll('\u00a0', ' ')))),
+  )
+
+const BUILT_AT = /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/
+/** The script of the release in this folder: its file name and its text. */
+function script(site) {
+  const file = readFileSync(join(site, 'index.html'), 'utf8').match(/assets\/[^"]+\.js/)[0]
+  return { file, text: readFileSync(join(site, file), 'utf8') }
+}
+/** Fails unless the start screen names the release built at this time. The browser writes the date, as Node may write it another way. */
+async function showsVersion(page, iso) {
+  const label = await page.getByText(/^Версія від /).textContent()
+  const date = await page.evaluate(
+    (at) => new Date(at).toLocaleString('uk', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }),
+    iso,
+  )
+  assert.equal(label, `Версія від ${date}`)
 }
 
 async function step(name, run) {
@@ -49,6 +75,9 @@ try {
   const button = (name) => page.getByRole('button', { name })
   const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png` })
 
+  await step('says on the start screen when this version was built', async () => {
+    await showsVersion(page, script('dist').text.match(BUILT_AT)[0])
+  })
   await step('connects and recognizes the protocol', async () => {
     await shot('1-home')
     await button('Підключити самокат').click()
@@ -67,8 +96,15 @@ try {
     const backup = JSON.parse(readFileSync(await download.path(), 'utf8'))
     assert.deepEqual(Object.keys(backup.raw.gears), ['2', '3'])
   })
-  await step('copies a report without the scooter number', async () => {
+  await step('opens every screen from its top', async () => {
+    const scrolled = () => page.evaluate(() => scrollY)
+    await page.evaluate(() => scrollTo(0, 1e5))
+    assert.ok((await scrolled()) > 0)
     await button('Діагностика').click()
+    await page.getByRole('heading', { name: 'Чи підходить протокол' }).waitFor()
+    assert.equal(await scrolled(), 0)
+  })
+  await step('copies a report without the scooter number', async () => {
     await button('Скопіювати звіт').click()
     await page.getByText('Звіт скопійовано').waitFor()
     const report = await page.evaluate(() => navigator.clipboard.readText())
@@ -83,6 +119,137 @@ try {
   await step('keeps the data on screen when the link drops', async () => {
     await page.evaluate(() => window.fakeScooter.drop())
     await page.getByText("Від'єднано, дані станом на").waitFor()
+  })
+  await step('shows what the display and the stock app of the owner showed', async () => {
+    const real = await open({ permissions: ['clipboard-read', 'clipboard-write'] })
+    const tap = (name) => real.page.getByRole('button', { name }).click()
+    await real.page.evaluate((report) => Object.assign(window.fakeScooter, { report, gear: 1 }), CHARGED_22)
+    await tap('Підключити самокат')
+    for (const gear of [1, 2, 3]) {
+      await real.page.evaluate((g) => (window.fakeScooter.gear = g), gear)
+      await real.page.getByRole('button', { name: `Передача ${gear}, зчитано` }).waitFor()
+    }
+    await real.page.getByText('Усі передачі зчитано.').waitFor()
+    const shared = {
+      'Старт, передній мотор': '2',
+      'Старт, задній мотор': '2',
+      'Гальмування моторами (EABS)': '3',
+      'Ліміт швидкості, передачі 2 і 3': '100 %',
+      Мотори: 'Обидва',
+      'Контроль тяги (TCS)': 'Вимкнено',
+      ABS: 'Вимкнено',
+      Круїз: 'Вимкнено',
+      Eco: 'Вимкнено',
+      'Номінальна напруга': '60 В',
+      'Захист від перегріву': '110 °C',
+      'Пар полюсів мотора': '30',
+      'Розмір колеса': '10',
+    }
+    for (const [gear, current] of [[1, 15], [2, 15], [3, 25]]) {
+      await tap(`Передача ${gear}, зчитано`)
+      await real.page.getByRole('heading', { name: `Передача ${gear}`, exact: true }).waitFor()
+      assert.deepEqual(await rows(real.page), { ...shared, 'Струм, передній і задній': `${current} і ${current}` })
+    }
+    const [download] = await Promise.all([real.page.waitForEvent('download'), tap('Зберегти бекап')])
+    const { raw } = JSON.parse(readFileSync(await download.path(), 'utf8'))
+    assert.deepEqual(raw, { gears: CHARGED_22.gears, drive: CHARGED_22.drive, ride: CHARGED_22.ride })
+
+    await tap('Діагностика')
+    const { 'Нерозпізнані байти': dropped, ...shown } = await rows(real.page)
+    assert.match(dropped, /^0 з \d+$/)
+    assert.deepEqual(shown, {
+      Заряд: '22 %',
+      Напруга: 'самокат не передає',
+      Пробіг: '133 км',
+      Швидкість: '0 км/год',
+      'Комірки, мін. і макс.': 'немає даних',
+      'Цикли заряду': 'немає даних',
+      Помилки: 'немає даних',
+      Прошивка: '2.0.19',
+      Назва: 'T2F…',
+    })
+    await tap('Скопіювати звіт')
+    await real.page.getByText('Звіт скопійовано').waitFor()
+    const report = await real.page.evaluate(() => navigator.clipboard.readText())
+    const { gears, versions, pack, drive, ride } = CHARGED_22
+    // Apart from the counters, this is the report the owner sent.
+    assert.equal(
+      report.slice(report.indexOf('frames:')).replace(/ x\d+/g, ''),
+      ['frames:', `  43  ${versions}`, `  52  ${pack}`, `  71  ${gears[3]}`, `  72  ${drive}`, `  73  ${ride}`]
+        .concat('', 'gears:', `  1  ${gears[1]}`, `  2  ${gears[2]}`, `  3  ${gears[3]}`)
+        .join('\n'),
+    )
+    const lastData = Date.parse(report.match(/^last data: (.+)$/m)[1])
+    assert.ok(Math.abs(Date.now() - lastData) < 5000, 'the report tells the time of the data')
+  })
+  await step('stops connecting when the rider changes their mind', async () => {
+    const hasty = await open()
+    await hasty.page.getByRole('button', { name: 'Підключити самокат' }).click()
+    await hasty.page.getByRole('button', { name: 'Скасувати' }).click()
+    await hasty.page.getByText('Не підключено').waitFor()
+    // Longer than connecting takes.
+    await hasty.page.waitForTimeout(2000)
+    assert.equal(await hasty.page.getByRole('banner').getByText('Не підключено').count(), 1)
+    assert.equal(await hasty.page.getByRole('alert').count(), 0)
+    assert.deepEqual(await hasty.page.evaluate(() => window.fakeScooter.written), [])
+  })
+  await step('points a browser without Bluetooth to the right one, with the demo and the version', async () => {
+    const other = await open({}, { bluetooth: false })
+    await other.page.getByRole('heading', { name: 'Відкрий у Chrome на Android' }).waitFor()
+    await other.page.getByText(/^Версія від /).waitFor()
+    assert.equal(await other.page.getByRole('button', { name: 'Підключити самокат' }).count(), 0)
+    await other.page.getByRole('button', { name: 'Відкрити демо' }).click()
+    await other.page.getByText('Демо: це вигаданий самокат').waitFor()
+  })
+  await step('connects again without the list and starts a new reading', async () => {
+    const again = await open()
+    const tap = (name) => again.page.getByRole('button', { name }).click()
+    await tap('Підключити самокат')
+    await again.page.getByRole('button', { name: 'Передача 2, зчитано' }).waitFor()
+    await again.page.evaluate(() => {
+      window.fakeScooter.drop()
+      window.fakeScooter.gear = 1
+    })
+    await tap('Підключити знову')
+    await again.page.getByRole('button', { name: 'Передача 1, зчитано' }).waitFor()
+    await again.page.getByRole('button', { name: 'Передача 2, не зчитано' }).waitFor()
+    assert.equal(await again.page.evaluate(() => window.fakeScooter.choosers), 1)
+  })
+  await step('shows a new release at the next visit, and never half of one', async () => {
+    const site = mkdtempSync(join(tmpdir(), 'blade-'))
+    cpSync('dist', site, { recursive: true })
+    // Like GitHub Pages, 'mpa' answers 404 when a file is missing. The default would send the start page instead.
+    const updating = await preview({ appType: 'mpa', build: { outDir: site }, preview: { port: 4174, strictPort: false }, logLevel: 'error' })
+    /** Publishes the same app built at another time. Without `complete` its script never arrives. */
+    const release = (iso, { complete }) => {
+      const { file, text } = script(site)
+      const next = `assets/index-${iso.slice(0, 10)}.js`
+      if (complete) writeFileSync(join(site, next), text.replace(BUILT_AT, iso))
+      writeFileSync(join(site, 'index.html'), readFileSync(join(site, 'index.html'), 'utf8').replace(file, next))
+    }
+    try {
+      const phone = await open({}, { at: updating.resolvedUrls.local[0] })
+      const visit = async (expected, { offline }) => {
+        await phone.context.setOffline(offline)
+        await phone.page.reload()
+        await showsVersion(phone.page, expected)
+      }
+      const [second, third] = ['2030-01-02T03:04:05.678Z', '2030-05-06T07:08:09.012Z']
+      await phone.page.evaluate(() => navigator.serviceWorker.ready)
+      release(second, { complete: true })
+      await visit(second, { offline: false })
+      await visit(second, { offline: true })
+      release(third, { complete: false })
+      await visit(second, { offline: false })
+      await visit(second, { offline: true })
+      // The rest of it arrives on a later visit.
+      writeFileSync(join(site, `assets/index-${third.slice(0, 10)}.js`), script('dist').text.replace(BUILT_AT, third))
+      await visit(third, { offline: false })
+      await visit(third, { offline: true })
+    } finally {
+      await updating.close()
+      rmSync(site, { recursive: true, force: true })
+    }
   })
   await step('opens offline', async () => {
     await page.evaluate(() => navigator.serviceWorker.ready)
@@ -138,11 +305,16 @@ try {
   })
   await step('fits a narrow dark screen', async () => {
     const small = await open({ viewport: { width: 360, height: 780 }, colorScheme: 'dark' })
+    const fits = async (name) => {
+      await small.page.screenshot({ path: `${SHOTS}/${name}.png` })
+      assert.equal(await small.page.evaluate(() => document.documentElement.scrollWidth), 360)
+    }
+    await small.page.getByText(/^Версія від /).waitFor()
+    await fits('5-dark-home')
     await small.page.getByRole('button', { name: 'Спробувати без самоката' }).click()
     await small.page.getByText('Демо: це вигаданий самокат').waitFor()
     await small.page.waitForTimeout(600)
-    await small.page.screenshot({ path: `${SHOTS}/5-dark-demo.png` })
-    assert.equal(await small.page.evaluate(() => document.documentElement.scrollWidth), 360)
+    await fits('6-dark-demo')
   })
   assert.deepEqual(problems, [], 'errors in the browser console')
   console.log(`Screenshots: ${SHOTS}`)

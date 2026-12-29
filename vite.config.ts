@@ -28,7 +28,10 @@ export default defineConfig({
   plugins: [contentPolicy],
   // GitHub Pages serves the project from /<repo>/, and the path is case-sensitive.
   base: '/TeverunApp/',
-  define: { __APP_VERSION__: JSON.stringify(`${pkg.version}+${build}`) },
+  define: {
+    __APP_VERSION__: JSON.stringify(`${pkg.version}+${build}`),
+    __BUILT_AT__: JSON.stringify(new Date().toISOString()),
+  },
   build: { target: 'es2023' },
   test: { include: ['src/**/*.test.ts'] },
 })

@@ -109,8 +109,8 @@ Confirmed on the scooter (2026-12-27, or the date given):
 - **No voltage, no current, no cells.** In `55 52` bytes 2 and 3, described as the voltage, and 6 and 7, described as the
   current, are always 0, and `55 53` and `55 54` never come. An empty field must not be decoded: raw 0 would read as 0 V
   and -1000 A. A part of the voltage may stand in [bytes 4 and 5](#open-points).
-- **Byte 15 of `55 71` is not the live voltage** (2026-12-29), unlike on a German Blade Mini. It read 60 at 73, 65 and
-  0 % of charge, the last time with 48 V on the display.
+- **Byte 15 of `55 71` is not the live voltage** (2026-12-29), unlike on a German Blade Mini. It read 60 at 73, 65, 22
+  and 0 % of charge, at 0 % with 48 V on the display.
 
 Does not match the description:
 

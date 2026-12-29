@@ -63,7 +63,7 @@ These rules win over any request phrased as a quick fix.
 ## Commands
 
 ```sh
-npm test            # unit tests: protocol, link, export
+npm test            # unit tests: protocol, link, app state, exports
 npm run build       # type check and production build
 npm run e2e         # the built site in Chrome against a fake scooter; screenshots in e2e/shots
 npm run check       # all three; run before every commit
@@ -77,7 +77,7 @@ Look at the screenshots after a UI change. If Chrome is missing, report e2e as `
 - `src/ble/`: the Web Bluetooth link and the demo scooter.
 - `src/app/`: screens and state (Preact with signals). `src/backup.ts`, `src/report.ts`: exports.
   `src/privacy.ts`: what is masked in the report and on the diagnostics screen.
-- `e2e/`: browser check with a fake `navigator.bluetooth`.
+- `e2e/`: browser check with a fake `navigator.bluetooth`. `src/ble/fake-scooter.ts` is its twin for the unit tests.
 
 ## Conventions
 

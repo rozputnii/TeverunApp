@@ -17,7 +17,12 @@
   }
 
   const gears = { 1: [15, 1, 0x21, 10, 12], 2: [25, 2, 0x22, 14, 16], 3: [40, 2, 0x23, 18, 20] }
+  const bytes = (hex) => Uint8Array.from(hex.split(' '), (b) => parseInt(b, 16))
   const stream = () => {
+    if (fake.report) {
+      const { gears, versions, pack, drive, ride } = fake.report
+      return [pack, gears[fake.gear], drive, ride, versions].map(bytes)
+    }
     const [limit, front, rear, frontA, rearA] = gears[fake.gear]
     return [
       frame(0x42, [70, 82, 65, 77, 69]),
@@ -52,6 +57,10 @@
   const device = Object.assign(new EventTarget(), { name: 'T2FAKE0001' })
   const fake = {
     gear: 2,
+    /** Frames recorded from a real scooter, sent instead of the invented ones. */
+    report: null,
+    /** How many times the list of devices was opened. */
+    choosers: 0,
     foreign: false,
     mute: false,
     /** Message of the NotFoundError that requestDevice should fail with. */
@@ -81,6 +90,7 @@
   }
   window.fakeScooter = fake
   const requestDevice = async () => {
+    fake.choosers++
     if (fake.refusal) throw new DOMException(fake.refusal, 'NotFoundError')
     return device
   }

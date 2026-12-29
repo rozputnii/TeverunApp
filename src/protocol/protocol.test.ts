@@ -32,6 +32,7 @@ describe('frames', () => {
   it('refuses to put payload over the header or the CRC', () => {
     expect(() => sealFrame(0xaa, 0x01, { 1: 0 })).toThrow(RangeError)
     expect(() => sealFrame(0xaa, 0x01, { 19: 0 })).toThrow(RangeError)
+    expect([...sealFrame(0xaa, 0x01, { 2: 5, 18: 6 })].filter((_, i) => [2, 18].includes(i))).toEqual([5, 6])
   })
 
   it('splits several frames out of one notification', () => {
@@ -115,6 +116,9 @@ describe('decoding', () => {
     expect(speedKmh(0, 9)).toBe(0)
     expect(speedKmh(3000, 9)).toBe(0)
     expect(speedKmh(100, 9)).toBeCloseTo(25.83)
+    // Too slow to be a ride: about 0.5 km/h.
+    expect(speedKmh(2871, 5)).toBe(0)
+    expect(speedKmh(2869, 5)).toBeGreaterThan(0.5)
   })
 
   it('does not report the charge status as a fault', () => {
@@ -213,6 +217,12 @@ describe('state', () => {
     expect(fromHex(state.gearFrames[1]!)).toEqual(demoFrames(1)[4])
   })
 
+  it('remembers the faults, and that there are none', () => {
+    expect(emptyState.faults).toBeNull()
+    expect(fold([frame(0x54, {})]).faults).toEqual([])
+    expect(fold([frame(0x54, { 4: 1 })]).faults).toEqual([{ index: 2, severity: 1 }])
+  })
+
   it('logs unknown frames without touching the rest', () => {
     const state = fold([frame(0x99, { 2: 1 })])
     expect(state).toEqual({ ...emptyState, frames: { 99: expect.objectContaining({ count: 1 }) } })
@@ -263,8 +273,64 @@ describe('verdict', () => {
     expect(judge(state, later)).toMatchObject({ kind: 'suspicious', problems: [expect.stringContaining(problem)] })
   })
 
+  const settings = { 3: 1, 6: 90, 11: 65, 15: 60 }
+  const battery = { 2: 0x02, 3: 0x76, 6: 0x27, 7: 0x18, 8: 87 }
+  const word = (at: number, value: number) => ({ [at]: value >> 8, [at + 1]: value & 0xff })
+  it.each<[string, number, (value: number) => Record<number, number>, number[], [value: number, problem: string][]]>([
+    ['gear', 0x71, (v) => ({ ...settings, 3: v }), [1, 5], [[0, 'передача 0'], [6, 'передача 6']]],
+    ['speed limit in %', 0x71, (v) => ({ ...settings, 11: v }), [1, 100], [[0, 'швидкості 0 %'], [101, 'швидкості 101 %']]],
+    ['wheel in tenths of an inch', 0x71, (v) => ({ ...settings, 6: v }), [50, 150], [[49, 'колеса 4.9'], [151, 'колеса 15.1']]],
+    ['nominal voltage', 0x71, (v) => ({ ...settings, 15: v }), [52, 60, 72], [[59, 'напруга 59 В'], [61, 'напруга 61 В']]],
+    ['charge in %', 0x52, (v) => ({ ...battery, 8: v }), [0, 100], [[101, 'заряд 101 %'], [255, 'заряд 255 %']]],
+    ['voltage in tenths of a volt', 0x52, (v) => ({ ...battery, ...word(2, v) }), [390, 750], [[389, '38.9 В'], [751, '75.1 В']]],
+    ['current in tenths of an ampere, from -1000 A', 0x52, (v) => ({ ...battery, ...word(6, v) }), [7000, 13000], [[6999, '-300.1 А'], [13001, '300.1 А']]],
+  ])('draws the line for the %s', (_, id, bytes, plausible, impossible) => {
+    // Without the cell frame, which would have its own say about the voltage.
+    const others = demoFrames(1).filter((f) => f[1] !== 0x53)
+    const verdict = (value: number) => judge(fold([...others, frame(id, bytes(value))]), later)
+    for (const value of plausible) expect(verdict(value)).toEqual({ kind: 'ok' })
+    for (const [value, problem] of impossible) {
+      expect(verdict(value)).toEqual({ kind: 'suspicious', problems: [expect.stringContaining(problem)] })
+    }
+  })
+
+  it('lets the pack differ from its cells by 5 %', () => {
+    // 16 cells from 3.90 to 3.95 V make 62.4 to 63.2 V.
+    const cells = frame(0x53, { 14: 16, ...word(15, 3950), ...word(17, 3900) })
+    const verdict = (tenths: number) => judge(fold([...demoFrames(1), cells, frame(0x52, { ...battery, ...word(2, tenths) })]), later).kind
+    expect([593, 663].map(verdict)).toEqual(['ok', 'ok'])
+    expect([592, 664].map(verdict)).toEqual(['suspicious', 'suspicious'])
+  })
+
+  it('names every problem, not only the first', () => {
+    const state = fold([...demoFrames(1), frame(0x71, { ...settings, 3: 7, 11: 0 }), frame(0x72, {})])
+    expect(judge(state, later)).toEqual({
+      kind: 'suspicious',
+      problems: ['передача 7', 'ліміт швидкості 0 %', 'жоден мотор не позначено як увімкнений'],
+    })
+  })
+
+  it('forgives noise as long as half of the bytes make sense', () => {
+    const state = fold(demoFrames(1))
+    expect(judge(state, { ...later, dropped: 1000 }).kind).toBe('ok')
+    expect(judge(state, { ...later, dropped: 1001 }).kind).toBe('garbled')
+    // The first seconds may start in the middle of anything.
+    expect(judge(state, { ...start, dropped: 139 }).kind).toBe('ok')
+  })
+
   it.each([0x00, 0xff])('does not mind cells that are not reported (%i)', (blank) => {
-    const cells = frame(0x53, Object.fromEntries([14, 15, 16, 17, 18].map((i) => [i, blank])))
+    // All of it, only the number of cells, only the highest cell, only the lowest one.
+    for (const missing of [[14, 15, 16, 17, 18], [14], [15, 16], [17, 18]]) {
+      const reported = { 14: 16, ...word(15, 3920), ...word(17, 3911) }
+      const cells = frame(0x53, { ...reported, ...Object.fromEntries(missing.map((i) => [i, blank])) })
+      expect(judge(fold([...demoFrames(1), cells]), later), `without ${missing}`).toEqual({ kind: 'ok' })
+    }
+  })
+
+  it('accepts cells that are all the same, and cells without a pack voltage to compare with', () => {
+    const cells = frame(0x53, { 14: 16, ...word(15, 3938), ...word(17, 3938) })
     expect(judge(fold([...demoFrames(1), cells]), later)).toEqual({ kind: 'ok' })
+    // The owner's scooter reports no voltage.
+    expect(judge(fold([...demoFrames(1), cells, fromHex(CHARGED_22.pack)]), later)).toEqual({ kind: 'ok' })
   })
 })

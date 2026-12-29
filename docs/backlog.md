@@ -71,6 +71,12 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 
 ## Done
 
+- T-010 (2026-12-29): the version on the start screen, and a second round of checks on fake scooters, both asked for by
+  the owner. The app state had no unit test at all; now it has them, with random sequences of taps and breakdowns, and the
+  browser check replays the owner's own frames. Found and fixed: a release that arrived only in part left an empty page
+  without signal; after a lost link the diagnosis went on waiting for frames, and the report left out bytes that made no
+  sense; a screen opened scrolled down, with its button out of sight. The report now tells the time of the data. Checked
+  against fake scooters only.
 - T-009 (2026-12-29): **dropped** by the owner. The app was to say that the throttle is live when it asks to switch
   gears. They know that anyway and want nothing superfluous.
 - T-008 (2026-12-27): a verified knowledge base of every setting, asked for by the owner:

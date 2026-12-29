@@ -11,6 +11,8 @@ export interface ReportInput {
   verdict: Verdict
   /** Where the connection stood when the report was made. */
   phase: string
+  /** When the last valid frame came: a reading is only worth something together with its time. */
+  lastDataAt: Date | null
   received: number
   dropped: number
   /** Bytes that made no frame. Printed only when they are the main evidence. */
@@ -33,6 +35,8 @@ export function makeReport(r: ReportInput): string {
     `phase: ${r.phase}`,
     `verdict: ${verdictLine(r.verdict)}`,
     ...(r.error ? [`error: ${r.error}`] : []),
+    // In UTC, so that the time zone does not tell where the owner is.
+    `last data: ${r.lastDataAt ? `${r.lastDataAt.toISOString().slice(0, 19)}Z` : 'none'}`,
     `dropped bytes: ${r.dropped} of ${r.received}`,
     ...(r.verdict.kind === 'garbled' ? [`unparsed: ${maskUnparsed(toHex(r.unparsed))}`] : []),
     '',

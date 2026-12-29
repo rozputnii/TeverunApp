@@ -82,6 +82,8 @@ The owner did not pick these himself. Change them freely when there is a reason.
 | Foreign scripts and requests to other sites are blocked (CSP) | A bad dependency cannot quietly send scooter data out |
 | Works offline after the first visit | Parking places without signal |
 | Own implementation of the protocol | The reference app's license is noncommercial |
+| The version on the start screen is the date and time of the build, only the report names the commit | A hash does not tell which of two versions is newer |
+| The report tells when the last data came, in UTC | A reading is worth something only together with its time, and the time zone would tell where the owner is |
 | L1 for reading a setting does not count as L1 for writing it | Reading a byte shows where a value stands, not what a write does |
 | Anti-theft and settings missing from the stock app are never written | They can strand the rider and improve neither of the two reasons for the app |
 | A merge, or an automatic merge, only after the review is closed | R-014 alone would allow it as soon as CI is green, before the review that R-015 asks for |

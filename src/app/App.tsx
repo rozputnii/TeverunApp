@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks'
+import { useLayoutEffect, useState } from 'preact/hooks'
 import { Diagnostics } from './Diagnostics'
 import { Home } from './Home'
 import { Settings } from './Settings'
@@ -10,6 +10,8 @@ type Tab = 'settings' | 'diagnostics'
 export function App() {
   const [tab, setTab] = useState<Tab>('settings')
   const inside = phase.value === 'online' || phase.value === 'lost'
+  // Every screen starts from its top. Otherwise the scroll position of the last one hides the main button.
+  useLayoutEffect(() => scrollTo(0, 0), [inside, tab])
   return (
     <>
       <Sign />
