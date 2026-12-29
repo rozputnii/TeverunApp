@@ -145,9 +145,10 @@ temperature 110, voltage code 48 (byte 14), nominal voltage 60. These are the va
 - **Timers.** Byte 18 is `23`. The stock app shows "Sleep Time 10" and "P Recovery Time 40". The low field
   (3) is described as an index into off, 1, 5, 10, 30 and 60 minutes, which fits. The upper field (4) looks
   like tens of seconds until parking mode, not a power-off timer.
-- **Parking mode.** Bit 7 of byte 11 of `55 72` is described as "park". On 2026-12-29 it was 0, and the owner remembers
-  that P was off, which fits. The other reports and the backup prove nothing, because gears can be switched with P on.
-  Nobody has compared the bit with P on, so it is not confirmed.
+- **Parking mode.** Bit 7 of byte 11 of `55 72` is described as "park". Nobody has compared it with the display at the same
+  moment. On 2026-12-29 it was 0 in the report, while all photos of the display from that session show P. The other
+  reports tell nothing, because gears can be switched with P on:
+  [X3](experiments.md#x3-parking-mode-and-the-unknown-bit).
 - **The 25 km/h limit of the remote.** Which byte shows it, if any, is unknown.
 - **TCS.** The stock app has no such switch for this scooter, only "Safe Mode": "the vehicle will adjust
   certain parameters for enhanced safety". Which bits it changes, and whether TCS is among them, is

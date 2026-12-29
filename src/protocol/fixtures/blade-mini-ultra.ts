@@ -74,8 +74,8 @@ export const LIMIT_90: Report = {
 }
 
 /**
- * 2026-12-29, the battery ridden empty: 0 % and 48 V on the display. Only gear 1 was read, with parking mode off as far
- * as the owner remembers. They had set the limit to 100 %, EABS to 3 and the start strength to 2 since the last report.
+ * 2026-12-29, the battery ridden empty: 0 % and 48 V on the display. Only gear 1 was read. The owner had set the limit to
+ * 100 %, EABS to 3 and the start strength to 2 since the last report.
  */
 export const EMPTY_BATTERY: Report = {
   gears: { 1: '55 71 00 01 00 1E 64 6E 32 32 14 64 0F 0F 30 3C 00 00 23 3D' },

@@ -84,9 +84,9 @@ The owner did not pick these himself. Change them freely when there is a reason.
 | Own implementation of the protocol | The reference app's license is noncommercial |
 | The version on the start screen is the date and time of the build, only the report names the commit | A hash does not tell which of two versions is newer |
 | The report tells when the last data came, in UTC | A reading is worth something only together with its time, and the time zone would tell where the owner is |
-| The tab about the scooter's display teaches the buttons of the newest manuals (L4), after a check on P01 that changes nothing | The only official manual that names the Ultra (L2) has other buttons, but it is older than the scooter. Until X12 nobody knows which is right |
+| The tab about the scooter's display teaches the buttons of the newest manuals (L4), after a check on P01 that changes nothing | The one official manual that has this display and names the Ultra (L2) teaches other buttons, but it is older than the scooter. Until X12 nobody knows which is right |
 | That tab shows only numbers the scooter has sent, no fixed ones | The site is public, and another Blade Mini Ultra may have other factory values |
-| Every screen warns when the voltage, the wheel, the magnets or the protection temperature is no longer what it was at first | A slip in the display menu can ruin the battery, and the phone may show another screen at that moment |
+| That tab marks a changed value, but no alert tells the rider to set it back | The first reading may already be the wrong one. In a draft the alert then asked for the wrong battery voltage |
 | L1 for reading a setting does not count as L1 for writing it | Reading a byte shows where a value stands, not what a write does |
 | Anti-theft and settings missing from the stock app are never written | They can strand the rider and improve neither of the two reasons for the app |
 | A merge, or an automatic merge, only after the review is closed | R-014 alone would allow it as soon as CI is green, before the review that R-015 asks for |

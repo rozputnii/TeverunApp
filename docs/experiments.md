@@ -120,9 +120,8 @@ charger at once and neglect the minute in between. The next reading was to follo
 1. On the main screen press "M" briefly, once at a time, until a number with V appears. **Do not double-click**: that
    opens the settings menu. If it opens anyway, press nothing else and **hold** the power button for 3 seconds until the
    scooter is off. A short press does something else: it releases parking mode and makes the throttle live.
-2. Write down the voltage, the charge in percent and whether P is lit. Connect and copy a report right away, **without
-   switching gears**: only frame `52` matters here, so P can stay on and the throttle stays off. With P on, the same report
-   answers X3.
+2. Write down the voltage, the charge in percent and whether P is lit. Connect and copy a report right away: only frame
+   `52` matters here, so one gear will do. With P on, the same report is step 1 of X3.
 3. Repeat with a clearly different charge, for example 80 % and 40 %.
 
 **Send:** the voltage, the percent, whether P was lit, and the report for each charge.
@@ -151,9 +150,9 @@ charger at once and neglect the minute in between. The next reading was to follo
 
 Bit 7 of byte 11 of `55 72` comes and goes. The reference calls it "park".
 
-**Answered in half on 2026-12-29:** pair 12 of frame `72` was `08`, and the owner remembers that P was off, as described.
-**Still missing:** the same with P on, which is step 1. Whether P was on during the other reports is not known: gears can be
-switched either way.
+**Still open.** On 2026-12-29 pair 12 of frame `72` was `08` in the report, and all seven photos of the display from that
+session show P. They are not from the same second, so P may have been off in between. Whether it was on during the other
+reports is not known, because gears can be switched either way.
 
 1. Let the scooter stand until P shows on the display. Connect and copy a report.
 2. Stand on the **left** side of the scooter, right hand away from the handlebar: the throttle is on the right. Press the
@@ -422,7 +421,7 @@ off again: on the version before Bosch it is lock and unlock together for 5 seco
 - Strong braking on a full battery, or down a long hill right after charging.
 - "Reset", "System Upgrades" and "OTA" in the stock app.
 - Anti-theft away from home, cruise on a road.
-- The items P02, P04, P05, PE and PH of the display menu.
+- The items P02, P04, P05, PE, PF and PH of the display menu.
 - Web pages and patched apps that promise to unlock a Teverun.
 
 [W3]: https://www.escooter-stammtisch.de/forum/index.php?thread/3550-meine-meinung-und-erkenntnisse-zur-offiziellen-teverun-app/

@@ -264,43 +264,38 @@ try {
     }
     assert.deepEqual(await menu(page), own)
 
-    // The rider sets the start strength from 2 to 3 on the scooter, and by mistake the voltage from 60 to 72, with the end
-    // of the page in sight.
+    // The rider sets the start strength from 2 to 3 on the scooter, and by mistake the voltage from 60 to 72.
     await page.evaluate(() => {
-      scrollTo(0, 1e5)
       const report = structuredClone(window.fakeScooter.report)
       report.gears[1] = '55 71 00 01 00 1E 64 6E 33 33 14 64 0F 0F 30 48 00 00 23 20'
       window.fakeScooter.report = report
     })
-    const alarm = page.getByRole('alert').filter({ hasText: 'Напруга батареї, P02: було 60, стало 72.' })
-    await alarm.waitFor()
-    assert.equal(await page.evaluate(() => scrollY), 0, 'the alarm is in sight')
+    const slip = page.locator('.factory .changed').filter({ hasText: '60 → 72' })
+    await slip.waitFor()
     assert.deepEqual(await menu(page), { ...own, P08: '2 → 3', P02: '60 → 72' })
-    assert.deepEqual(await page.locator('.factory .changed').allTextContents(), ['60 → 72'])
+    assert.equal(await page.locator('.factory .changed').count(), 1)
     await whole('8-display-connected')
 
-    // Switching the scooter off does not make it forget, nor does the way over the start screen.
-    await tab('Налаштування').click()
-    await alarm.waitFor()
+    // Switching the scooter off does not hide it, nor does the way over the start screen.
     const drop = () => page.evaluate(() => window.fakeScooter.drop())
     await drop()
     await page.getByRole('button', { name: 'Підключити знову' }).click()
-    await alarm.waitFor()
+    await slip.waitFor()
     await drop()
     await page.getByRole('button', { name: 'На початок' }).click()
     await page.getByRole('heading', { name: 'Перед підключенням' }).waitFor()
     await stands('Підключення')
-    assert.equal(await page.getByRole('alert').count(), 0)
     await page.getByRole('button', { name: 'Підключити самокат' }).click()
-    await alarm.waitFor()
+    await tab('Налаштування').waitFor()
+    await tab('Дисплей').click()
+    await slip.waitFor()
 
     // Set right again, and only the wanted change is left.
     await page.evaluate((report) => (window.fakeScooter.report = report), {
       ...CHARGED_22,
       gears: { 1: '55 71 00 01 00 1E 64 6E 33 33 14 64 0F 0F 30 3C 00 00 23 4A' },
     })
-    await alarm.waitFor({ state: 'detached' })
-    await tab('Дисплей').click()
+    await slip.waitFor({ state: 'detached' })
     assert.deepEqual(await menu(page), { ...own, P08: '2 → 3' })
     assert.deepEqual([...new Set(await page.evaluate(() => window.fakeScooter.written))], [GREETING])
   })
@@ -475,7 +470,9 @@ try {
       ...CHARGED_22,
       gears: { 1: '55 71 00 01 00 64 78 82 55 55 14 64 0F 0F 30 48 00 00 24 3E' },
     })
-    await page.getByRole('alert').waitFor()
+    await page.getByRole('button', { name: 'Дисплей' }).click()
+    await page.getByText('60 → 72').waitFor()
+    assert.deepEqual(await page.locator('.factory .changed').allTextContents(), ['60 → 72', '10.0 → 12.0', '30 → 100', '110 → 130'])
     for (const width of [320, 280]) {
       await page.setViewportSize({ width, height: 640 })
       for (const name of ['Дисплей', 'Діагностика', 'Налаштування']) {

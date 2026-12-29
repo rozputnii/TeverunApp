@@ -82,9 +82,8 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 - T-012 (2026-12-29): a tab about the scooter's own display, asked for by the owner, who could not tell how to set anything
   up there: the buttons, a first check that changes nothing, how to change a value, what each item means, which ones to leave
   alone, error codes. It opens without a scooter as well. With one it shows the scooter's own number next to each item, and
-  "60 → 72" after a change. When a factory setting has changed, every screen says so. The sources and what they disagree
-  about: [display.md](display.md). The menu itself is `NOT_RUN on the scooter`:
-  [X12](experiments.md#x12-the-menu-on-the-display).
+  "60 → 72" after a change. The sources and what they disagree about: [display.md](display.md). The menu itself is
+  `NOT_RUN on the scooter`: [X12](experiments.md#x12-the-menu-on-the-display).
 - T-010 (2026-12-29): the version on the start screen, and a second round of checks on fake scooters, both asked for by
   the owner. The app state had no unit test at all; now it has them, with random sequences of taps and breakdowns, and the
   browser check replays the owner's own frames. Found and fixed: a release that arrived only in part left an empty page

@@ -50,10 +50,12 @@ The item stands in place of the speed, its value in place of the distance. For t
 | open the value, it blinks | "M" twice | hold "M" |
 | change it | "+", "−" | "+", "−" |
 | store it | "M" twice, which closes the menu as well | hold "M", the menu stays open |
-| close without a change | "M" twice, and again if the value blinks | "M" twice; if the value blinks, hold "M" first |
+| close without a change, no value blinks | "M" twice. That opens the value, so "M" twice again | "M" twice |
+| the same while a value blinks | put the old value back, then "M" twice | put the old value back, hold "M", then "M" twice |
 
 - That the last double click **stores** the value is said by [I1] (p. 17) only. [O2] and [O3] say that it closes the menu.
-- **While a value blinks, "+" and "−" change it.** Whoever wants to leave then must not scroll to another item first.
+- **While a value blinks, "+" and "−" change it.** Whoever wants to leave then must not scroll to another item first, and
+  must not close the menu before the old value is back.
 - **Holding "M" on the main screen switches the motors** by [O1]: so the older way is for the menu only.
 
 Two older displays store whatever is touched, without a confirmation: the LED one of 2024 ([O6], p. 10) and the round one of
@@ -89,7 +91,8 @@ same meaning. That they are the same thing has not been seen (L5 until X12).
 | PL | the NFC card: 0 off, 1 on | 0, 1 | unknown | no, but [I1] leaves it to the rider |
 
 - **Whatever is worth changing is in the stock app too**, except for PL.
-- **PL at 0:** what switches the scooter on then is said nowhere. With 1 it does not start without a card ([I1], p. 17).
+- **PL at 0:** what switches the scooter on then is said nowhere. With 1 it waits for the card ([I1], p. 17) or for the
+  unlock button of the remote ([O1]).
 - [I1] leaves out P06, P07, P09 and PF, so this scooter may not have every item.
 - What the other settings do, and how risky they are: [settings.md](settings.md). There is no reset in this menu.
 
@@ -99,11 +102,11 @@ same meaning. That they are the same thing has not been seen (L5 until X12).
   and the tab tells to leave it alone. That protects from a list made for another display.
 - **"60 → 72" when a value is not what it was at first**, so that a slip is seen and the old value is known. A gear is
   compared with itself. The first reading is kept as long as the page is open, also when the scooter was switched off in
-  between, but not for another scooter.
-- **An alert above every screen when a factory setting has changed**, until it is what it was.
+  between, but not for another scooter or after the demo. **It does not say which of the two is right:** a slip may be older
+  than the first reading, and setting it right gives a mark as well.
 - **No fixed "should be 60".** Another Blade Mini Ultra may have other factory values: the German one has 52 V.
 - **"?" where the app cannot know:** PF, PH and PL are in no known frame, and of the two timers only the values that the
-  owner has compared are translated (10 minutes, 40 seconds).
+  owner has compared are translated (10 minutes, 40 seconds). So a change there is not seen.
 
 ## Error codes
 
