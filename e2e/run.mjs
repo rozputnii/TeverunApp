@@ -49,6 +49,12 @@ const rows = (page) =>
     Object.fromEntries(all.map((row) => [...row.children].map((cell) => cell.textContent.replaceAll('\u00a0', ' ')))),
   )
 
+/** The menu of the scooter's display as the tab lists it: "P08": "2". */
+const menu = (page) =>
+  page.locator('.item').evaluateAll((all) =>
+    Object.fromEntries(all.map((item) => [item.querySelector('[role=img]').ariaLabel, item.querySelector('dd').textContent])),
+  )
+
 const BUILT_AT = /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/
 /** The text of the built page, and of the script and the stylesheet it names. */
 const built = (() => {
@@ -187,6 +193,69 @@ try {
     )
     const lastData = Date.parse(report.match(/^last data: (.+)$/m)[1])
     assert.ok(Math.abs(Date.now() - lastData) < 5000, 'the report tells the time of the data')
+  })
+  await step('explains the display of the scooter, with its own numbers once connected', async () => {
+    const help = await open()
+    const { page } = help
+    const tab = (name) => page.getByRole('navigation').getByRole('button', { name })
+    const tabs = () => page.getByRole('navigation').getByRole('button').allTextContents()
+    const stands = (current) => page.locator('nav [aria-current=page]').filter({ hasText: current }).waitFor()
+    /** The page from top to bottom, on a phone as long as that. */
+    const whole = async (name) => {
+      const height = await page.evaluate(() => document.documentElement.scrollHeight)
+      await page.setViewportSize({ width: 412, height })
+      await page.screenshot({ path: `${SHOTS}/${name}.png`, animations: 'disabled' })
+      await page.setViewportSize({ width: 412, height: 892 })
+    }
+    await page.evaluate((report) => Object.assign(window.fakeScooter, { report, gear: 1 }), CHARGED_22)
+
+    assert.deepEqual(await tabs(), ['Підключення', 'Дисплей'])
+    await stands('Підключення')
+    await tab('Дисплей').click()
+    await stands('Дисплей')
+    await page.getByRole('heading', { name: 'Кнопки' }).waitFor()
+    const codes = 'P01 P03 P06 P07 P08 P09 PA PC PL P02 P04 P05 PE PF PH'.split(' ')
+    assert.deepEqual(await menu(page), Object.fromEntries(codes.map((code) => [code, ''])))
+    await page.getByText("Підключи самокат, і праворуч з'являться його числа.").waitFor()
+    await whole('7-display')
+
+    // An attempt that fails says so right here, although the rider has scrolled down while it was going on.
+    const foreign = (value) => page.evaluate((v) => (window.fakeScooter.foreign = v), value)
+    await foreign(true)
+    await page.getByRole('button', { name: 'Підключити самокат' }).click()
+    await page.getByRole('button', { name: 'Скасувати' }).waitFor()
+    await page.evaluate(() => scrollTo(0, 1e5))
+    await page.getByRole('alert').getByText('знайомого сервісу на ньому немає').waitFor()
+    assert.equal(await page.evaluate(() => scrollY), 0)
+    await stands('Дисплей')
+    await foreign(false)
+
+    await page.getByRole('button', { name: 'Підключити самокат' }).click()
+    await page.getByText('Праворуч числа, які передав самокат.').waitFor()
+    assert.deepEqual(await tabs(), ['Налаштування', 'Діагностика', 'Дисплей'])
+    await stands('Дисплей')
+    const own = {
+      P01: '0', P03: '10', P06: '100', P07: '0', P08: '2', P09: '0', PA: '40', PC: '3', PL: '?',
+      P02: '60', P04: '10.0', P05: '30', PE: '110', PF: '?', PH: '?',
+    }
+    assert.deepEqual(await menu(page), own)
+
+    // The rider sets the start strength from 2 to 3 on the scooter, and by mistake the voltage from 60 to 72.
+    await page.evaluate(() => {
+      const report = structuredClone(window.fakeScooter.report)
+      report.gears[1] = '55 71 00 01 00 1E 64 6E 33 33 14 64 0F 0F 30 48 00 00 23 20'
+      window.fakeScooter.report = report
+    })
+    await page.getByText('60 → 72').waitFor()
+    assert.deepEqual(await menu(page), { ...own, P08: '2 → 3', P02: '60 → 72' })
+    assert.deepEqual(await page.locator('.factory .changed').allTextContents(), ['60 → 72'])
+    await whole('8-display-connected')
+
+    assert.deepEqual([...new Set(await page.evaluate(() => window.fakeScooter.written))], [GREETING])
+    await page.evaluate(() => window.fakeScooter.drop())
+    await page.getByRole('button', { name: 'На початок' }).click()
+    await page.getByRole('heading', { name: 'Перед підключенням' }).waitFor()
+    await stands('Підключення')
   })
   await step('stops connecting when the rider changes their mind', async () => {
     const hasty = await open()
@@ -344,6 +413,16 @@ try {
     assert.equal(await small.page.evaluate(() => scrollY), 0)
     await small.page.waitForTimeout(600)
     await fits('6-dark-demo')
+    await small.page.getByRole('button', { name: 'Дисплей' }).click()
+    await fits('9-dark-display')
+    // The narrowest phone still in use.
+    await small.page.setViewportSize({ width: 320, height: 640 })
+    for (const name of ['Дисплей', 'Діагностика', 'Налаштування']) {
+      await small.page.getByRole('button', { name }).click()
+      assert.equal(await small.page.evaluate(() => document.documentElement.scrollWidth), 320, name)
+      const nav = await small.page.locator('nav').evaluate((bar) => bar.scrollWidth <= bar.clientWidth)
+      assert.ok(nav, `the tabs fit with ${name} open`)
+    }
   })
   assert.deepEqual(problems, [], 'errors in the browser console')
   console.log(`Screenshots: ${SHOTS}`)

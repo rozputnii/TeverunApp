@@ -18,7 +18,7 @@ test is useful alone. What is already known is in [settings.md](settings.md).
 | [X9](#x9-start-strength-one-step-up) | Start strength, one step up | start strength, and back | better with |
 | [X10](#x10-percent-of-what) | Percent of what | speed limit, and back | no |
 | [X11](#x11-safe-mode) | Safe Mode | unknown | better with |
-| [X12](#x12-the-menu-on-the-display-optional) | The menu on the display, optional | nothing, if no button slips | no |
+| [X12](#x12-the-menu-on-the-display) | The menu on the display | nothing, if no button slips | no |
 
 ## Before and after each test
 
@@ -291,7 +291,7 @@ skipped, and the step of the "−" is what is left.
 Down, because weaker braking is the safer surprise. **Never on a full battery.**
 
 **Known already:** the owner has changed EABS from 5 to 3 and the start strength from 1 to 2, and both halves followed in
-all three gears (2026-12-29). Where they made the change, in the stock app or in the menu on the display, is not recorded.
+all three gears (2026-12-29). They did it in the stock app.
 
 1. Check that both hydraulic brakes work.
 2. In the stock app note the EABS value and lower it by one. Make a report and [compare](#compare) all three gears. **Ride
@@ -364,28 +364,36 @@ back. Do it only after X4, so that the recording shows what is sent.
 
 **Undo:** switch it off. For whatever has not returned after step 4: stop rule, nothing by hand.
 
-## X12. The menu on the display, optional
+## X12. The menu on the display
 
-The menu shows the factory values under their official names, which would prove which byte is which. **It is also the one
-place where a slip can change the battery voltage or switch off the overheating protection**, so it comes last and may be skipped.
+A round through the menu that changes nothing. It shows [how the buttons work](display.md#changing-a-value) on this scooter,
+and it would prove which byte is which, because the menu shows the factory values under their official names. **It is also
+the one place where a slip can change the battery voltage or switch off the overheating protection.** So: "+" and "−" are
+safe only while the number does **not** blink and P01 really gives way to the next number.
 
-The manuals disagree about the buttons, and none covers this version. In one a double click on "M" leaves the menu, in another
-it opens the value on the screen for editing, and on some older displays "+" changes the value at once and "M" goes on to the
-next item. So: "+" and "−" are safe only while the number does **not** blink and P01 really gives way to the next number.
+1. Connect with this app, read all three gears and save a backup. Open the tab "Дисплей" and stay connected: it shows the
+   number that each item should have.
+2. Wait until P is lit. Start filming. Double-click "M" on the main screen. P01 (units) appears. If the menu does not open
+   with P lit, the test is over.
+3. Press "+" once. **If P01 stays and its value changes, this display works like the old LED one:** press "−" until the
+   value is 0 again, touch nothing more, and hold the power button for 3 seconds. The test is over.
+   Otherwise go on with "+", once at a time, let each number stand for two seconds and compare it with the tab. Go around
+   until P01 is back.
+4. Leave **from P01 only**, with a double click on "M". If the number starts to blink, do not press "+" or "−":
+   double-click "M" once more.
+5. Copy a report of all three gears and compare it with the one before.
 
-1. Start filming. Double-click "M" on the main screen. P01 (units) appears.
-2. Press "+" once. **If P01 stays and its value changes, this display works the third way:** press "−" until the value is 0
-   again, touch nothing more, and hold the power button for 3 seconds. The test is over.
-   Otherwise go on with "+", once at a time, and let each number stand for two seconds. Go around until P01 is back.
-3. Leave **from P01 only**, with a double click on "M". If the number starts to blink, do not press "+" or "−": double-click
-   "M" once more.
-4. Copy a report of all three gears and compare it with the one before.
+**Send:** every P-number with its value, and whether the number blinked in step 4.
 
-**Send:** every P-number with its value.
+| Result | Meaning |
+|---|---|
+| The numbers are those of the tab | the names in the manuals and the bytes mean the same |
+| Another number, or an item that the tab does not have | a finding. Do not "correct" it |
+| The number blinks in step 4 | the way of the 2026 manuals, the one the tab teaches |
+| The menu closes at once in step 4 | the way of 2025: holding "M" opens and stores a value. The tab has to be changed |
 
-**Expected if the names match the bytes:** P02 60, P03 10, P04 10.0, P05 30, P06 100 (one manual leaves P06 out), P08 2,
-PA 40, PC 3, PE 110. P06, P08 and PC are the limit, the start strength and EABS as of 2026-12-29: if you have changed them
-again, expect the new values. Any other pair is a finding. Do not "correct" it.
+**Expected** as of 2026-12-29: P01 0, P02 60, P03 10, P04 10.0, P05 30, P06 100, P07 0, P08 2, P09 0, PA 40, PC 3, PE 110.
+One manual leaves out P06, P07, P09 and PF.
 
 **Undo:** nothing to undo. After a slip follow the exception in the [stop rule](#stop-rule).
 

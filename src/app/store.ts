@@ -7,9 +7,12 @@ import { applyFrame, emptyState, type ScooterState } from '../protocol/state'
 import { judge } from '../protocol/verdict'
 import { makeReport } from '../report'
 
+export type Tab = 'settings' | 'diagnostics' | 'display'
 export type Phase = 'idle' | 'choosing' | 'connecting' | 'discovering' | 'greeting' | 'online' | 'lost'
 
 export const phase = signal<Phase>('idle')
+/** Without a scooter only `display` has something to show; the others then stand for the start screen. */
+export const tab = signal<Tab>('settings')
 export const scooter = signal<ScooterState>(emptyState)
 export const services = signal<ServiceInfo[]>([])
 export const error = signal<LinkError | null>(null)
@@ -169,6 +172,7 @@ export function goHome() {
   attempt++
   batch(() => {
     phase.value = 'idle'
+    tab.value = 'settings'
     scooter.value = emptyState
     services.value = []
     demo.value = false

@@ -10,6 +10,24 @@ const HINTS: Record<string, string> = {
   failed: 'Закрий застосунок Teverun, перезапусти самокат і спробуй ще раз.',
 }
 
+/** Why the last attempt to connect ended. Any screen can start one, so it stands above all of them. */
+export function Failure() {
+  const failure = error.value
+  if (!failure) return null
+  return (
+    <section class="alert" role="alert">
+      <h2>Не вдалося підключитися</h2>
+      <p>{HINTS[failure.reason]}</p>
+      {(failure.reason === 'failed' || failure.reason === 'unavailable') && <p class="fine">Відповідь Chrome: {failure.message}</p>}
+      {services.value.length > 0 && (
+        <button class="plain" onClick={copyReport}>
+          Скопіювати звіт
+        </button>
+      )}
+    </section>
+  )
+}
+
 export function Home() {
   if (!bluetoothSupported) {
     return (
@@ -22,21 +40,8 @@ export function Home() {
       </section>
     )
   }
-  const failure = error.value
   return (
     <>
-      {failure && (
-        <section class="alert" role="alert">
-          <h2>Не вдалося підключитися</h2>
-          <p>{HINTS[failure.reason]}</p>
-          {(failure.reason === 'failed' || failure.reason === 'unavailable') && <p class="fine">Відповідь Chrome: {failure.message}</p>}
-          {services.value.length > 0 && (
-            <button class="plain" onClick={copyReport}>
-              Скопіювати звіт
-            </button>
-          )}
-        </section>
-      )}
       <section>
         <h2>Перед підключенням</h2>
         <ul>
