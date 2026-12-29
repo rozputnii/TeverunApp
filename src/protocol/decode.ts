@@ -98,7 +98,7 @@ export function speedKmh(speedRaw: number, wheel: number): number {
 }
 
 export interface Pack {
-  /** Null when the scooter does not pass on what the battery measures, only the charge. */
+  /** Null when the scooter does not tell it, like the current and the health. */
   voltage: number | null
   current: number | null
   soc: number
@@ -109,8 +109,19 @@ export function decodePack(f: Uint8Array): Pack {
   const soc = f[8]!
   const voltage = u16(f, 2)
   // A battery that powers the scooter is never at 0 V, so the fields next to it are empty as well.
-  if (voltage === 0) return { voltage: null, current: null, soc, soh: null }
+  if (voltage === 0) return { voltage: voltageWithoutHighByte(f[5]!, soc), current: null, soc, soh: null }
   return { voltage: tenths(voltage), current: tenths(u16(f, 6) - 10000), soc, soh: f[9]! }
+}
+
+/**
+ * The owner's scooter sends 60.2 V, which is 02 5A, as 5A. The lost part is a multiple of 25.6 V, so the charge tells
+ * which one: 16 cells have about 48 V when they are empty and 67 V when they are full. Zero is 51.2 V or an empty field,
+ * and nobody can tell which.
+ */
+function voltageWithoutHighByte(low: number, soc: number): number | null {
+  if (low === 0) return null
+  const expected = 480 + 1.9 * soc
+  return tenths(low + 256 * Math.round((expected - low) / 256))
 }
 
 export interface Cells {

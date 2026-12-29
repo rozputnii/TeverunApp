@@ -32,7 +32,8 @@ They sit on the left side of the handlebar ([I1], p. 15).
 
 - **ODO, TRIP, MAX, AVG**: total distance, trip, maximum and average speed.
 - **V, A, °C**: battery voltage, motor current, motor temperature. In front of the last two, F is the front motor and **A**
-  the rear one: L1 for the temperatures, which were compared with the stock app, by analogy for the currents.
+  the rear one: L1 for the temperatures, which were compared with the stock app, by analogy for the currents. The voltage
+  stands there in whole volts, and the tenths seem to be cut off: 48.7 V was 48 (L1).
 - **F and R on the wheels** of the drawn scooter: the motors that are on (L1).
 - **P** in place of the gear: parking mode, the throttle does nothing.
 - **KICK START** above GEAR: by its name, the scooter pulls away only after a push. It is dark here, and the setting is

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
-import { CHARGED_22 } from '../src/protocol/fixtures/blade-mini-ultra.ts'
+import { CHARGED_66 } from '../src/protocol/fixtures/blade-mini-ultra.ts'
 
 const GREETING = 'aa 01 10 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff 50'
 const SHOTS = 'e2e/shots'
@@ -140,7 +140,7 @@ try {
   await step('shows what the display and the stock app of the owner showed', async () => {
     const real = await open({ permissions: ['clipboard-read', 'clipboard-write'] })
     const tap = (name) => real.page.getByRole('button', { name }).click()
-    await real.page.evaluate((report) => Object.assign(window.fakeScooter, { report, gear: 1 }), CHARGED_22)
+    await real.page.evaluate((report) => Object.assign(window.fakeScooter, { report, gear: 1 }), CHARGED_66)
     await tap('Підключити самокат')
     for (const gear of [1, 2, 3]) {
       await real.page.evaluate((g) => (window.fakeScooter.gear = g), gear)
@@ -169,14 +169,14 @@ try {
     }
     const [download] = await Promise.all([real.page.waitForEvent('download'), tap('Зберегти бекап')])
     const { raw } = JSON.parse(readFileSync(await download.path(), 'utf8'))
-    assert.deepEqual(raw, { gears: CHARGED_22.gears, drive: CHARGED_22.drive, ride: CHARGED_22.ride })
+    assert.deepEqual(raw, { gears: CHARGED_66.gears, drive: CHARGED_66.drive, ride: CHARGED_66.ride })
 
     await tap('Діагностика')
     const { 'Нерозпізнані байти': dropped, ...shown } = await rows(real.page)
     assert.match(dropped, /^0 з \d+$/)
     assert.deepEqual(shown, {
-      Заряд: '22 %',
-      Напруга: 'самокат не передає',
+      Заряд: '66 %',
+      Напруга: '60.2 В',
       Пробіг: '133 км',
       Швидкість: '0 км/год',
       'Комірки, мін. і макс.': 'немає даних',
@@ -188,7 +188,7 @@ try {
     await tap('Скопіювати звіт')
     await real.page.getByText('Звіт скопійовано').waitFor()
     const report = await real.page.evaluate(() => navigator.clipboard.readText())
-    const { gears, versions, pack, drive, ride } = CHARGED_22
+    const { gears, versions, pack, drive, ride } = CHARGED_66
     // The report the owner sent, apart from the counters, the masked frame number and the gear that was on.
     assert.equal(
       report.slice(report.indexOf('frames:')).replace(/ x\d+/g, ''),
@@ -212,7 +212,7 @@ try {
       await page.screenshot({ path: `${SHOTS}/${name}.png`, animations: 'disabled' })
       await page.setViewportSize({ width: 412, height: 892 })
     }
-    await page.evaluate((report) => Object.assign(window.fakeScooter, { report, gear: 1 }), CHARGED_22)
+    await page.evaluate((report) => Object.assign(window.fakeScooter, { report, gear: 1 }), CHARGED_66)
 
     assert.deepEqual(await tabs(), ['Підключення', 'Дисплей'])
     await stands('Підключення')
@@ -292,7 +292,7 @@ try {
 
     // Set right again, and only the wanted change is left.
     await page.evaluate((report) => (window.fakeScooter.report = report), {
-      ...CHARGED_22,
+      ...CHARGED_66,
       gears: { 1: '55 71 00 01 00 1E 64 6E 33 33 14 64 0F 0F 30 3C 00 00 23 4A' },
     })
     await slip.waitFor({ state: 'detached' })
@@ -463,11 +463,11 @@ try {
     await fits('9-dark-display')
     // The narrowest phones in use, with every value at its longest.
     const { page } = await open({ viewport: { width: 320, height: 640 } })
-    await page.evaluate((report) => Object.assign(window.fakeScooter, { report, gear: 1 }), CHARGED_22)
+    await page.evaluate((report) => Object.assign(window.fakeScooter, { report, gear: 1 }), CHARGED_66)
     await page.getByRole('button', { name: 'Підключити самокат' }).click()
     await page.getByRole('button', { name: 'Передача 1, зчитано' }).waitFor()
     await page.evaluate((report) => (window.fakeScooter.report = report), {
-      ...CHARGED_22,
+      ...CHARGED_66,
       gears: { 1: '55 71 00 01 00 64 78 82 55 55 14 64 0F 0F 30 48 00 00 24 3E' },
     })
     await page.getByRole('button', { name: 'Дисплей' }).click()

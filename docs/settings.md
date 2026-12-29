@@ -111,8 +111,7 @@ Braking with the motors.
 battery. A full one cannot take it: the battery's protection may stop charging ([G1]), and motor braking then vanishes in
 the middle of a stop, "you will lose all regenerative braking" ([G2], another product). Teverun itself wrote "The
 electronic brakes do not operate when the battery is fully charged" ([O7]), but about the first Blade Mini of 2022, L4.
-Good controllers reduce it gradually ([G4]); whether this one does is unknown. This app sees only the charge, not the
-voltage.
+Good controllers reduce it gradually ([G4]); whether this one does is unknown.
 
 The practical rule: stop with the hydraulic brakes and treat EABS as a helper, and do not begin a long descent right
 after a full charge.
@@ -289,9 +288,9 @@ Risk: **never write** while the stock app does not offer them on this scooter.
 | | |
 |---|---|
 | Now | byte 15 is 60, byte 14 is 48 |
-| What they are | byte 15 is described as the nominal voltage. It read 60 in every frame, at 73, 65, 22 and 0 % of charge (L1), so it is not the live voltage, unlike on a German Blade Mini ([R1], L4). Byte 14 goes with it: 48 is the code for 60 V in [R1] |
+| What they are | byte 15 is described as the nominal voltage. It read 60 in every frame, at 73, 66, 65, 22 and 0 % of charge (L1), so it is not the live voltage, unlike on a German Blade Mini ([R1], L4). Byte 14 goes with it: 48 is the code for 60 V in [R1] |
 | A guess worth knowing | 48 may be the low-voltage cut-off in volts: 3.0 V for each of 16 cells, and a 60 V Fighter Mini controller has "48 ± 0.5V" on its label ([I8]). The empty scooter fits that: at 0 % its display shows 48 V and it hardly moves (L1, 2026-12-29). Against it: the spare controller of the Ultra says 41 V ([I7]). Still L5 |
-| The live voltage | is on the display (L1). Bluetooth may carry a part of it (L5), see [the open points](protocol.md#open-points) |
+| The live voltage | is on the display and in byte 5 of `55 52` (L1, 2026-12-29), see [protocol.md](protocol.md#the-owners-scooter). The app shows it under "Діагностика" |
 | If wrong | the battery may be drained too far, or its protection may trip. Deeply drained cells do not recover |
 | Risk | **never write**, a factory setting ([I1]) |
 

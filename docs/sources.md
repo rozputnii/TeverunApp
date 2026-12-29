@@ -34,7 +34,7 @@ before v2) and I1 (an importer's manual for the Ultra, November 2026).
 
 | Id | Source | Model, date | Good for |
 |---|---|---|---|
-| I1 | [NANOLAB manual, French](https://cdn.shopify.com/s/files/1/0968/8318/files/Teverun-Blade-Mini-Ultra-Manuel-FR.pdf), p. 15 to 18 and 26 | **Blade Mini Ultra** (tubed tyres), rev. 1, 11/2026 | which menu items are factory settings; buttons; P mode; what to do about an error code |
+| I1 | [NANOLAB manual, French](https://cdn.shopify.com/s/files/1/0968/8318/files/Teverun-Blade-Mini-Ultra-Manuel-FR.pdf), p. 13, 15 to 18 and 26 | **Blade Mini Ultra** (tubed tyres), rev. 1, 11/2026 | which menu items are factory settings; buttons; P mode; what to do about an error code; 27 Ah, a 2 A charger, about 13 hours |
 | I2 | [VOLT manual, French](https://www.volt-corp.com/document/share/154/19619142-59a5-48e5-a694-cfc63b6da82f), p. 11 and 16 | **Blade Mini Ultra**, 2026-01 | EABS 0 to 3, temperature 80 to 150; "reset and select the correct model" stands in a chapter about another display |
 | I3 | [Group PZ manual](https://teverun-official.de/manual/manual-teverun-fighter-mini-blade-mini-gt-en.pdf), p. 11, 12 | Fighter Mini, Blade Mini, GT, 2025/1 | calls the limits a percentage of **power** in one chapter and "speed limit in percent" in another |
 | I4 | [App guide of Teverun Europe](https://teverun-europe.com/2026/06/12/teverun-app-guide-one-smart-companion-for-all-scooter-generations/) | "Lite" and "2.0" interfaces, 2026-06-12 | what the app's switches mean. The page shows other people's scooter numbers: link to it, copy nothing |

@@ -12,12 +12,13 @@ Work top to bottom, skipping what is blocked. New items get the next free number
   does not match, and record the findings in `docs/protocol.md`
 - done so far (2026-12-27): a backup and four reports are fixtures. The verdict on the scooter is `ok`.
   Gears, all three motor modes, units, charge, odometer and the speed limit agree with the display or
-  the stock app, see [protocol.md](protocol.md#the-owners-scooter). Voltage cannot be compared: the
+  the stock app, see [protocol.md](protocol.md#the-owners-scooter). The voltage could not be compared then: the
   bytes described as the voltage are always 0
 - 2026-12-29: a sixth report, with the battery ridden empty, is a fixture too. Charge, odometer, trip, maximum speed,
   temperatures, the speed limit, EABS and start strength agree with the stock app, and with the display where it shows
   them. A seventh one, after a charge, holds all three gears: each has the settings the owner had changed, and nothing
-  else in them is new
+  else in them is new. An eighth one, at 66 %, came with a backup and photos of the display: the voltage is found and
+  agrees with it, the settings are the same as before. The app shows the voltage now
 - corrected by the owner (R-008): the speed limit is a percentage, and there is no speed per gear
 - the owner compared charge, odometer and the speed limit once more after a ride: all correct
 - the owner was asked on 2026-12-27 and chose to stay read-only for now (R-010). Nothing else is missing:

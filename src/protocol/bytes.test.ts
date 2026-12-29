@@ -104,8 +104,19 @@ describe('decoding, byte by byte', () => {
     expect(decodePack(frame(0x52, [0x02, 0x76, 0, 0, 0x28, 0x0f, 87, 99]))).toEqual({ voltage: 63, current: 25.5, soc: 87, soh: 99 })
   })
 
-  it('takes only the charge from the battery frame of the owner', () => {
-    expect(decodePack(fromHex(pack))).toEqual({ voltage: null, current: null, soc: 22, soh: null })
+  it('takes only the charge and the voltage from the battery frame of the owner', () => {
+    expect(decodePack(fromHex(pack))).toEqual({ voltage: 55.6, current: null, soc: 22, soh: null })
+  })
+
+  it('finds the lost byte of the voltage at any charge, also under load or while charging', () => {
+    for (let soc = 0; soc <= 100; soc++) {
+      // What 16 cells may have at this charge, give or take 10 V.
+      const usual = 480 + 2 * soc
+      for (let volts = usual - 100; volts <= usual + 100; volts++) {
+        const { voltage } = decodePack(frame(0x52, [0, 0, 0, volts & 0xff, 0, 0, soc]))
+        expect(voltage, `${volts / 10} V at ${soc} %`).toBe(volts & 0xff ? volts / 10 : null)
+      }
+    }
   })
 
   it('reads big numbers from all of their bytes', () => {
