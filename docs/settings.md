@@ -26,9 +26,9 @@ in this app, which stays read-only (R-010).
 
 ## Overview
 
-"Now" is the reading of 2026-12-29. It covers **gear 1 and the stock app**: gears 2 and 3 were last read on 2026-12-27,
-before the owner changed the speed limit, EABS and the start strength. Nothing in the report or in the stock app is known
-to show the 25 km/h limit: its "off" is the owner's word of 2026-12-27.
+"Now" is the reading of 2026-12-29, of all three gears and of the stock app, after the owner had changed the speed limit,
+EABS and the start strength. Nothing in the report or in the stock app is known to show the 25 km/h limit: its "off" is
+the owner's word of 2026-12-27.
 
 | Setting | Byte | Now | Range | Risk |
 |---|---|---|---|---|
@@ -57,9 +57,9 @@ to show the 25 km/h limit: its "off" is the owner's word of 2026-12-27.
 
 There is no published factory configuration of this scooter. The best reference is what it reported on 2026-12-27,
 when it rode normally. **The stock app had been used before that, so these are known good values, not proven factory
-values.** On 2026-12-29 gear 1 still had all of them; gears 2 and 3 were not read. Asked after the first readings, the
-owner says that Safe Mode is off and the [25 km/h limit](#the-25-kmh-limit) is taken off. Any difference in this table,
-in any gear, means the [stop rule](experiments.md#stop-rule). The same values as they look in a report, in hex, are
+values.** On 2026-12-29 all three gears still had them. Asked after the first readings, the owner says that Safe Mode is
+off and the [25 km/h limit](#the-25-kmh-limit) is taken off. Any difference in this table, in any gear, means the
+[stop rule](experiments.md#stop-rule). The same values as they look in a report, in hex, are
 [there too](experiments.md#compare).
 
 | Byte | Gear 1 | Gear 2 | Gear 3 | What Teverun publishes |
@@ -89,7 +89,8 @@ with that.
 | Evidence | reading L1: 80, 90 and 100 matched the stock app, and from 80 to 90 no other byte moved. Writing: not proven |
 | If wrong | too low: no power to clear a junction or a hill. Too high: more speed and a longer stop than expected. If it limits power, a descent can exceed it. Above 100: unknown |
 | Risk | **safe to change** in the stock app: the owner has done it and nothing else changed |
-| Unknown | the step, the lowest value the scooter accepts, whether it survives a restart |
+| Restart | survives it (L1, 2026-12-29) |
+| Unknown | the step, the lowest value the scooter accepts |
 
 ### EABS
 
@@ -99,7 +100,8 @@ Braking with the motors.
 |---|---|
 | Range, step | probably 0 to 5, step 1. "E-ABS, 0 à 5" ([I1], Ultra, 2026, L4) and "EABS strength 0-5" ([O2], shared manual 2026, L4). [O1] names the Ultra and says "EABS (0-3) (default 3)", but this scooter reported 5, so that range is outdated here |
 | Now | 3, set by the owner. On 2026-12-27 it was 5, probably the strongest |
-| Per gear or shared | the frame carries it for every gear, in two bytes; the stock app has one value, and all gears read the same on 2026-12-27 (L1). Whether one change reaches every gear has not been seen: since the change to 3 only gear 1 was read |
+| Per gear or shared | the frame carries it for every gear, in two bytes; the stock app has one value, and all gears always read the same. The owner's change from 5 to 3 is in all three (L1) |
+| Restart | survives it (L1, 2026-12-29) |
 | Evidence | reading L1, at two values: 5 and 3 matched the stock app. Writing: not proven |
 | If wrong | 0: a longer stop for a rider used to it. High: abrupt braking, and a front wheel may lose grip on a wet road. Values above 5: unknown |
 | Risk | **only after a test**, one step, downwards first, battery between 40 and 80 % |
@@ -122,7 +124,8 @@ after a full charge.
 | Does | how hard the motors pull away |
 | Range, step | 1 to 5, step 1: "Start intensity 1-5 (default 5)" ([O1], L2); [I1] says the same. 0 is described nowhere |
 | Now | 2 for the front and 2 for the rear motor, set by the owner. On 2026-12-27 it was 1 and 1 |
-| Per gear or shared | as with EABS: two values per gear in the frame, one in the stock app. In gear 1 both moved together (L1) |
+| Per gear or shared | as with EABS: two values per gear in the frame, one in the stock app. The owner's change from 1 to 2 is in both values of all three gears (L1) |
+| Restart | survives it (L1, 2026-12-29) |
 | Evidence | reading L1, at two values: 1 and 2 matched the stock app. Writing: not proven |
 | If wrong | high: a jerk, a spinning wheel, the front getting light, the highest motor current at the lowest speed |
 | Risk | **only after a test**, one step, then at walking pace |
@@ -286,7 +289,7 @@ Risk: **never write** while the stock app does not offer them on this scooter.
 | | |
 |---|---|
 | Now | byte 15 is 60, byte 14 is 48 |
-| What they are | byte 15 is described as the nominal voltage. It read 60 in every frame, at 73, 65 and 0 % of charge (L1), so it is not the live voltage, unlike on a German Blade Mini ([R1], L4). Byte 14 goes with it: 48 is the code for 60 V in [R1] |
+| What they are | byte 15 is described as the nominal voltage. It read 60 in every frame, at 73, 65, 22 and 0 % of charge (L1), so it is not the live voltage, unlike on a German Blade Mini ([R1], L4). Byte 14 goes with it: 48 is the code for 60 V in [R1] |
 | A guess worth knowing | 48 may be the low-voltage cut-off in volts: 3.0 V for each of 16 cells, and a 60 V Fighter Mini controller has "48 ± 0.5V" on its label ([I8]). The empty scooter fits that: at 0 % its display shows 48 V and it hardly moves (L1, 2026-12-29). Against it: the spare controller of the Ultra says 41 V ([I7]). Still L5 |
 | The live voltage | is on the display (L1). Bluetooth may carry a part of it (L5), see [the open points](protocol.md#open-points) |
 | If wrong | the battery may be drained too far, or its protection may trip. Deeply drained cells do not recover |

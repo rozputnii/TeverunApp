@@ -84,3 +84,19 @@ export const EMPTY_BATTERY: Report = {
   drive: '55 72 00 08 00 00 00 75 30 1C 00 08 00 00 00 75 30 1D 00 40',
   ride: '55 73 00 00 01 49 00 08 00 00 86 00 00 00 00 3C 00 FF FF D6',
 }
+
+/**
+ * The same day after 73 minutes on the charger and a restart: 22 % on the display. All gears carry the new settings.
+ * The trip starts from 0 again, and the odometer has gone back from 134 to 133 km.
+ */
+export const CHARGED_22: Report = {
+  gears: {
+    1: EMPTY_BATTERY.gears[1]!,
+    2: '55 71 00 02 00 1E 64 6E 32 32 14 64 0F 0F 30 3C 00 00 23 3B',
+    3: '55 71 00 03 00 1E 64 6E 32 32 3C 64 19 19 30 3C 00 00 23 82',
+  },
+  versions: BOTH_MOTORS.versions,
+  pack: '55 52 00 00 00 2C 00 00 16 16 16 16 00 00 00 00 00 00 00 4E',
+  drive: '55 72 00 08 00 00 00 75 30 17 00 08 00 00 00 75 30 18 00 F0',
+  ride: '55 73 00 00 00 00 00 00 00 00 85 00 00 16 00 3C 00 FF FF 51',
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { demoFrames } from '../ble/demo'
 import { decodeControl, decodeDrive, decodeFaults, decodePack, decodeRide, speedKmh } from './decode'
-import { BOTH_MOTORS, DRIVE_FRAME, EMPTY_BATTERY, FRONT_ONLY, GEAR_FRAMES, LIMIT_90, REAR_ONLY, RIDE_FRAME } from './fixtures/blade-mini-ultra'
+import { BOTH_MOTORS, CHARGED_22, DRIVE_FRAME, EMPTY_BATTERY, FRONT_ONLY, GEAR_FRAMES, LIMIT_90, REAR_ONLY, RIDE_FRAME } from './fixtures/blade-mini-ultra'
 import { crc8, FrameSplitter, fromHex, handshakeFrame, isValidFrame, sealFrame, toHex } from './frame'
 import { applyFrame, emptyState, type ScooterState } from './state'
 import { judge, SILENCE_LIMIT_MS, type Traffic } from './verdict'
@@ -187,6 +187,21 @@ describe("the owner's scooter", () => {
     expect(state.drive).toMatchObject({ motorMode: 'dual', frontMotorTemp: 28, rearMotorTemp: 29 })
     expect(state.ride).toEqual({ odometerKm: 134, tripKm: 0.8 })
     expect(judge(state, { connectedMs: 0, quietMs: 0, received: 240, dropped: 0 })).toEqual({ kind: 'ok' })
+  })
+
+  it('finds the new settings in every gear after a charge and a restart', () => {
+    const { gears, versions, pack, drive, ride } = CHARGED_22
+    const frames = [versions, pack, ...Object.values(gears), drive, ride].map(fromHex)
+    for (const f of frames) expect(isValidFrame(f)).toBe(true)
+    const state = fold(frames)
+    for (const gear of [1, 2, 3]) {
+      expect(state.gears[gear]).toMatchObject({ gear, eabsLevel: 3, frontStartLevel: 2, rearStartLevel: 2 })
+    }
+    expect(state.common).toMatchObject({ speedLimitPercent: 100, nominalVoltage: 60 })
+    expect(state.pack).toMatchObject({ soc: 22 })
+    expect(state.drive).toMatchObject({ frontMotorTemp: 23, rearMotorTemp: 24 })
+    expect(state.ride).toEqual({ odometerKm: 133, tripKm: 0 })
+    expect(judge(state, { connectedMs: SILENCE_LIMIT_MS, quietMs: 0, received: 2340, dropped: 0 })).toEqual({ kind: 'ok' })
   })
 })
 

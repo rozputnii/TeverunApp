@@ -50,14 +50,8 @@ at 100 %, EABS 3 and start strength 2, as the owner has set them, and km.
 3  55 71 00 03 00 1E 64 6E 32 32 3C 64 19 19 30 3C 00 00 23 82
 ```
 
-Line 1 was read on 2026-12-29. **Lines 2 and 3 are calculated**, nobody has seen them yet: they are the readings of
-2026-12-27 with the three new values. Then pairs 9, 10 and 12 were `51`, `51` and `5A` in every gear. If gear 2 or 3 still
-shows **any** of these, the change has not fully reached it. As long as lines 2 and 3 are only calculated, these old values
-there (`51` in pair 9 or 10, `5A` in pair 12) are no case for the [stop rule](#stop-rule): the scooter was ridden with them
-before. **Any other value in these pairs is one.** Send the report. You may ride if nothing else differs, but a gear with `51`
-brakes harder and starts softer than gear 1.
-
-The last pair is a checksum and changes with everything. Otherwise only the pair of the tested setting may differ:
+All three were read on 2026-12-29. The last pair is a checksum and changes with everything. Otherwise only the pair of the
+tested setting may differ:
 
 | Tested setting | Pair, counted from 1 | Now |
 |---|---|---|
@@ -84,8 +78,8 @@ know**. Set it back at once in the same menu, then make a report, compare, and s
 Answers which documents apply at all. Nothing is changed.
 
 **Answered on 2026-12-27:** BOSCH and tubeless, a remote is used, it pulls away without a push, Safe Mode is off and its "?"
-says nothing concrete ([settings.md](settings.md#safe-mode)). **Still missing:** a report with all three gears. The one of
-2026-12-29 has only gear 1, and neither `44` nor `45` came in its two rounds of frames.
+says nothing concrete ([settings.md](settings.md#safe-mode)). **The rest was answered on 2026-12-29:** neither `44` nor `45`
+came in twenty rounds of frames, so this scooter does not send them on its own.
 
 1. Are the motor covers marked BOSCH? Do the tyres say TUBELESS?
 2. Did it come with a remote that has a lock and an unlock button?
@@ -110,8 +104,9 @@ Bytes 2 and 3 of `55 52`, described as the voltage, are always 0 here. But the m
 main screen go through total distance, trip, maximum and average speed, **voltage, current, motor temperature**.
 
 **Answered in part on 2026-12-29**, with the battery empty: the display showed 48 V at 0 %, and byte 15 stayed 60, as it had
-been at 73 and 65 %. So it is not the live voltage. **Still missing: the same at another charge**, because bytes 4 and 5 of
-`55 52` [look like a part of the voltage](protocol.md#open-points). Nothing is changed here, so any charge will do.
+been at 73 and 65 %. So it is not the live voltage. **Still missing: the volts at another charge**, because bytes 4 and 5 of
+`55 52` [look like a part of the voltage](protocol.md#open-points). At 22 % pair 6 was `2C`, which would be 55.6 V, but the
+display was not compared. Nothing is changed here, so any charge will do.
 
 1. On the main screen press "M" briefly, once at a time, until a number with V appears. **Do not double-click**: that
    opens the settings menu. If it opens anyway, press nothing else and **hold** the power button for 3 seconds until the
@@ -234,6 +229,9 @@ characters** long. Send nothing else.
 
 Answers the open questions of T-002. Record it as in X4 if that worked.
 
+**The restart is answered:** the limit of 100 %, set by the owner, was still there after one (2026-12-29). So step 3 may be
+skipped, and the step of the "−" is what is left.
+
 1. In the stock app note the present number next to Speed Limit. Press "−" **once** and note the new one: the difference is
    the step.
 2. Close the stock app and copy a report of all three gears.
@@ -284,8 +282,8 @@ Answers the open questions of T-002. Record it as in X4 if that worked.
 
 Down, because weaker braking is the safer surprise. **Never on a full battery.**
 
-**The first question may need no test.** The owner has changed EABS from 5 to 3 and the start strength from 1 to 2, and both
-halves of gear 1 followed (2026-12-29). The next report of all three gears shows whether gears 2 and 3 did as well.
+**The first question is answered:** the owner has changed EABS from 5 to 3 and the start strength from 1 to 2, and both
+halves followed in all three gears (2026-12-29). Only the feeling is left to test.
 
 1. Check that both hydraulic brakes work.
 2. In the stock app note the EABS value and lower it by one. Make a report and [compare](#compare) all three gears. **Ride
@@ -310,7 +308,8 @@ halves of gear 1 followed (2026-12-29). The next report of all three gears shows
 2. Same place and helmet as in X8. Pull away at walking pace, front wheel straight.
 3. Put the old value back, make a report and compare again.
 
-**Send:** the reports. **Result:** the same table as in X8, plus whether the front and the rear value moved together.
+**Send:** the reports and how it feels. **Result:** the same table as in X8. That the front and the rear value move together
+was seen on 2026-12-29.
 **Undo:** set the old value again.
 
 ## X10. Percent of what
