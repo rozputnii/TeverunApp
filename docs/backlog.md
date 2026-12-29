@@ -12,8 +12,8 @@ Work top to bottom, skipping what is blocked. New items get the next free number
   does not match, and record the findings in `docs/protocol.md`
 - done so far (2026-12-27): a backup and four reports are fixtures. The verdict on the scooter is `ok`.
   Gears, all three motor modes, units, charge, odometer and the speed limit agree with the display or
-  the stock app, see [protocol.md](protocol.md#the-owners-scooter). Voltage cannot be compared: this
-  scooter does not send it in the field described for it
+  the stock app, see [protocol.md](protocol.md#the-owners-scooter). Voltage cannot be compared: the
+  bytes described as the voltage are always 0
 - 2026-12-29: a sixth report, with the battery ridden empty, is a fixture too. Charge, odometer, trip, maximum speed,
   temperatures, the speed limit, EABS and start strength agree with the stock app, and with the display where it shows
   them. Only gear 1 was read
@@ -66,6 +66,12 @@ Work top to bottom, skipping what is blocked. New items get the next free number
   start screen, in the corner of the blue sign, or in a line under it
 - done when: both languages cover every screen, the first visit follows the browser language, and a
   manual choice is remembered
+
+## T-009 - Say that the throttle is live when the app asks to switch gears
+- status: needs-grill, does not depend on the scooter
+- why: gears switch only while parking mode is off, and then a touch of the throttle launches the scooter. The app asks
+  to switch gears without saying so. Found by the review of #13, the owner has not asked for it
+- to decide with the owner: whether they want it, and the words
 
 ## Done
 

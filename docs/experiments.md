@@ -52,8 +52,10 @@ at 100 %, EABS 3 and start strength 2, as the owner has set them, and km.
 
 Line 1 was read on 2026-12-29. **Lines 2 and 3 are calculated**, nobody has seen them yet: they are the readings of
 2026-12-27 with the three new values. Then pairs 9, 10 and 12 were `51`, `51` and `5A` in every gear. If gear 2 or 3 still
-shows these, the change has not reached it: a finding to send, not damage, but that gear brakes harder and starts softer
-than gear 1.
+shows **any** of these, the change has not fully reached it. Until both gears have been read once, these three pairs count as
+pairs of a tested setting: an old value there is no case for the [stop rule](#stop-rule), the scooter was ridden with it
+before. Send the report. You may ride if nothing else differs, but a gear with `51` brakes harder and starts softer than
+gear 1.
 
 The last pair is a checksum and changes with everything. Otherwise only the pair of the tested setting may differ:
 
@@ -104,8 +106,8 @@ says nothing concrete ([settings.md](settings.md#safe-mode)). **Still missing:**
 
 ## X2. Voltage on the display
 
-Bluetooth sends no voltage in the field described for it, but the manuals say that short presses of "M" on the main
-screen go through total distance, trip, maximum and average speed, **voltage, current, motor temperature**.
+Bytes 2 and 3 of `55 52`, described as the voltage, are always 0 here. But the manuals say that short presses of "M" on the
+main screen go through total distance, trip, maximum and average speed, **voltage, current, motor temperature**.
 
 **Answered in part on 2026-12-29**, with the battery empty: the display showed 48 V at 0 %, and byte 15 stayed 60, as it had
 been at 73 and 65 %. So it is not the live voltage. **Still missing: the same at another charge**, because bytes 4 and 5 of
@@ -114,15 +116,27 @@ been at 73 and 65 %. So it is not the live voltage. **Still missing: the same at
 1. On the main screen press "M" briefly, once at a time, until a number with V appears. **Do not double-click**: that
    opens the settings menu. If it opens anyway, press nothing else and **hold** the power button for 3 seconds until the
    scooter is off. A short press does something else: it releases parking mode and makes the throttle live.
-2. Write down the voltage and the charge in percent. Copy a report right away.
+2. Write down the voltage and the charge in percent. Connect and copy a report right away, **without switching gears**: only
+   frame `52` matters here, so P can stay on and the throttle stays off. With P on, the same report answers X3.
 3. Repeat with a clearly different charge, for example 80 % and 40 %.
 
 **Send:** the voltage, the percent and the report for each charge.
 
 | Result | Meaning |
 |---|---|
-| Pair 6 of frame `52` follows the display: `58` to `61` for 60 V, `6C` to `75` for 62 V, `80` to `89` for 64 V, `94` to `9D` for 66 V, give or take a few tenths of a volt | the scooter sends its voltage in tenths of a volt and loses the high byte |
+| Pair 6 of frame `52` fits the table below, give or take a few tenths of a volt | the scooter sends its voltage in tenths of a volt and loses the high byte |
 | Pair 6 does not fit | the match at 0 % was a coincidence, and the meaning stays unknown |
+
+| Volts on the display | Pair 6 | Volts on the display | Pair 6 |
+|---|---|---|---|
+| 52 | `08` to `11` | 60 | `58` to `61` |
+| 53 | `12` to `1B` | 61 | `62` to `6B` |
+| 54 | `1C` to `25` | 62 | `6C` to `75` |
+| 55 | `26` to `2F` | 63 | `76` to `7F` |
+| 56 | `30` to `39` | 64 | `80` to `89` |
+| 57 | `3A` to `43` | 65 | `8A` to `93` |
+| 58 | `44` to `4D` | 66 | `94` to `9D` |
+| 59 | `4E` to `57` | 67 | `9E` to `A7` |
 
 **Undo:** nothing to undo.
 
@@ -130,8 +144,9 @@ been at 73 and 65 %. So it is not the live voltage. **Still missing: the same at
 
 Bit 7 of byte 11 of `55 72` comes and goes. The reference calls it "park".
 
-**Answered in half on 2026-12-29:** with P off pair 12 of frame `72` was `08`, as described. **Still missing:** the same
-with P on, which is step 1. Steps 2 and 3 are only for the time until P comes back.
+**Answered in half on 2026-12-29:** pair 12 of frame `72` was `08`, and the owner remembers that P was off, as described.
+**Still missing:** the same with P on, which is step 1. Every report of all three gears needs P off and shows the other half
+again, so steps 2 and 3 are only for the time until P comes back.
 
 1. Let the scooter stand until P shows on the display. Connect and copy a report **without switching gears**: for that P
    would have to go off.
@@ -216,7 +231,8 @@ characters** long. Send nothing else.
 
 Answers the open questions of T-002. Record it as in X4 if that worked.
 
-1. In the stock app press "−" next to Speed Limit **once**. Note the new number: the difference is the step.
+1. In the stock app note the present number next to Speed Limit. Press "−" **once** and note the new one: the difference is
+   the step.
 2. Close the stock app and copy a report of all three gears.
 3. Switch the scooter off, wait a minute, switch it on, copy a report again.
 4. Put the old number back in the stock app and copy the last report.

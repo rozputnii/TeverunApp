@@ -27,7 +27,8 @@ in this app, which stays read-only (R-010).
 ## Overview
 
 "Now" is the reading of 2026-12-29. It covers **gear 1 and the stock app**: gears 2 and 3 were last read on 2026-12-27,
-before the owner changed the speed limit, EABS and the start strength.
+before the owner changed the speed limit, EABS and the start strength. Neither shows the 25 km/h limit: its "off" is the
+owner's word of 2026-12-27.
 
 | Setting | Byte | Now | Range | Risk |
 |---|---|---|---|---|
@@ -285,9 +286,9 @@ Risk: **never write** while the stock app does not offer them on this scooter.
 | | |
 |---|---|
 | Now | byte 15 is 60, byte 14 is 48 |
-| What they are | byte 15 is described as the nominal voltage. It read 60 in every frame, at 73, 65 and 0 % of charge (L1), so here it is not the live voltage, as it is on a German Blade Mini ([R1], L4). Byte 14 goes with it: 48 is the code for 60 V in [R1] |
+| What they are | byte 15 is described as the nominal voltage. It read 60 in every frame, at 73, 65 and 0 % of charge (L1), so it is not the live voltage, unlike on a German Blade Mini ([R1], L4). Byte 14 goes with it: 48 is the code for 60 V in [R1] |
 | A guess worth knowing | 48 may be the low-voltage cut-off in volts: 3.0 V for each of 16 cells, and a 60 V Fighter Mini controller has "48 ± 0.5V" on its label ([I8]). The empty scooter fits that: at 0 % its display shows 48 V and it hardly moves (L1, 2026-12-29). Against it: the spare controller of the Ultra says 41 V ([I7]). Still L5 |
-| The live voltage | is on the display. Bluetooth probably carries only a part of it, see [the open points](protocol.md#open-points) |
+| The live voltage | is on the display (L1). Bluetooth may carry a part of it (L5), see [the open points](protocol.md#open-points) |
 | If wrong | the battery may be drained too far, or its protection may trip. Deeply drained cells do not recover |
 | Risk | **never write**, a factory setting ([I1]) |
 

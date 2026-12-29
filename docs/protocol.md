@@ -100,10 +100,10 @@ Confirmed on the scooter (2026-12-27, or the date given):
 - **Kick start off, bit 6 of byte 4 at 0, means no push is needed**: the scooter pulls away from a standstill on the
   throttle alone (the owner says so). The reference describes this bit the other way round.
 - **Standstill** is a raw speed of 30000.
-- **No voltage, no current, no cells.** In `55 52` the fields described for them are 0, and `55 53` and `55 54` never
-  come. An empty field must not be decoded: raw 0 would read as 0 V and -1000 A. A part of the voltage may stand
-  elsewhere, see [bytes 4 and 5](#open-points).
-- **Byte 15 of `55 71` is not the live voltage** (2026-12-29), as it is on a German Blade Mini. It read 60 at 73, 65 and
+- **No voltage, no current, no cells.** In `55 52` bytes 2 and 3, described as the voltage, and 6 and 7, described as the
+  current, are always 0, and `55 53` and `55 54` never come. An empty field must not be decoded: raw 0 would read as 0 V
+  and -1000 A. A part of the voltage may stand in [bytes 4 and 5](#open-points).
+- **Byte 15 of `55 71` is not the live voltage** (2026-12-29), unlike on a German Blade Mini. It read 60 at 73, 65 and
   0 % of charge, the last time with 48 V on the display.
 
 Does not match the description:
@@ -131,11 +131,15 @@ temperature 110, voltage code 48 (byte 14), nominal voltage 60. These are the va
   this makes 3.84, 3.76 and 3.04 V each, plausible at each of these charges, and the display showed 48 V at 0 %. The
   earlier guess, the remaining range, cannot be 231 on an empty battery. The display was compared only once, so this is
   not proven and the app does not decode it. [X2](experiments.md#x2-voltage-on-the-display) at another charge settles it.
+- **Motor currents.** The stock app and the display show one for each motor, 0.0 A at a standstill (2026-12-29). Which
+  bytes carry them has not been seen.
 - **Timers.** Byte 18 is `23`. The stock app shows "Sleep Time 10" and "P Recovery Time 40". The low field
   (3) is described as an index into off, 1, 5, 10, 30 and 60 minutes, which fits. The upper field (4) looks
   like tens of seconds until parking mode, not a power-off timer.
-- **Parking mode.** Bit 7 of byte 11 of `55 72` is described as "park". On 2026-12-29 it was 0 with P off (the owner says
-  so), which fits. It has not been compared with P on, so it is only half confirmed.
+- **Parking mode.** Bit 7 of byte 11 of `55 72` is described as "park". On 2026-12-29 it was 0, and the owner remembers
+  that P was off, which fits. So do three older reports with all gears, which need P off: 0 as well. The one with a single
+  gear has 1. The backup has all gears and 1, which fits only if P had come back by then. Nobody has compared the bit with
+  P on, so it is not confirmed.
 - **The 25 km/h limit of the remote.** Which byte shows it, if any, is unknown.
 - **TCS.** The stock app has no such switch for this scooter, only "Safe Mode": "the vehicle will adjust
   certain parameters for enhanced safety". Which bits it changes, and whether TCS is among them, is
@@ -143,7 +147,8 @@ temperature 110, voltage code 48 (byte 14), nominal voltage 60. These are the va
 - **Bytes 2 and 3 of `55 73`** are described as the average or the live speed. They have always read 0 at a
   standstill, also after a trip of 0.8 km, when the stock app showed "AVG SPEED 0.0".
 - **When the trip and its maximum speed start again** is unknown. On 2026-12-27 the maximum read 6.7 km/h with a trip
-  of 0.0 km, and 5.7 in the report after a ride.
+  of 0.0 km, and 5.7 in the report after a ride that had reached about 35 km/h. So it is not always the maximum of the
+  last ride.
 - Byte 16 of `55 73` (0 or 124 here) is described as status bits: battery lock, GPS lock, power level. Unconfirmed.
 - Bytes 14 to 18 of `55 43` have no known meaning.
 
