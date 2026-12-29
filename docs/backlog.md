@@ -67,14 +67,10 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 - done when: both languages cover every screen, the first visit follows the browser language, and a
   manual choice is remembered
 
-## T-009 - Say that the throttle is live when the app asks to switch gears
-- status: needs-grill, does not depend on the scooter
-- why: gears switch only while parking mode is off, and then a touch of the throttle launches the scooter. The app asks
-  to switch gears without saying so. Found by the review of #13, the owner has not asked for it
-- to decide with the owner: whether they want it, and the words
-
 ## Done
 
+- T-009 (2026-12-29): **dropped** by the owner. The app was to say that the throttle is live when it asks to switch
+  gears. They know that anyway and want nothing superfluous.
 - T-008 (2026-12-27): a verified knowledge base of every setting, asked for by the owner:
   [settings.md](settings.md), [sources.md](sources.md), [experiments.md](experiments.md), and
   [protocol.md](protocol.md) corrected. Research only: no app code, nothing sent to the scooter. Six agents searched, a

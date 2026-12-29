@@ -37,6 +37,8 @@ The app should be available in Ukrainian and English. Today it is only in Ukrain
 
 - A riding dashboard, battery health, a trip log
 - Lights and the custom key
+- A warning in the app that the throttle is live while parking mode is off (2026-12-29): the owner knows that anyway
+  and wants nothing superfluous
 
 ## Order of delivery
 
