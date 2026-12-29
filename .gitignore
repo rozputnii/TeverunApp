@@ -5,3 +5,5 @@ e2e/shots
 .DS_Store
 # Backups contain the unique number of the scooter and must not reach a public repository
 *.teverun.json
+# Copies of the project that review agents work in
+.claude/worktrees/

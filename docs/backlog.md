@@ -16,7 +16,8 @@ Work top to bottom, skipping what is blocked. New items get the next free number
   bytes described as the voltage are always 0
 - 2026-12-29: a sixth report, with the battery ridden empty, is a fixture too. Charge, odometer, trip, maximum speed,
   temperatures, the speed limit, EABS and start strength agree with the stock app, and with the display where it shows
-  them. Only gear 1 was read
+  them. A seventh one, after a charge, holds all three gears: each has the settings the owner had changed, and nothing
+  else in them is new
 - corrected by the owner (R-008): the speed limit is a percentage, and there is no speed per gear
 - the owner compared charge, odometer and the speed limit once more after a ride: all correct
 - the owner was asked on 2026-12-27 and chose to stay read-only for now (R-010). Nothing else is missing:
@@ -31,8 +32,9 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 - scope: the first write path, with every one of the [write rules](protocol.md#write-rules)
 - ask the owner first: the lowest value and the step in the stock app; the highest is 100. This app must not
   offer more
-- to find out first: the exact frame the stock app sends, the step, and whether the value survives a restart:
-  [X4 and X5](experiments.md#x4-the-exact-bytes-of-the-stock-app). Without that recording there is no write
+- to find out first: the exact frame the stock app sends, and the step:
+  [X4 and X5](experiments.md#x4-the-exact-bytes-of-the-stock-app). Without that recording there is no write. The value
+  survives a restart (2026-12-29)
 - the owner decides then whether this app may send the unchanged current and voltage back, if the stock app does (R-013)
 - baseline for a test ride: gear 2 at 90 % with both motors reaches about 35 km/h on the flat
 - done when: the owner changes the limit by one step, sees it in the stock app and restores it
@@ -41,7 +43,8 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 - status: blocked by T-002
 - first: [X8 and X9](experiments.md#x8-eabs-one-step-down)
 - note: they share bytes, and EABS must be written to two of them. The stock app has one value for all
-  gears; find out whether a change there reaches every gear, and do the same
+  gears. The owner's change reached every gear (2026-12-29), but where they made it is not recorded. X4 shows whether and
+  how the stock app does that: do the same
 
 ## T-004 - Write motor mode and TCS
 - status: blocked by T-002
@@ -67,14 +70,23 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 - done when: both languages cover every screen, the first visit follows the browser language, and a
   manual choice is remembered
 
-## T-009 - Say that the throttle is live when the app asks to switch gears
-- status: needs-grill, does not depend on the scooter
-- why: gears switch only while parking mode is off, and then a touch of the throttle launches the scooter. The app asks
-  to switch gears without saying so. Found by the review of #13, the owner has not asked for it
-- to decide with the owner: whether they want it, and the words
+## T-011 - Small things about connecting, seen in a review
+- status: ready, none is urgent and none is new
+- a double tap on "Підключити знову" hits "Скасувати", which appears in the same place, and the reading on screen is lost
+- with a very weak signal the tab stays blank until the network gives up, although the offline copy is ready
+- cancelled while Chrome was still connecting and started again at once, the second attempt failed too and a third one
+  worked. Seen only in Chrome's own emulation of Bluetooth, never on the phone: look there first
 
 ## Done
 
+- T-010 (2026-12-29): the version on the start screen, and a second round of checks on fake scooters, both asked for by
+  the owner. The app state had no unit test at all; now it has them, with random sequences of taps and breakdowns, and the
+  browser check replays the owner's own frames. Found and fixed: a release that arrived only in part left an empty page
+  without signal; after a lost link the diagnosis went on waiting for frames, and the report left out bytes that made no
+  sense; a screen opened scrolled down, with its button out of sight. The report now tells the time of the data. Checked
+  against fake scooters only.
+- T-009 (2026-12-29): **dropped** by the owner. The app was to say that the throttle is live when it asks to switch
+  gears. They know that anyway and want nothing superfluous.
 - T-008 (2026-12-27): a verified knowledge base of every setting, asked for by the owner:
   [settings.md](settings.md), [sources.md](sources.md), [experiments.md](experiments.md), and
   [protocol.md](protocol.md) corrected. Research only: no app code, nothing sent to the scooter. Six agents searched, a

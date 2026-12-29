@@ -38,6 +38,8 @@ function status(): string {
   return PROGRESS[p]
 }
 
+const builtAt = new Date(__BUILT_AT__).toLocaleString('uk', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+
 /** The panel is drawn like a road direction sign: blue, with a white line inside the edge. */
 export function Sign() {
   const p = phase.value
@@ -45,6 +47,7 @@ export function Sign() {
     <header class="sign">
       <h1>Blade Mini Ultra</h1>
       <p role="status">{status()}</p>
+      {p === 'idle' && <p class="version">Версія від {builtAt}</p>}
       {demo.value && p !== 'idle' && <p class="demo">Демо: це вигаданий самокат</p>}
       <div class="sign-actions">
         {p === 'idle' && bluetoothSupported && <button onClick={() => connect()}>Підключити самокат</button>}

@@ -33,10 +33,18 @@ Both ways: **one setting at a time** and **ready profiles in one tap**.
 The app should be available in Ukrainian and English. Today it is only in Ukrainian; see T-006 in the
 [backlog](backlog.md).
 
+## What the owner expects of the app itself
+
+- The version stands right on the start screen, so that they know whether the phone has the new one or still the old one
+  (2026-12-29).
+- Another round of checks on fake scooters, and good test coverage, to be sure that the code is correct (2026-12-29).
+
 ## Not chosen when offered
 
 - A riding dashboard, battery health, a trip log
 - Lights and the custom key
+- A warning in the app that the throttle is live while parking mode is off (2026-12-29): the owner knows that anyway
+  and wants nothing superfluous
 
 ## Order of delivery
 

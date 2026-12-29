@@ -25,10 +25,10 @@ const startedAt = signal(0)
 const now = signal(0)
 
 export const verdict = computed(() => {
-  const connectedMs = now.value - startedAt.value
   const online = phase.value === 'online'
   return judge(scooter.value, {
-    connectedMs,
+    // Without a connection there is nothing left to wait for.
+    connectedMs: online ? now.value - startedAt.value : Infinity,
     // After a disconnect the silence is expected, so the verdict goes back to what was read.
     quietMs: online ? now.value - (lastDataAt.value?.getTime() ?? startedAt.value) : 0,
     ...traffic.value,
@@ -201,6 +201,7 @@ export async function copyReport() {
     state: scooter.value,
     verdict: verdict.value,
     phase: phase.value,
+    lastDataAt: lastDataAt.value,
     received: splitter.received,
     dropped: splitter.dropped,
     unparsed: splitter.unparsed,
