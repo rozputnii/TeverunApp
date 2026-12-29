@@ -87,6 +87,7 @@ The owner did not pick these himself. Change them freely when there is a reason.
 | The tab about the scooter's display teaches the buttons of the newest manuals (L4), after a check on P01 that changes nothing | The one official manual that has this display and names the Ultra (L2) teaches other buttons, but it is older than the scooter. Until X12 nobody knows which is right |
 | That tab shows only numbers the scooter has sent, no fixed ones | The site is public, and another Blade Mini Ultra may have other factory values |
 | That tab marks a changed value, but no alert tells the rider to set it back | The first reading may already be the wrong one. In a draft the alert then asked for the wrong battery voltage |
+| The high byte of the voltage, which the scooter does not send, is completed from the charge | It is right as long as the voltage is within 10 V of what 16 cells usually have at that charge. It is made for the owner's 60 V: a 36 or 72 V model that sends the same would show a wrong number |
 | L1 for reading a setting does not count as L1 for writing it | Reading a byte shows where a value stands, not what a write does |
 | Anti-theft and settings missing from the stock app are never written | They can strand the rider and improve neither of the two reasons for the app |
 | A merge, or an automatic merge, only after the review is closed | R-014 alone would allow it as soon as CI is green, before the review that R-015 asks for |

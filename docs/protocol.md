@@ -98,7 +98,8 @@ Confirmed on the scooter (2026-12-27, or the date given):
   hardly moves then (the owner says so). After about 73 minutes on the owner's charger they read 22, like the display, and
   later 66, like the display again.
 - **Voltage** (2026-12-29). Byte 5 of `55 52`, in tenths of a volt, **without the high byte**: 60.2 V would be `02 5A`,
-  and only the `5A` comes. Byte 4 is always 0. The charge tells which multiple of 25.6 V is missing:
+  and only the `5A` comes. Byte 4 is always 0. The charge tells which multiple of 25.6 V is missing. The charger of the
+  Ultra gives 67.2 V (O1 in [sources.md](sources.md), p. 17), which makes 16 cells of 4.2 V in a row:
 
   | Charge | Byte 5 | Voltage | Per cell, of 16 | On the display |
   |---|---|---|---|---|

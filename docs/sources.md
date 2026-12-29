@@ -18,7 +18,7 @@ before v2) and I1 (an importer's manual for the Ultra, November 2026).
 
 | Id | Source | Model, date | Good for |
 |---|---|---|---|
-| O1 | [blade-mini-manual-2025.pdf](https://teverun.com/wp-content/uploads/2025/01/blade-mini-manual-2025.pdf), p. 9 to 12, 15 and 17 | Blade Mini, Pro **and Ultra**, 2025-01-02 | names and ranges of the display menu, buttons, error codes. Its defaults are shared by three models (52 V, 8.5 in), so they are **not** the Ultra's |
+| O1 | [blade-mini-manual-2025.pdf](https://teverun.com/wp-content/uploads/2025/01/blade-mini-manual-2025.pdf), p. 9 to 12, 15 and 17 | Blade Mini, Pro **and Ultra**, 2025-01-02 | names and ranges of the display menu, buttons, error codes, the 67.2 V of the Ultra's charger. Its defaults are shared by three models (52 V, 8.5 in), so they are **not** the Ultra's |
 | O2 | [gt-manual-2026.pdf](https://teverun.com/wp-content/uploads/2026/03/gt-manual-2026.pdf), p. 9 to 12 and 15 | shared manual, pictures a Blade Mini, does not name the Ultra, 2026-03 | newer ranges: EABS 0 to 5, temperature 80 to 150; newer buttons of the menu |
 | O3 | [space-manual.pdf](https://teverun.com/wp-content/uploads/2026/03/space-manual.pdf), p. 9 to 12 and 15 | Space, 2025-06 | the same menu and buttons as O2 |
 | O4 | [2026 Fighter manual](https://drive.google.com/file/d/1UGNpTQ06ScQI43HKzWDD3TO86YMzrQ1I/view), p. 9 | Fighter line, no Blade, 2026-03 | "Range 1%-100% of top speed" |

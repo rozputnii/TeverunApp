@@ -120,6 +120,7 @@ try {
     await button('Діагностика').click()
     await page.getByRole('heading', { name: 'Чи підходить протокол' }).waitFor()
     assert.equal(await scrolled(), 0)
+    assert.equal((await rows(page)).Напруга, '63.0 В', 'whole volts have tenths as well')
   })
   await step('copies a report without the scooter number', async () => {
     await button('Скопіювати звіт').click()
@@ -198,6 +199,14 @@ try {
     )
     const lastData = Date.parse(report.match(/^last data: (.+)$/m)[1])
     assert.ok(Math.abs(Date.now() - lastData) < 5000, 'the report tells the time of the data')
+
+    // At 51.2 V the only byte of the voltage that comes is 0, just like an empty field.
+    await real.page.evaluate((report) => (window.fakeScooter.report = report), {
+      ...CHARGED_66,
+      pack: '55 52 00 00 00 00 00 00 08 08 08 08 00 00 00 00 00 00 00 6B',
+    })
+    await real.page.getByText('8 %', { exact: true }).waitFor()
+    assert.equal((await rows(real.page)).Напруга, 'немає даних')
   })
   await step('explains the display of the scooter, with its own numbers once connected', async () => {
     const help = await open()
@@ -241,6 +250,9 @@ try {
     ])
     assert.deepEqual(new Set(Object.values(await menu(page))), new Set(['']))
     await page.getByText('Підключи самокат, перш ніж відкривати його меню').waitFor()
+    // It names a tab that is there only with a scooter.
+    const whereGear = page.getByText('видно у вкладці «Налаштування»')
+    assert.equal(await whereGear.count(), 0)
     await whole('7-display')
 
     // An attempt that fails says so right here, although the rider has scrolled down while it was going on.
@@ -256,6 +268,7 @@ try {
 
     await page.getByRole('button', { name: 'Підключити самокат' }).click()
     await page.getByText('Праворуч числа, які передав самокат.').waitFor()
+    await whereGear.waitFor()
     assert.deepEqual(await tabs(), ['Налаштування', 'Діагностика', 'Дисплей'])
     await stands('Дисплей')
     const own = {
