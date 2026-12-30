@@ -39,6 +39,10 @@ export const verdict = computed(() => {
 })
 export const hasData = computed(() => scooter.value.common !== null)
 export const busy = computed(() => ['choosing', 'connecting', 'discovering', 'greeting'].includes(phase.value))
+/** The numbers on screen are the scooter's own at this moment, and not what it said before it went silent or away. */
+export const live = computed(() => phase.value === 'online' && verdict.value.kind !== 'stalled')
+/** There is a scooter to show: one that is connected, or the reading of one that was. */
+export const inside = computed(() => phase.value === 'online' || phase.value === 'lost' || (busy.value && hasData.value))
 export const bluetoothSupported = typeof navigator !== 'undefined' && 'bluetooth' in navigator
 
 const splitter = new FrameSplitter()
@@ -52,20 +56,35 @@ let attempt = 0
 /** No reading at all, except for what the settings were at first: they may change while the link is down. */
 const forgotten = (all = false): ScooterState => ({ ...emptyState, first: all ? null : scooter.value.first })
 
-function begin(isDemo: boolean): LinkEvents {
+/**
+ * Starts an attempt. `keep` leaves the reading on screen until the new link has something to put in its place: the scooter
+ * may be asleep or out of reach, and going through all gears again is work.
+ */
+function begin({ isDemo = false, keep = false } = {}): LinkEvents & { onReady(): void } {
   const mine = ++attempt
   const current = () => mine === attempt
-  splitter.reset()
+  let kept = keep && hasData.value
+  const startOver = () => {
+    kept = false
+    splitter.reset()
+    batch(() => {
+      scooter.value = forgotten(isDemo)
+      lastDataAt.value = null
+      startedAt.value = now.value = 0
+      traffic.value = { received: 0, dropped: 0 }
+    })
+  }
   batch(() => {
-    scooter.value = forgotten(isDemo)
-    services.value = []
     error.value = null
     demo.value = isDemo
-    lastDataAt.value = null
-    startedAt.value = now.value = 0
-    traffic.value = { received: 0, dropped: 0 }
+    if (kept) return
+    services.value = []
+    startOver()
   })
   return {
+    onReady() {
+      if (current() && kept) startOver()
+    },
     onStage(stage) {
       if (current()) phase.value = stage
     },
@@ -74,6 +93,7 @@ function begin(isDemo: boolean): LinkEvents {
     },
     onData(chunk) {
       if (!current()) return
+      if (kept) startOver()
       const frames = splitter.push(chunk)
       batch(() => {
         traffic.value = { received: splitter.received, dropped: splitter.dropped }
@@ -88,7 +108,7 @@ function begin(isDemo: boolean): LinkEvents {
       const dropped = link !== null
       link = null
       batch(() => {
-        phase.value = hasData.value ? 'lost' : 'idle'
+        phase.value = ended()
         // With data on screen the headline says it all; otherwise the rider would land on the start
         // screen without a word.
         if (dropped && !hasData.value) error.value = new LinkError('dropped', "Самокат розірвав з'єднання")
@@ -96,6 +116,9 @@ function begin(isDemo: boolean): LinkEvents {
     },
   }
 }
+
+/** Where the end of a connection or of an attempt leads: a reading stays on screen. */
+const ended = (): Phase => (hasData.value ? 'lost' : 'idle')
 
 function startClock() {
   startedAt.value = now.value = Date.now()
@@ -128,7 +151,7 @@ if (typeof document !== 'undefined') {
 }
 
 export async function connect(options: { showAll?: boolean; again?: boolean } = {}) {
-  const events = begin(false)
+  const events = begin({ keep: options.again })
   const mine = attempt
   try {
     if (!options.again || !device) {
@@ -141,20 +164,21 @@ export async function connect(options: { showAll?: boolean; again?: boolean } = 
     const opened = await openLink(device, events)
     if (mine !== attempt) return opened.close()
     link = opened
+    events.onReady()
     phase.value = 'online'
     startClock()
   } catch (cause) {
     if (mine !== attempt) return
     const failure = cause instanceof LinkError ? cause : new LinkError('failed', String(cause))
     batch(() => {
-      phase.value = 'idle'
+      phase.value = ended()
       error.value = failure.reason === 'cancelled' ? null : failure
     })
   }
 }
 
 export function connectDemo() {
-  const events = begin(true)
+  const events = begin({ isDemo: true })
   link = openDemoLink(events)
   name.value = link.name
   phase.value = 'online'
@@ -170,13 +194,14 @@ export function disconnect() {
   }
   attempt++
   device?.gatt?.disconnect()
-  phase.value = 'idle'
+  phase.value = ended()
 }
 
 export function goHome() {
   attempt++
   batch(() => {
     phase.value = 'idle'
+    error.value = null
     tab.value = 'settings'
     scooter.value = forgotten()
     services.value = []
@@ -192,7 +217,8 @@ function say(text: string) {
 }
 
 export function saveBackup() {
-  const now = new Date()
+  // A file made after the link was lost holds what was read before that, so it carries that time.
+  const now = lastDataAt.value ?? new Date()
   const json = JSON.stringify(makeBackup(scooter.value, name.value, now), null, 2)
   const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
   const anchor = document.createElement('a')
@@ -200,7 +226,7 @@ export function saveBackup() {
   anchor.download = backupFileName(now)
   anchor.click()
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
-  say('Бекап збережено в завантаження')
+  say('Бекап передано в завантаження')
 }
 
 export async function copyReport() {

@@ -279,7 +279,7 @@ describe('verdict', () => {
 
   it.each([
     ['an impossible nominal voltage', 0x71, { 3: 1, 6: 90, 11: 65, 15: 61 }, '61 В'],
-    ['a gear that does not exist', 0x71, { 3: 0, 6: 90, 11: 65, 15: 60 }, 'передача 0'],
+    ['a gear that does not exist', 0x71, { 3: 0, 5: 15, 6: 90, 7: 100, 11: 65, 15: 60 }, 'передача 0'],
     ['a limit above 100 %', 0x71, { 3: 1, 6: 90, 11: 120, 15: 60 }, '120 %'],
     ['an empty current field', 0x52, { 2: 0x02, 3: 0x76, 8: 87 }, 'струм'],
     ['cells that do not add up to the pack', 0x53, { 14: 20, 15: 0x0f, 16: 0x50, 17: 0x0f, 18: 0x47 }, '20 комірок'],
@@ -290,12 +290,20 @@ describe('verdict', () => {
     expect(judge(state, later)).toMatchObject({ kind: 'suspicious', problems: [expect.stringContaining(problem)] })
   })
 
-  const settings = { 3: 1, 6: 90, 11: 65, 15: 60 }
+  /** Like those of the demo, so that they agree with its other gears. */
+  const settings = { 3: 1, 5: 15, 6: 90, 7: 100, 11: 65, 15: 60 }
   const battery = { 2: 0x02, 3: 0x76, 6: 0x27, 7: 0x18, 8: 87 }
   const word = (at: number, value: number) => ({ [at]: value >> 8, [at + 1]: value & 0xff })
   it.each<[string, number, (value: number) => Record<number, number>, number[], [value: number, problem: string][]]>([
     ['gear', 0x71, (v) => ({ ...settings, 3: v }), [1, 5], [[0, 'передача 0'], [6, 'передача 6']]],
-    ['speed limit in %', 0x71, (v) => ({ ...settings, 11: v }), [1, 100], [[0, 'швидкості 0 %'], [101, 'швидкості 101 %']]],
+    ['speed limit in %', 0x71, (v) => ({ ...settings, 11: v }), [0, 100], [[101, 'швидкості 101 %']]],
+    ['protection temperature', 0x71, (v) => ({ ...settings, 7: v }), [0, 150], [[151, 'перегріву 151 °C'], [255, 'перегріву 255 °C']]],
+    ['magnets of the speed sensor', 0x71, (v) => ({ ...settings, 5: v }), [0, 100], [[101, 'швидкості 101'], [255, 'швидкості 255']]],
+    ['start strength in front', 0x71, (v) => ({ ...settings, 8: v }), [0, 5], [[6, 'старту 6'], [15, 'старту 15 на передачі 1']]],
+    ['start strength at the rear', 0x71, (v) => ({ ...settings, 9: v }), [0, 5], [[6, 'старту 6']]],
+    ['EABS', 0x71, (v) => ({ ...settings, 9: v << 4 }), [0, 5], [[6, 'EABS 6'], [15, 'EABS 15 на передачі 1']]],
+    ['current in front', 0x71, (v) => ({ ...settings, 12: v }), [0, 50], [[51, 'мотора 51 А'], [255, 'мотора 255 А на передачі 1']]],
+    ['current at the rear', 0x71, (v) => ({ ...settings, 13: v }), [0, 50], [[51, 'мотора 51 А']]],
     ['wheel in tenths of an inch', 0x71, (v) => ({ ...settings, 6: v }), [50, 150], [[49, 'колеса 4.9'], [151, 'колеса 15.1']]],
     ['nominal voltage', 0x71, (v) => ({ ...settings, 15: v }), [52, 60, 72], [[59, 'напруга 59 В'], [61, 'напруга 61 В']]],
     ['charge in %', 0x52, (v) => ({ ...battery, 8: v }), [0, 100], [[101, 'заряд 101 %'], [255, 'заряд 255 %']]],
@@ -319,11 +327,41 @@ describe('verdict', () => {
     expect([592, 664].map(verdict)).toEqual(['suspicious', 'suspicious'])
   })
 
+  it('does not trust a frame of nothing but FF or zeros', () => {
+    const state = (blank: number) => fold([...demoFrames(1), frame(0x71, Object.fromEntries(Array.from({ length: 17 }, (_, i) => [i + 2, blank])))])
+    for (const blank of [0x00, 0xff]) expect(judge(state(blank), later).kind).toBe('suspicious')
+  })
+
+  it.each<[string, number, number, string]>([
+    ['nominal voltage', 15, 72, 'номінальна напруга 60 і 72 В'],
+    ['protection temperature', 7, 0, 'захист від перегріву 110 і 0 °C'],
+    ['wheel', 6, 85, 'розмір колеса 10 і 8.5'],
+    ['magnets', 5, 15, 'магніти датчика швидкості 30 і 15'],
+  ])('notices another %s in a gear, whichever gear is on', (_, at, value, problem) => {
+    const { gears, pack, drive } = CHARGED_100
+    const odd = fromHex(gears[2]!)
+    odd[at] = value
+    odd[19] = crc8(odd, 19)
+    const read = fold([pack, gears[1]!, gears[3]!, drive].map(fromHex))
+    expect(judge(read, later)).toEqual({ kind: 'ok' })
+    const suspicious = { kind: 'suspicious', problems: [`на різних передачах різні числа: ${problem}`] }
+    expect(judge(fold([odd], read), later)).toEqual(suspicious)
+    expect(judge(fold([odd, fromHex(gears[3]!)], read), later)).toEqual(suspicious)
+    // Set right again and read once more, it is forgotten.
+    expect(judge(fold([odd, fromHex(gears[2]!)], read), later)).toEqual({ kind: 'ok' })
+  })
+
+  it('has nothing against a rider who changes a setting that is theirs to change', () => {
+    // The gears not switched to since then still have the old number: only the factory's own have to agree.
+    const state = fold([CHARGED_100.pack, LIMIT_90.gears[1]!, CHARGED_100.gears[2]!, CHARGED_100.drive].map(fromHex))
+    expect(judge(state, later)).toEqual({ kind: 'ok' })
+  })
+
   it('names every problem, not only the first', () => {
-    const state = fold([...demoFrames(1), frame(0x71, { ...settings, 3: 7, 11: 0 }), frame(0x72, {})])
+    const state = fold([...demoFrames(1), frame(0x71, { ...settings, 3: 7, 11: 101 }), frame(0x72, {})])
     expect(judge(state, later)).toEqual({
       kind: 'suspicious',
-      problems: ['передача 7', 'ліміт швидкості 0 %', 'жоден мотор не позначено як увімкнений'],
+      problems: ['передача 7', 'ліміт швидкості 101 %', 'жоден мотор не позначено як увімкнений'],
     })
   })
 

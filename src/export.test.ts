@@ -145,6 +145,19 @@ it('hides a serial in a damaged frame, even a binary one', () => {
   expect(report).toContain(`unparsed: 55 41${' ··'.repeat(18)} 55 71 01`)
 })
 
+it('hides both when one private frame was cut short by the next', () => {
+  const second = [0x55, 0x42, ...Array.from({ length: 18 }, (_, i) => 0x8c + i)]
+  for (let cut = 2; cut < 20; cut++) {
+    const first = [0x55, 0x41, ...Array.from({ length: cut - 2 }, () => 0x81)]
+    const { length } = [...first, ...second]
+    const report = makeReport({ ...input, verdict: { kind: 'garbled' }, unparsed: [...first, ...second, 0x55, 0x71, 0x01] })
+    const line = report.match(/^unparsed: (.+)$/m)![1]!
+    expect(line.split(' '), `cut after ${cut} bytes`).toHaveLength(length + 3)
+    expect(line, `cut after ${cut} bytes`).not.toMatch(/8[0-9A-F]|9[0-9A-F]/)
+    expect(line).toMatch(/55 71 01$/)
+  }
+})
+
 it('hides a serial split by separators', () => {
   expect(maskText(toHex(new TextEncoder().encode('AB-12.X4_67')))).toBe(Array(11).fill('··').join(' '))
 })

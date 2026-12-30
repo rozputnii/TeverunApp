@@ -11,7 +11,8 @@ const TELEMETRY_FRAMES = new Set(['43', '52', '53', '54', '71', '72', '73'])
 const HIDDEN = '··'
 /** Four letters, digits or separators in a row, written as hex: may be a piece of a serial. */
 const TEXT = /(?:(?:2[0DEF]|3[0-9A]|4[1-9A-F]|5[0-9AF]|6[1-9A-F]|7[0-9A])(?: |$)){4,}/g
-const PRIVATE_FRAME = /(55 4[12])((?: [0-9A-F]{2}){1,18})/g
+/** Any byte of a private frame. One that was cut short does not end where the next one starts, so each byte looks back. */
+const PRIVATE_BYTE = /(?<=55 4[12](?: [0-9A-F]{2}){0,17} )[0-9A-F]{2}/g
 
 /** Hides what looks like text, because an undocumented frame may carry a serial too. */
 export function maskText(hex: string): string {
@@ -20,7 +21,7 @@ export function maskText(hex: string): string {
 
 /** Bytes that made no valid frame. A damaged frame with a serial is still a frame with a serial. */
 export function maskUnparsed(hex: string): string {
-  return maskText(hex.replace(PRIVATE_FRAME, (_, head: string, rest: string) => head + rest.replace(/[0-9A-F]{2}/g, HIDDEN)))
+  return maskText(hex.replace(PRIVATE_BYTE, HIDDEN))
 }
 
 /** A frame that is safe to show on a screenshot and to paste in public. */

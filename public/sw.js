@@ -1,5 +1,5 @@
-// Keeps the app usable where there is no signal. Pages come from the network first, so a new
-// release shows up at once; hashed assets never change, so the cached copy is always right.
+// Keeps the app usable where there is no signal. Hashed assets never change, so the cached copy is always right. Everything
+// else comes from the network first, so a new release shows up at once, with its name, colours and icons.
 const CACHE = 'blade-v1'
 
 self.addEventListener('install', (event) => {
@@ -24,15 +24,16 @@ self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim(
 self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return
-  event.respondWith(request.mode === 'navigate' ? networkFirst(request) : cacheFirst(request))
+  if (request.mode === 'navigate') event.respondWith(page(request))
+  else event.respondWith(request.url.includes('/assets/') ? cacheFirst(request) : networkFirst(request))
 })
 
-async function networkFirst(request) {
+async function page(request) {
   try {
     // GitHub Pages lets the browser reuse a page for ten minutes; ask the server every time instead.
-    const page = await fetch(request, { cache: 'no-cache' })
-    await keep(page.clone())
-    return page
+    const fresh = await fetch(request, { cache: 'no-cache' })
+    await keep(fresh.clone())
+    return fresh
   } catch {
     const cache = await caches.open(CACHE)
     return (await cache.match('./', { ignoreVary: true })) ?? Response.error()
@@ -54,12 +55,25 @@ async function keep(page) {
   return assets
 }
 
+/** The manifest and the icons keep their names from release to release. */
+async function networkFirst(request) {
+  const cache = await caches.open(CACHE)
+  try {
+    const fresh = await fetch(request, { cache: 'no-cache' })
+    // Only what the offline copy has already, so that it does not collect whatever is asked for.
+    if (fresh.ok && (await cache.match(request, { ignoreVary: true }))) await cache.put(request, fresh.clone())
+    return fresh
+  } catch {
+    return (await cache.match(request, { ignoreVary: true })) ?? Response.error()
+  }
+}
+
 async function cacheFirst(request) {
   const cache = await caches.open(CACHE)
   // Hashed names already identify the content; a Vary header must not hide the cached copy.
   const cached = await cache.match(request, { ignoreVary: true })
   if (cached) return cached
   const response = await fetch(request)
-  if (response.ok && request.url.includes('/assets/')) await cache.put(request, response.clone())
+  if (response.ok) await cache.put(request, response.clone())
   return response
 }
