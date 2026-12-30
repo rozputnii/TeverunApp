@@ -80,9 +80,17 @@ async function showsVersion(page, iso) {
   assert.equal(label, `Версія від ${date}`)
 }
 
-async function step(name, run) {
-  await run()
-  console.log(`ok  ${name}`)
+/** Steps that share the first page or the clipboard, which is one for the whole browser. They run in this order. */
+const inOrder = []
+/** Steps with a page of their own. They run next to the others, a few at a time. */
+const apart = []
+const step = (name, run) => inOrder.push({ name, run })
+const stepApart = (name, run) => apart.push({ name, run })
+async function work(steps) {
+  for (let next = steps.shift(); next; next = steps.shift()) {
+    await next.run()
+    console.log(`ok  ${next.name}`)
+  }
 }
 
 try {
@@ -90,17 +98,17 @@ try {
   const button = (name) => page.getByRole('button', { name })
   const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png` })
 
-  await step('says on the start screen when this version was built', async () => {
+  step('says on the start screen when this version was built', async () => {
     const [builtAt] = built.js.text.match(BUILT_AT)
     assert.ok(Math.abs(Date.parse(builtAt) - statSync('dist/index.html').mtimeMs) < 60_000, 'the time of this very build')
     await showsVersion(page, builtAt)
   })
-  await step('connects and recognizes the protocol', async () => {
+  step('connects and recognizes the protocol', async () => {
     await shot('1-home')
     await button('Підключити самокат').click()
     await page.getByText('Підключено, протокол підходить').waitFor()
   })
-  await step('collects gears as the rider switches them', async () => {
+  step('collects gears as the rider switches them', async () => {
     await button('Передача 2, зчитано').waitFor()
     await page.evaluate(() => (window.fakeScooter.gear = 3))
     await button('Передача 3, зчитано').waitFor()
@@ -108,12 +116,12 @@ try {
     await page.waitForTimeout(400)
     await shot('2-settings')
   })
-  await step('saves a backup with both gears', async () => {
+  step('saves a backup with both gears', async () => {
     const [download] = await Promise.all([page.waitForEvent('download'), button('Зберегти бекап').click()])
     const backup = JSON.parse(readFileSync(await download.path(), 'utf8'))
     assert.deepEqual(Object.keys(backup.raw.gears), ['2', '3'])
   })
-  await step('opens every screen from its top', async () => {
+  step('opens every screen from its top', async () => {
     const scrolled = () => page.evaluate(() => scrollY)
     await page.evaluate(() => scrollTo(0, 1e5))
     assert.ok((await scrolled()) > 0)
@@ -122,7 +130,7 @@ try {
     assert.equal(await scrolled(), 0)
     assert.equal((await rows(page)).Напруга, '63.0 В', 'whole volts have tenths as well')
   })
-  await step('copies a report without the scooter number', async () => {
+  step('copies a report without the scooter number', async () => {
     await button('Скопіювати звіт').click()
     await page.getByText('Звіт скопійовано').waitFor()
     const report = await page.evaluate(() => navigator.clipboard.readText())
@@ -130,15 +138,15 @@ try {
     assert.doesNotMatch(report, /FAKE0001/)
     await shot('3-diagnostics')
   })
-  await step('sends the scooter only the greeting', async () => {
+  step('sends the scooter only the greeting', async () => {
     const written = await page.evaluate(() => window.fakeScooter.written)
     assert.deepEqual([...new Set(written)], [GREETING])
   })
-  await step('keeps the data on screen when the link drops', async () => {
+  step('keeps the data on screen when the link drops', async () => {
     await page.evaluate(() => window.fakeScooter.drop())
     await page.getByText("Від'єднано, дані станом на").waitFor()
   })
-  await step('shows what the display and the stock app of the owner showed', async () => {
+  step('shows what the display and the stock app of the owner showed', async () => {
     const real = await open({ permissions: ['clipboard-read', 'clipboard-write'] })
     const tap = (name) => real.page.getByRole('button', { name }).click()
     await real.page.evaluate((report) => Object.assign(window.fakeScooter, { report, gear: 1 }), CHARGED_66)
@@ -208,7 +216,7 @@ try {
     await real.page.getByText('8 %', { exact: true }).waitFor()
     assert.equal((await rows(real.page)).Напруга, 'немає даних')
   })
-  await step('explains the display of the scooter, with its own numbers once connected', async () => {
+  stepApart('explains the display of the scooter, with its own numbers once connected', async () => {
     const help = await open()
     const { page } = help
     const tab = (name) => page.getByRole('navigation').getByRole('button', { name })
@@ -312,7 +320,7 @@ try {
     assert.deepEqual(await menu(page), { ...own, P08: '2 → 3' })
     assert.deepEqual([...new Set(await page.evaluate(() => window.fakeScooter.written))], [GREETING])
   })
-  await step('stops connecting when the rider changes their mind', async () => {
+  stepApart('stops connecting when the rider changes their mind', async () => {
     const hasty = await open()
     await hasty.page.getByRole('button', { name: 'Підключити самокат' }).click()
     await hasty.page.getByRole('button', { name: 'Скасувати' }).click()
@@ -323,7 +331,7 @@ try {
     assert.equal(await hasty.page.getByRole('alert').count(), 0)
     assert.deepEqual(await hasty.page.evaluate(() => window.fakeScooter.written), [])
   })
-  await step('points a browser without Bluetooth to the right one, with the demo and the version', async () => {
+  stepApart('points a browser without Bluetooth to the right one, with the demo and the version', async () => {
     const other = await open({}, { bluetooth: false })
     await other.page.getByRole('heading', { name: 'Відкрий у Chrome на Android' }).waitFor()
     await other.page.getByText(/^Версія від /).waitFor()
@@ -335,7 +343,7 @@ try {
     await other.page.getByRole('button', { name: 'Відкрити демо' }).click()
     await other.page.getByText('Демо: це вигаданий самокат').waitFor()
   })
-  await step('connects again without the list and starts a new reading', async () => {
+  stepApart('connects again without the list and starts a new reading', async () => {
     const again = await open()
     const tap = (name) => again.page.getByRole('button', { name }).click()
     await tap('Підключити самокат')
@@ -349,7 +357,7 @@ try {
     await again.page.getByRole('button', { name: 'Передача 2, не зчитано' }).waitFor()
     assert.equal(await again.page.evaluate(() => window.fakeScooter.choosers), 1)
   })
-  await step('shows a new release at the next visit, and never half of one', async () => {
+  stepApart('shows a new release at the next visit, and never half of one', async () => {
     const site = mkdtempSync(join(tmpdir(), 'blade-'))
     cpSync('dist', site, { recursive: true })
     // Like GitHub Pages: 404 when a file is missing, not the start page, and ten minutes in which the browser may reuse it.
@@ -406,20 +414,20 @@ try {
       rmSync(site, { recursive: true, force: true })
     }
   })
-  await step('opens offline', async () => {
+  step('opens offline', async () => {
     await page.evaluate(() => navigator.serviceWorker.ready)
     await context.setOffline(true)
     await page.reload()
     await button('Підключити самокат').waitFor()
     await context.setOffline(false)
   })
-  await step('explains a device that is not a scooter', async () => {
+  step('explains a device that is not a scooter', async () => {
     await page.evaluate(() => (window.fakeScooter.foreign = true))
     await button('Підключити самокат').click()
     await page.getByText('знайомого сервісу на ньому немає').waitFor()
     await shot('4-foreign-device')
   })
-  await step('says that Bluetooth is off, and nothing when the rider closes the list', async () => {
+  stepApart('says that Bluetooth is off, and nothing when the rider closes the list', async () => {
     const off = await open()
     const alert = off.page.getByRole('alert')
     await off.page.evaluate(() => (window.fakeScooter.refusal = 'Bluetooth adapter not available.'))
@@ -429,7 +437,7 @@ try {
     await off.page.getByRole('button', { name: 'Підключити самокат' }).click()
     await alert.waitFor({ state: 'detached' })
   })
-  await step('notices silence, a stopped stream and a dropped link', async () => {
+  stepApart('notices silence, a stopped stream and a dropped link', async () => {
     const quiet = await open({}, { fakeClock: true })
     const connect = quiet.page.getByRole('button', { name: 'Підключити самокат' })
     const mute = (value) => quiet.page.evaluate((v) => (window.fakeScooter.mute = v), value)
@@ -454,11 +462,11 @@ try {
     await quiet.page.evaluate(() => window.fakeScooter.drop())
     await quiet.page.getByRole('alert').getByText("розірвав з'єднання").waitFor()
   })
-  await step('blocks requests to other sites', async () => {
+  step('blocks requests to other sites', async () => {
     const policy = page.locator('meta[http-equiv="Content-Security-Policy"]')
     assert.match(await policy.getAttribute('content'), /default-src 'self'/)
   })
-  await step('fits a narrow dark screen', async () => {
+  stepApart('fits a narrow dark screen', async () => {
     const small = await open({ viewport: { width: 360, height: 780 }, colorScheme: 'dark' })
     const fits = async (name) => {
       await small.page.screenshot({ path: `${SHOTS}/${name}.png` })
@@ -496,6 +504,7 @@ try {
       }
     }
   })
+  await Promise.all([work(inOrder), work(apart), work(apart), work(apart)])
   assert.deepEqual(problems, [], 'errors in the browser console')
   console.log(`Screenshots: ${SHOTS}`)
 } finally {
