@@ -513,6 +513,8 @@ try {
     for (const [tab, width] of [['Налаштування', 412], ['Дисплей', 320]]) {
       await page.setViewportSize({ width, height: 780 })
       await page.getByRole('navigation').getByRole('button', { name: tab }).click()
+      // Without a reading there is nothing to connect again for, and the first frames take a moment.
+      await page.getByRole('banner').getByText('протокол підходить').waitFor()
       await twice("Від'єднати", button('Підключити знову'))
       await twice('Підключити знову', button('Скасувати'))
       await button("Від'єднати").waitFor()
