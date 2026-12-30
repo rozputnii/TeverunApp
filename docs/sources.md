@@ -18,7 +18,7 @@ before v2) and I1 (an importer's manual for the Ultra, November 2026).
 
 | Id | Source | Model, date | Good for |
 |---|---|---|---|
-| O1 | [blade-mini-manual-2025.pdf](https://teverun.com/wp-content/uploads/2025/01/blade-mini-manual-2025.pdf), p. 9 to 12, 15 and 17 | Blade Mini, Pro **and Ultra**, 2025-01-02 | names and ranges of the display menu, buttons, error codes, the 67.2 V of the Ultra's charger. Its defaults are shared by three models (52 V, 8.5 in), so they are **not** the Ultra's |
+| O1 | [blade-mini-manual-2025.pdf](https://teverun.com/wp-content/uploads/2025/01/blade-mini-manual-2025.pdf), p. 9 to 15 and 17 | Blade Mini, Pro **and Ultra**, 2025-01-02 | names and ranges of the display menu, buttons, how to charge, error codes, the 67.2 V of the Ultra's charger. Its defaults are shared by three models (52 V, 8.5 in), so they are **not** the Ultra's |
 | O2 | [gt-manual-2026.pdf](https://teverun.com/wp-content/uploads/2026/03/gt-manual-2026.pdf), p. 9 to 12 and 15 | shared manual, pictures a Blade Mini, does not name the Ultra, 2026-03 | newer ranges: EABS 0 to 5, temperature 80 to 150; newer buttons of the menu |
 | O3 | [space-manual.pdf](https://teverun.com/wp-content/uploads/2026/03/space-manual.pdf), p. 9 to 12 and 15 | Space, 2025-06 | the same menu and buttons as O2 |
 | O4 | [2026 Fighter manual](https://drive.google.com/file/d/1UGNpTQ06ScQI43HKzWDD3TO86YMzrQ1I/view), p. 9 | Fighter line, no Blade, 2026-03 | "Range 1%-100% of top speed" |
@@ -34,7 +34,7 @@ before v2) and I1 (an importer's manual for the Ultra, November 2026).
 
 | Id | Source | Model, date | Good for |
 |---|---|---|---|
-| I1 | [NANOLAB manual, French](https://cdn.shopify.com/s/files/1/0968/8318/files/Teverun-Blade-Mini-Ultra-Manuel-FR.pdf), p. 13, 15 to 18 and 26 | **Blade Mini Ultra** (tubed tyres), rev. 1, 11/2026 | which menu items are factory settings; buttons; P mode; what to do about an error code; 27 Ah, a 2 A charger, about 13 hours |
+| I1 | [NANOLAB manual, French](https://cdn.shopify.com/s/files/1/0968/8318/files/Teverun-Blade-Mini-Ultra-Manuel-FR.pdf), p. 13, 15 to 18, 21 and 26 | **Blade Mini Ultra** (tubed tyres), rev. 1, 11/2026 | which menu items are factory settings; buttons; P mode; what to do about an error code; 27 Ah, a charger with 60 V and 2 A on its label, about 13 hours |
 | I2 | [VOLT manual, French](https://www.volt-corp.com/document/share/154/19619142-59a5-48e5-a694-cfc63b6da82f), p. 11 and 16 | **Blade Mini Ultra**, 2026-01 | EABS 0 to 3, temperature 80 to 150; "reset and select the correct model" stands in a chapter about another display |
 | I3 | [Group PZ manual](https://teverun-official.de/manual/manual-teverun-fighter-mini-blade-mini-gt-en.pdf), p. 11, 12 | Fighter Mini, Blade Mini, GT, 2025/1 | calls the limits a percentage of **power** in one chapter and "speed limit in percent" in another |
 | I4 | [App guide of Teverun Europe](https://teverun-europe.com/2026/06/12/teverun-app-guide-one-smart-companion-for-all-scooter-generations/) | "Lite" and "2.0" interfaces, 2026-06-12 | what the app's switches mean. The page shows other people's scooter numbers: link to it, copy nothing |
@@ -45,6 +45,7 @@ before v2) and I1 (an importer's manual for the Ultra, November 2026).
 | I9 | [Blade Mini page](https://teverun-europe.com/blade-mini/) | Blade Mini series | no smart BMS; "firmware updates are not supported" |
 | I10 | [Ultra, tubed version](https://teverun-europe.com/product/blade-mini-ultra-black/) | Ultra before Bosch | a remote switches a 25 km/h limiter |
 | I11 | [Kaabo Wolf King GTR manual](https://kissmywheels.ch/wp-content/uploads/2024/01/Wolf-King-GTR-User-manual.pdf), p. 7 | another brand, 72 V, 2023 | the same set of parameters, with a separate "Low Voltage" item |
+| I12 | [Charger of Teverun Europe](https://teverun-europe.com/product/charger-60v-67-2v-2a-lp16/) | made for scooters from 2024 on, the Ultra among them | "(60V) 67.2V 2A": both numbers belong to the same charger |
 
 ## Protocol and code
 
@@ -106,9 +107,10 @@ All of them ride the German eKFV version (52 V, other firmware), not ours.
 | G5 | [Kelly KLS-N manual](https://cdn.shopify.com/s/files/1/0714/5101/7533/files/KLS-N_Controller_Manual.pdf) | change settings only with the motor stopped; lift the driven wheels for a test |
 | G6 | [Grin Phaserunner manual](https://ebikes.ca/amfile/file/download/file/252/) | what too much current and a wrong pole count do |
 | G7 | [TRL e-scooter study](https://www.trl.co.uk/uploads/trl/documents/ACA104---In-Depth-Investigation-of-E-Scooter-Performance_1.pdf) | electronic brakes alone do not stop a scooter quickly; hard front braking lifts the rear wheel |
+| G8 | [Battery University, BU-409](https://www.batteryuniversity.com/article/bu-409-charging-lithium-ion) | lithium cells are usually charged to 4.20 V, give or take 0.05 V; more stresses the battery and makes it less safe, and long charging above 4.30 V deposits lithium |
 
 The skeptic (agent G) opened O1 to O10, I1 to I11, R1 to R5, W1 to W3 and G1 to G4. G5 to G7 were read by one
-agent only.
+agent only. I12 and G8 were added on 2026-12-30 and opened by two.
 
 ## Dead ends
 

@@ -7,7 +7,7 @@ test is useful alone. What is already known is in [settings.md](settings.md).
 | # | Test | What changes on the scooter | Needs a computer |
 |---|---|---|---|
 | [X1](#x1-what-exactly-is-this-scooter) | What exactly is this scooter: **answered** | nothing | no |
-| [X2](#x2-voltage-on-the-display) | Voltage on the display: **answered** | nothing | no |
+| [X2](#x2-voltage-on-the-display) | Voltage on the display: **answered**, the charging log goes on | nothing | no |
 | [X3](#x3-parking-mode-and-the-unknown-bit) | Parking mode and the unknown bit | nothing | no |
 | [X4](#x4-the-exact-bytes-of-the-stock-app) | **The exact bytes of the stock app** | units, and back | yes |
 | [X5](#x5-speed-limit-one-step-and-a-restart) | Speed limit, one step and a restart | speed limit, and back | better with |
@@ -51,8 +51,8 @@ at 100 %, EABS 3 and start strength 2, as the owner has set them, and km.
 3  55 71 00 03 00 1E 64 6E 32 32 3C 64 19 19 30 3C 00 00 23 82
 ```
 
-All three were read on 2026-12-29. The last pair is a checksum and changes with everything. Otherwise only the pair of the
-tested setting may differ:
+All three were read on 2026-12-29 and again on 2026-12-30. The last pair is a checksum and changes with everything.
+Otherwise only the pair of the tested setting may differ:
 
 | Tested setting | Pair, counted from 1 | Now |
 |---|---|---|
@@ -105,25 +105,49 @@ came in twenty rounds of frames, so this scooter does not send them on its own.
 [protocol.md](protocol.md#the-owners-scooter). The app shows it under "Діагностика", so it can be compared with the
 display at any charge. The display shows whole volts and seems to cut the tenths off.
 
-| 2026-12-29, UTC | On the charger | Charge | Volts on the display | Pair 6 |
+| UTC | On the charger | Charge | Volts on the display | Pair 6 |
 |---|---|---|---|---|
-| about 15:00 | not yet | 0 % | 48 | `E7`, 48.7 V |
-| 16:13 | about 73 min | 22 % | not noted | `2C`, 55.6 V |
-| 21:01 | about 6 hours in all | 66 % | 60 | `5A`, 60.2 V |
+| 2026-12-29, about 15:00 | not yet | 0 % | 48 | `E7`, 48.7 V |
+| 2026-12-29, 16:13 | about 73 min | 22 % | not noted | `2C`, 55.6 V |
+| 2026-12-29, 21:01 | about 6 hours in all | 66 % | 60 | `5A`, 60.2 V |
+| 2026-12-30, 12:01 | at most 21 hours in all | 100 % | 68 | `A9`, 68.1 V |
 
 **How long a charge takes** is what the owner wants to know, so they send a reading now and then. The minute without the
-charger is neglected, as they asked. The percentage is no measure for it: 22 % took 73 minutes and the next 44 %
-nearly 5 hours, on the same charger. It seems to follow the voltage: 60.2 V were 66 % now and 65 % two days before.
-[I1] gives about 13 hours for 27 Ah with a 2 A charger. The label of the owner's charger has not been read.
+charger is neglected, as they asked. This charge took more than 6 hours, and the scooter stayed on the charger for the whole
+night (the owner says so). Whether the charger was done by 12:01, and since when, is not known: its light is red while it
+charges and green at the end ([O1], p. 13), and nobody noted it. The percentage is no measure for it: 22 % took 73 minutes and
+the next 44 % nearly 5 hours, on the same charger. It seems to follow the voltage: 60.2 V were 66 % on 2026-12-29 and 65 % two
+days before.
+
+**The charger.** The label of the owner's one has not been read. [I1] (p. 13) quotes a label with 60 V and 2 A and gives about
+13 hours for 27 Ah. 60 V is the class of the battery, 67.2 V the end of a charge ([O1], p. 17): Teverun Europe sells a charger
+for the Ultra as "(60V) 67.2V 2A" ([I12]).
+
+**68.1 V is a little more than that.** Lithium cells are usually charged to 4.20 V, give or take 0.05 V. More than that stresses
+the battery and makes it less safe ([G8]). For 16 cells it ends at 68.0 V. So the scooter measures a little too much, or the
+charger gives a little too much, or both. The owner asked whether the whole night on the charger did it. With a sound charger it
+should not: that limits the voltage and cuts the current off when the battery is full ([G8]). **Whether this charger is sound is
+not known**, and the 68.1 V may be a sign that it is not. In any case a battery should stay at its peak as short as possible
+([G8]), and [O1] (p. 13) warns of overcharging after too long a charge.
+
+- **Do not measure at the plug of the charger.** It carries the full voltage, and even after unplugging it must not be touched
+  for about 10 seconds: [O1] (p. 13) warns of an electric shock, [I1] (p. 21) of what is left in it.
+- Take the charger off when it is done ([O1], p. 13). Do not charge for long with nobody there ([O1], p. 14), nor during the
+  night ([I1], p. 21).
+- Do not use the charger again and ask the dealer if its light stays dark, after a fall or a hard hit, with a damaged cable, or
+  if a charge takes too long ([O1], p. 13). From empty, about 13 hours are normal with 2 A ([I1], p. 13).
+- The same if the app shows 68.8 V or more after a charge. The display may still say 68 then. **This limit is ours, not
+  Teverun's** ([L5](settings.md#evidence-levels)): it makes 4.30 V per cell, and long charging above that deposits lithium in
+  the cells ([G8]).
 
 ## X3. Parking mode and the unknown bit
 
 Bit 7 of byte 11 of `55 72` comes and goes. The reference calls it "park".
 
-**Still open.** On 2026-12-29 there were two readings with photos of the display, and P is on every photo. At 0 % of charge
-pair 12 of frame `72` was `08` in the report, at 66 % it was `88` in the report and in the backup. Photos and reports are
-not from the same second, so P may have been off in between. Whether it was on during the other reports is not known,
-because gears can be switched either way.
+**Still open.** On 2026-12-29 and 2026-12-30 there were three readings with photos of the display, and P is on every photo. At
+0 % of charge pair 12 of frame `72` was `08` in the report, at 66 and at 100 % it was `88` in the report and in the backup.
+Photos and reports are not from the same second, so P may have been off in between. Whether it was on during the other
+reports is not known, because gears can be switched either way.
 
 1. Let the scooter stand until P shows on the display. Connect and copy a report.
 2. Stand on the **left** side of the scooter, right hand away from the handlebar: the throttle is on the right. Press the
@@ -395,5 +419,8 @@ off again: on the version before Bosch it is lock and unlock together for 5 seco
 - The items P02, P04, P05, PE, PF and PH of the display menu.
 - Web pages and patched apps that promise to unlock a Teverun.
 
+[O1]: https://teverun.com/wp-content/uploads/2025/01/blade-mini-manual-2025.pdf
 [I1]: https://cdn.shopify.com/s/files/1/0968/8318/files/Teverun-Blade-Mini-Ultra-Manuel-FR.pdf
+[I12]: https://teverun-europe.com/product/charger-60v-67-2v-2a-lp16/
+[G8]: https://www.batteryuniversity.com/article/bu-409-charging-lithium-ion
 [W3]: https://www.escooter-stammtisch.de/forum/index.php?thread/3550-meine-meinung-und-erkenntnisse-zur-offiziellen-teverun-app/

@@ -19,6 +19,8 @@ Work top to bottom, skipping what is blocked. New items get the next free number
   them. A seventh one, after a charge, holds all three gears: each has the settings the owner had changed, and nothing
   else in them is new. An eighth one, at 66 %, came with a backup and photos of the display: the voltage is found and
   agrees with it, the settings are the same as before. The app shows the voltage now
+- 2026-12-30: a ninth one, at 100 %, with a backup and two photos of the display: the voltage agrees again, and no setting
+  has changed
 - corrected by the owner (R-008): the speed limit is a percentage, and there is no speed per gear
 - the owner compared charge, odometer and the speed limit once more after a ride: all correct
 - the owner was asked on 2026-12-27 and chose to stay read-only for now (R-010). Nothing else is missing:
@@ -77,6 +79,9 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 - with a very weak signal the tab stays blank until the network gives up, although the offline copy is ready
 - cancelled while Chrome was still connecting and started again at once, the second attempt failed too and a third one
   worked. Seen only in Chrome's own emulation of Bluetooth, never on the phone: look there first
+- when the link breaks, or "Скасувати" is tapped, after the first settings have come but before connecting is finished, the
+  start screen keeps them. The tab "Дисплей" then shows the scooter's numbers and names the tab "Налаштування", which is not
+  there. After a break the alert above it says that the scooter has sent no settings
 
 ## Done
 

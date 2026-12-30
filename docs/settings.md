@@ -1,8 +1,8 @@
 # Settings of the scooter
 
 What is known about every setting of the owner's Blade Mini Ultra (v2, 2026, 60 V, firmware 2.0.19), as of
-2026-12-27, with the readings of 2026-12-29 added. "Unknown" means nobody has proven it, not that nobody looked.
-Bytes are those of `55 71`, see [protocol.md](protocol.md). Ids such as [O1] link to the source;
+2026-12-27, with the readings of 2026-12-29 and 2026-12-30 added. "Unknown" means nobody has proven it, not that
+nobody looked. Bytes are those of `55 71`, see [protocol.md](protocol.md). Ids such as [O1] link to the source;
 [sources.md](sources.md) says how far each can be trusted. The open points have a test in
 [experiments.md](experiments.md).
 
@@ -27,8 +27,8 @@ in this app, which stays read-only (R-010).
 ## Overview
 
 "Now" is the reading of 2026-12-29, of all three gears and of the stock app, after the owner had changed the speed limit,
-EABS and the start strength. Nothing in the report or in the stock app is known to show the 25 km/h limit: its "off" is
-the owner's word of 2026-12-27.
+EABS and the start strength. The report of 2026-12-30 says the same. Nothing in the report or in the stock app is known to
+show the 25 km/h limit: its "off" is the owner's word of 2026-12-27.
 
 | Setting | Byte | Now | Range | Risk |
 |---|---|---|---|---|
@@ -57,9 +57,9 @@ the owner's word of 2026-12-27.
 
 There is no published factory configuration of this scooter. The best reference is what it reported on 2026-12-27,
 when it rode normally. **The stock app had been used before that, so these are known good values, not proven factory
-values.** On 2026-12-29 all three gears still had them. Asked after the first readings, the owner says that Safe Mode is
-off and the [25 km/h limit](#the-25-kmh-limit) is taken off. Any difference in this table, in any gear, means the
-[stop rule](experiments.md#stop-rule). The same values as they look in a report, in hex, are
+values.** On 2026-12-29 and 2026-12-30 all three gears still had them. Asked after the first readings, the owner says
+that Safe Mode is off and the [25 km/h limit](#the-25-kmh-limit) is taken off. Any difference in this table, in any gear,
+means the [stop rule](experiments.md#stop-rule). The same values as they look in a report, in hex, are
 [there too](experiments.md#compare).
 
 | Byte | Gear 1 | Gear 2 | Gear 3 | What Teverun publishes |
@@ -288,7 +288,7 @@ Risk: **never write** while the stock app does not offer them on this scooter.
 | | |
 |---|---|
 | Now | byte 15 is 60, byte 14 is 48 |
-| What they are | byte 15 is described as the nominal voltage. It read 60 in every frame, at 73, 66, 65, 22 and 0 % of charge (L1), so it is not the live voltage, unlike on a German Blade Mini ([R1], L4). Byte 14 goes with it: 48 is the code for 60 V in [R1] |
+| What they are | byte 15 is described as the nominal voltage. It read 60 in every frame, at 100, 73, 66, 65, 22 and 0 % of charge (L1), so it is not the live voltage, unlike on a German Blade Mini ([R1], L4). Byte 14 goes with it: 48 is the code for 60 V in [R1] |
 | A guess worth knowing | 48 may be the low-voltage cut-off in volts: 3.0 V for each of 16 cells, and a 60 V Fighter Mini controller has "48 ± 0.5V" on its label ([I8]). The empty scooter fits that: at 0 % its display shows 48 V and it hardly moves (L1, 2026-12-29). Against it: the spare controller of the Ultra says 41 V ([I7]). Still L5 |
 | The live voltage | is on the display and in byte 5 of `55 52` (L1, 2026-12-29), see [protocol.md](protocol.md#the-owners-scooter). The app shows it under "Діагностика" |
 | If wrong | the battery may be drained too far, or its protection may trip. Deeply drained cells do not recover |

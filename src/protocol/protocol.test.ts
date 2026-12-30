@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { demoFrames } from '../ble/demo'
 import { decodeControl, decodeDrive, decodeFaults, decodePack, decodeRide, speedKmh } from './decode'
-import { BOTH_MOTORS, CHARGED_22, CHARGED_66, DRIVE_FRAME, EMPTY_BATTERY, FRONT_ONLY, GEAR_FRAMES, LIMIT_90, REAR_ONLY, RIDE_FRAME } from './fixtures/blade-mini-ultra'
+import { BOTH_MOTORS, CHARGED_100, CHARGED_22, CHARGED_66, DRIVE_FRAME, EMPTY_BATTERY, FRONT_ONLY, GEAR_FRAMES, LIMIT_90, REAR_ONLY, RIDE_FRAME } from './fixtures/blade-mini-ultra'
 import { crc8, FrameSplitter, fromHex, handshakeFrame, isValidFrame, sealFrame, toHex } from './frame'
 import { applyFrame, emptyState, type ScooterState } from './state'
 import { judge, SILENCE_LIMIT_MS, type Traffic } from './verdict'
@@ -208,17 +208,21 @@ describe("the owner's scooter", () => {
     expect(judge(state, { connectedMs: SILENCE_LIMIT_MS, quietMs: 0, received: 2340, dropped: 0 })).toEqual({ kind: 'ok' })
   })
 
-  it('agrees with the display at 66 %', () => {
-    const { gears, versions, pack, drive, ride } = CHARGED_66
+  it.each([
+    // On the display 60 V, and 23 °C in front.
+    { soc: 66, report: CHARGED_66, voltage: 60.2, frontMotorTemp: 23, rearMotorTemp: 23, received: 2980 },
+    // On the display 68 V, and 20 °C at the rear: a degree less, but not in the same second.
+    { soc: 100, report: CHARGED_100, voltage: 68.1, frontMotorTemp: 20, rearMotorTemp: 21, received: 4360 },
+  ])('reads what the display showed at $soc %', ({ soc, report, voltage, frontMotorTemp, rearMotorTemp, received }) => {
+    const { gears, versions, pack, drive, ride } = report
     const frames = [versions, pack, ...Object.values(gears), drive, ride].map(fromHex)
     for (const f of frames) expect(isValidFrame(f)).toBe(true)
     const state = fold(frames)
-    // The display showed 60 V, without the tenths.
-    expect(state.pack).toEqual({ voltage: 60.2, current: null, soc: 66, soh: null })
+    expect(state.pack).toEqual({ voltage, current: null, soc, soh: null })
     // Bit 7 of byte 11 is set, which is no motor mode.
-    expect(state.drive).toMatchObject({ motorMode: 'dual', frontMotorTemp: 23, rearMotorTemp: 23 })
+    expect(state.drive).toMatchObject({ motorMode: 'dual', frontMotorTemp, rearMotorTemp })
     expect(state.ride).toEqual({ odometerKm: 133, tripKm: 0 })
-    expect(judge(state, { connectedMs: SILENCE_LIMIT_MS, quietMs: 0, received: 2980, dropped: 0 })).toEqual({ kind: 'ok' })
+    expect(judge(state, { connectedMs: SILENCE_LIMIT_MS, quietMs: 0, received, dropped: 0 })).toEqual({ kind: 'ok' })
   })
 })
 

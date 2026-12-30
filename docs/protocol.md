@@ -57,7 +57,8 @@ display, screenshots of the stock app and what the owner saw and knows from ridi
 battery ridden empty a sixth report, of gear 1 only, with photos of the display and screenshots of the stock
 app from the same session, though not from the same second; after about 73 minutes on the charger and a restart a seventh
 one, of all three gears; after about six hours of charging an eighth one, of all three gears, with a backup of the same minute
-and four photos of the display. The frames are in
+and four photos of the display. From 2026-12-30: at 100 % of charge a ninth one, of all three gears, again with a backup
+of the same minute and with two photos of the display. The frames are in
 `src/protocol/fixtures/blade-mini-ultra.ts`, without the scooter's name. Name `T1…`, firmware 2.0.19.
 
 Confirmed on the scooter (2026-12-27, or the date given):
@@ -73,8 +74,8 @@ Confirmed on the scooter (2026-12-27, or the date given):
   corrected what they had said earlier that day.
 - **Motor mode.** Bit 3 of byte 3 of `55 72` is the front motor, bit 3 of byte 11 the rear one: `08 00`,
   `08 08` and `00 88` for front, both and rear. Bit 7 of byte 11 is not part of the mode: it was also
-  set in the backup (`08 80`) and at 66 % of charge with both motors on (`08 88`), and clear in the other reports. It may
-  be parking mode, see the [open points](#open-points).
+  set in the backup (`08 80`) and at 66 and 100 % of charge with both motors on (`08 88`), and clear in the other reports. It
+  may be parking mode, see the [open points](#open-points).
 - **Units.** Bit 1 of byte 17 of `55 71` follows the units chosen in the stock app, for all gears at
   once. No other number in the frame changes with it.
 - **Speed limit.** Byte 11 is the "Speed Limit" of the stock app. It is a **percentage**, not km/h, and
@@ -95,11 +96,11 @@ Confirmed on the scooter (2026-12-27, or the date given):
 - **Charge.** 73 in bytes 8 to 11 of `55 52` and in byte 13 of `55 73`, 73.0 % in the stock app. The
   scooter's own display showed 74 % a few minutes earlier. After a ride all five read 65,
   and so did the display, roughly. On 2026-12-29 all five read 0, like the stock app and the display. The scooter
-  hardly moves then (the owner says so). After about 73 minutes on the owner's charger they read 22, like the display, and
-  later 66, like the display again.
-- **Voltage** (2026-12-29). Byte 5 of `55 52`, in tenths of a volt, **without the high byte**: 60.2 V would be `02 5A`,
-  and only the `5A` comes. Byte 4 is always 0. The charge tells which multiple of 25.6 V is missing. The charger of the
-  Ultra gives 67.2 V (O1 in [sources.md](sources.md), p. 17), which makes 16 cells of 4.2 V in a row:
+  hardly moves then (the owner says so). After about 73 minutes on the owner's charger they read 22, like the display, later
+  66 and the next day 100, like the display again.
+- **Voltage** (2026-12-29, the last row 2026-12-30). Byte 5 of `55 52`, in tenths of a volt, **without the high byte**:
+  60.2 V would be `02 5A`, and only the `5A` comes. Byte 4 is always 0. The charge tells which multiple of 25.6 V is missing.
+  The charger of the Ultra gives 67.2 V (O1 in [sources.md](sources.md), p. 17), which makes 16 cells of 4.2 V in a row:
 
   | Charge | Byte 5 | Voltage | Per cell, of 16 | On the display |
   |---|---|---|---|---|
@@ -108,9 +109,12 @@ Confirmed on the scooter (2026-12-27, or the date given):
   | 65 % | 90 | 60.2 V | 3.76 V | not noted |
   | 66 % | 90 | 60.2 V | 3.76 V | 60 V |
   | 73 % | 102 | 61.4 V | 3.84 V | not noted |
+  | 100 % | 169 | 68.1 V | 4.26 V | 68 V |
 
   The display shows whole volts and seems to cut the tenths off. A 0 in byte 5 is either 51.2 V or an empty field, so the
-  app shows no voltage then.
+  app shows no voltage then. **At 100 % it reads 0.9 V more than the charger should give.** The scooter may measure a little
+  too much, and then every row is a little too high, or the charger may give a little too much, or both:
+  [X2](experiments.md#x2-voltage-on-the-display).
 - **Odometer.** 108 in the frame, 108.0 km in the stock app, 67 miles on the display: always km.
   After a ride 111 in the frame and on the display, on 2026-12-29 134 in all three. **It can go back:** after the charge
   and the restart of that day it read 133, and so did the display, as if the last trip of 0.8 km had not been saved. Why is
@@ -121,15 +125,16 @@ Confirmed on the scooter (2026-12-27, or the date given):
   in the stock app. It and the trip start again with the scooter: after the restart both read 0. That would explain the
   5.7 km/h of 2026-12-27 in the report after a ride that had reached about 35 km/h.
 - **Motor temperatures.** 21 and 21, as in the stock app. After a ride 17 and 18. On 2026-12-29 byte 9 of `55 72` read
-  28 and byte 17 read 29. The stock app calls them F and R, the display F and A: front and rear.
+  28 and byte 17 read 29. The stock app calls them F and R, the display F and A: front and rear. On 2026-12-30 they read 20
+  and 21, while a photo of the display shows 20 for A, a degree less. Photo and report are not from the same second.
 - **Cruise, kick start and anti-theft** read as off, as in the stock app.
 - **Kick start off, bit 6 of byte 4 at 0, means no push is needed**: the scooter pulls away from a standstill on the
   throttle alone (the owner says so). The reference describes this bit the other way round.
 - **Standstill** is a raw speed of 30000.
 - **No current, no cells.** In `55 52` bytes 2 and 3, described as the voltage, and 6 and 7, described as the current, are
   always 0, and `55 53` and `55 54` never come. An empty field must not be decoded: raw 0 would read as 0 V and -1000 A.
-- **Byte 15 of `55 71` is not the live voltage** (2026-12-29), unlike on a German Blade Mini. It read 60 at 73, 66, 65, 22
-  and 0 % of charge, at 0 % with 48 V on the display.
+- **Byte 15 of `55 71` is not the live voltage** (2026-12-29), unlike on a German Blade Mini. It read 60 at 100, 73, 66, 65,
+  22 and 0 % of charge, at 100 % with 68 V on the display and at 0 % with 48 V.
 
 Does not match the description:
 
@@ -156,8 +161,8 @@ temperature 110, voltage code 48 (byte 14), nominal voltage 60. These are the va
   (3) is described as an index into off, 1, 5, 10, 30 and 60 minutes, which fits. The upper field (4) looks
   like tens of seconds until parking mode, not a power-off timer.
 - **Parking mode.** Bit 7 of byte 11 of `55 72` is described as "park". Nobody has compared it with the display at the same
-  moment. On 2026-12-29 all photos of the display show P, but the bit was 0 in the report at 0 % of charge and 1 in the
-  report and in the backup at 66 %. The other reports tell nothing, because gears can be switched with P on:
+  moment. All photos of 2026-12-29 and 2026-12-30 show P, but the bit was 0 in the report at 0 % of charge and 1 in the reports
+  and backups at 66 and 100 %. The other reports tell nothing, because gears can be switched with P on:
   [X3](experiments.md#x3-parking-mode-and-the-unknown-bit).
 - **The 25 km/h limit of the remote.** Which byte shows it, if any, is unknown.
 - **TCS.** The stock app has no such switch for this scooter, only "Safe Mode": "the vehicle will adjust
