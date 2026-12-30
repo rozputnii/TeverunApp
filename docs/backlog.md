@@ -33,6 +33,8 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 - why first: it has a byte of its own, so no neighbouring setting can be damaged, and the stock app shows
   the same number, so the result is easy to check
 - scope: the first write path, with every one of the [write rules](protocol.md#write-rules)
+- the saved backup that the write rules ask for: the app cannot see whether the phone has really stored the file. Check the
+  file or ask the rider, a tap on the button is no proof
 - ask the owner first: the lowest value and the step in the stock app; the highest is 100. This app must not
   offer more
 - to find out first: the exact frame the stock app sends, and the step:
@@ -48,6 +50,7 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 - note: they share bytes, and EABS must be written to two of them. The stock app has one value for all
   gears, and the owner's change there reached every gear (2026-12-29). X4 shows with how many frames it does that: do the
   same
+- show both numbers when the two EABS bytes differ. Today the app reads only byte 9; they have always been equal
 
 ## T-004 - Write motor mode and TCS
 - status: blocked by T-002
@@ -69,22 +72,29 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 - scope: every text of the interface; the copied report and error details stay in English only, so that
   they can be pasted into an English session
 - to decide with the owner: where the language switch goes. Show rendered variants: at the bottom of the
-  start screen, in the corner of the blue sign, or in a line under it
+  start screen, in the bar at the top, or next to the version
 - done when: both languages cover every screen, the first visit follows the browser language, and a
   manual choice is remembered
 
 ## T-011 - Small things about connecting, seen in a review
 - status: ready, none is urgent and none is new
-- a double tap on "Підключити знову" hits "Скасувати", which appears in the same place, and the reading on screen is lost
 - with a very weak signal the tab stays blank until the network gives up, although the offline copy is ready
 - cancelled while Chrome was still connecting and started again at once, the second attempt failed too and a third one
-  worked. Seen only in Chrome's own emulation of Bluetooth, never on the phone: look there first
-- when the link breaks, or "Скасувати" is tapped, after the first settings have come but before connecting is finished, the
-  start screen keeps them. The tab "Дисплей" then shows the scooter's numbers and names the tab "Налаштування", which is not
-  there. After a break the alert above it says that the scooter has sent no settings
+  worked. Seen only in Chrome's own emulation of Bluetooth, never on the phone: look there first. The same for connecting
+  again before Android reports the end of the old link: it would say that the scooter broke off
+- after "Від'єднати" from a scooter that sent no settings the diagnosis is gone, and with it the button for the report,
+  although the bytes are still there. While connected it is on screen
+- a `55 53` of nothing but 0 or FF would be shown as 0 or 65535 mV. This scooter has never sent that frame
 
 ## Done
 
+- T-013 (2026-12-30): a new look, better UI and UX, and a third round of checks, all asked for by the owner. Four agents
+  looked for mistakes, two more tried to refute them, three drew a variant of the look each, and the owner picked one
+  (R-016). New in the interface: a slim bar with the state of the link that stays in sight, gears that tell apart "on now",
+  "on screen" and "not read", a list of contents in the tab "Дисплей". Found and fixed: a failed attempt to connect again,
+  or a double tap, wiped the reading; the back button left the site; after a lost link the tab "Дисплей" went on speaking of
+  live numbers; the verdict was fine with 255 °C and did not compare the gears; a backup carried the time of the tap; a
+  phone never got a new icon or manifest. Checked against fake scooters only.
 - T-012 (2026-12-29): a tab about the scooter's own display, asked for by the owner, who could not tell how to set anything
   up there: the buttons, a first check that changes nothing, how to change a value, what each item means, which ones to leave
   alone, error codes. It opens without a scooter as well. With one it shows the scooter's own number next to each item, and

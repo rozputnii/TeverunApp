@@ -65,6 +65,9 @@
     mute: false,
     /** Message of the NotFoundError that requestDevice should fail with. */
     refusal: null,
+    /** Every next attempt to connect fails, as with a scooter that is asleep. */
+    asleep: false,
+    allowed: [],
     written: [],
     timer: null,
     drop() {
@@ -78,19 +81,23 @@
     connected: false,
     disconnect: fake.drop,
     connect: async () => {
+      if (fake.asleep) throw new DOMException('Connection attempt failed.', 'NetworkError')
       device.gatt.connected = true
       return {
-        getPrimaryServices: async () => [
-          fake.foreign
-            ? { uuid: FOREIGN, getCharacteristics: async () => [] }
-            : { uuid: SERVICE, getCharacteristics: async () => [notify, write] },
-        ],
+        // Like Chrome: a page sees only the services it has asked for in the list of devices.
+        getPrimaryServices: async () =>
+          [
+            fake.foreign
+              ? { uuid: FOREIGN, getCharacteristics: async () => [] }
+              : { uuid: SERVICE, getCharacteristics: async () => [notify, write] },
+          ].filter((service) => fake.allowed.includes(service.uuid)),
       }
     },
   }
   window.fakeScooter = fake
-  const requestDevice = async () => {
+  const requestDevice = async (options) => {
     fake.choosers++
+    fake.allowed = options.optionalServices ?? []
     if (fake.refusal) throw new DOMException(fake.refusal, 'NotFoundError')
     return device
   }

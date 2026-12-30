@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeScooter } from '../ble/fake-scooter'
+import { OPTIONAL_SERVICES } from '../ble/uuids'
 import { CHARGED_22 } from '../protocol/fixtures/blade-mini-ultra'
 import { crc8, fromHex, handshakeFrame, toHex } from '../protocol/frame'
 import { SILENCE_LIMIT_MS } from '../protocol/verdict'
@@ -75,9 +76,12 @@ describe('connecting', () => {
   it('offers scooters only, and every device when asked', async () => {
     const { store, requestDevice } = await openPage()
     void store.connect({ showAll: true })
-    expect(requestDevice.mock.lastCall?.[0]).toMatchObject({ acceptAllDevices: true })
+    expect(requestDevice.mock.lastCall?.[0]).toEqual({ acceptAllDevices: true, optionalServices: OPTIONAL_SERVICES })
     void store.connect()
-    expect(requestDevice.mock.lastCall?.[0]).toMatchObject({ filters: [{ namePrefix: 'T' }, { namePrefix: 'XY' }, { namePrefix: 'BT04' }] })
+    expect(requestDevice.mock.lastCall?.[0]).toEqual({
+      filters: [{ namePrefix: 'T' }, { namePrefix: 'XY' }, { namePrefix: 'BT04' }],
+      optionalServices: OPTIONAL_SERVICES,
+    })
   })
 
   it.each([
@@ -175,6 +179,103 @@ describe('the end of a connection', () => {
     expect(store.lastDataAt.value).toBeNull()
     scooter.say(...stream(3))
     expect(store.scooter.value.gearFrames).toEqual({ 3: gears[3] })
+    expect(store.traffic.value.received).toBe(100)
+  })
+
+  /** Three gears read, and then the link is gone. */
+  async function openLost(scooter = fakeScooter()) {
+    const app = await openConnected(scooter)
+    scooter.say(...stream(1), ...stream(2), ...stream(3))
+    scooter.drop()
+    const kept = { state: app.store.scooter.value, at: app.store.lastDataAt.value, traffic: app.store.traffic.value }
+    const expectKept = () => {
+      expect(app.store.phase.value).toBe('lost')
+      expect({ state: app.store.scooter.value, at: app.store.lastDataAt.value, traffic: app.store.traffic.value }).toEqual(kept)
+    }
+    return { ...app, expectKept }
+  }
+
+  it('keeps the reading when connecting again fails', async () => {
+    const { store, scooter, expectKept, writeText } = await openLost()
+    const { connect } = scooter.gatt
+    scooter.gatt.connect = async () => Promise.reject(new DOMException('Connection attempt failed.', 'NetworkError'))
+    await store.connect({ again: true })
+    expectKept()
+    expect(store.error.value?.reason).toBe('failed')
+    await store.copyReport()
+    expect(writeText.mock.lastCall![0]).toContain('phase: lost\nverdict: ok\nerror: Connection attempt failed.\n')
+    expect(writeText.mock.lastCall![0]).toContain('dropped bytes: 0 of 300\n')
+
+    scooter.gatt.connect = connect
+    void store.connect({ again: true })
+    expect(store.error.value).toBeNull()
+    await vi.advanceTimersByTimeAsync(100)
+    scooter.drop()
+    await vi.advanceTimersByTimeAsync(CONNECTING_MS)
+    expectKept()
+    expect(store.error.value?.reason).toBe('dropped')
+    store.goHome()
+    expect([store.phase.value, store.error.value, store.hasData.value]).toEqual(['idle', null, false])
+  })
+
+  it('keeps the reading on screen while connecting again, whenever the rider cancels', async () => {
+    for (let cancelAt = 0; cancelAt <= 4000; cancelAt += 250) {
+      let delay = 0
+      const { store, expectKept } = await openLost(fakeScooter({ delay: () => delay }))
+      delay = 100
+      void store.connect({ again: true })
+      await vi.advanceTimersByTimeAsync(cancelAt)
+      if (store.phase.value === 'online') continue
+      expect([store.inside.value, store.live.value]).toEqual([true, false])
+      store.disconnect()
+      expectKept()
+      expect(store.error.value).toBeNull()
+    }
+  })
+
+  it.each<[string, (app: Awaited<ReturnType<typeof openLost>>) => unknown, string | undefined]>([
+    ['breaks at once', ({ scooter }) => scooter.drop(), 'dropped'],
+    ['brings no settings before it breaks', ({ scooter }) => (scooter.say(pack, ride), scooter.drop()), 'dropped'],
+    ['stays silent until the rider gives up', ({ store }) => store.disconnect(), undefined],
+    ['brings only noise until the rider gives up', ({ store, scooter }) => (scooter.say('4F 4B 0D 0A'), store.disconnect()), undefined],
+  ])('brings the last reading back when the new link %s', async (_, end, reason) => {
+    const app = await openLost()
+    void app.store.connect({ again: true })
+    await vi.advanceTimersByTimeAsync(CONNECTING_MS)
+    // Nothing old is shown as long as the new link is open.
+    expect([app.store.phase.value, app.store.hasData.value]).toEqual(['online', false])
+    end(app)
+    app.expectKept()
+    expect(app.store.error.value?.reason).toBe(reason)
+    await app.store.copyReport()
+    expect(app.writeText.mock.lastCall![0]).toContain('dropped bytes: 0 of 300\n')
+
+    // Forgotten on the way to the start, and never mixed with a link that did bring settings.
+    void app.store.connect({ again: true })
+    await vi.advanceTimersByTimeAsync(CONNECTING_MS)
+    app.scooter.say(...stream(2))
+    app.scooter.drop()
+    expect(app.store.scooter.value.gearFrames).toEqual({ 2: gears[2] })
+    app.store.goHome()
+    void app.store.connect()
+    await vi.advanceTimersByTimeAsync(CONNECTING_MS)
+    app.scooter.drop()
+    expect([app.store.phase.value, app.store.hasData.value]).toEqual(['idle', false])
+  })
+
+  it('starts the new reading with the first bytes, even before connecting is finished', async () => {
+    const { store, scooter } = await openLost()
+    let answer = () => {}
+    scooter.write.writeValueWithResponse = async () => new Promise<void>((resolve) => (answer = resolve))
+    void store.connect({ again: true })
+    await vi.advanceTimersByTimeAsync(CONNECTING_MS)
+    expect(store.phase.value).toBe('greeting')
+    scooter.say(...stream(2))
+    expect(store.scooter.value.gearFrames).toEqual({ 2: gears[2] })
+    answer()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(store.phase.value).toBe('online')
+    expect(store.scooter.value.gearFrames).toEqual({ 2: gears[2] })
     expect(store.traffic.value.received).toBe(100)
   })
 
@@ -285,6 +386,61 @@ describe('the verdict over time', () => {
     expect(kind(app)).toBe('waiting')
     app.scooter.drop()
     expect(app.store.verdict.value).toEqual({ kind: 'incomplete', missing: ['52', '72'] })
+  })
+})
+
+describe('live numbers', () => {
+  it('come from a scooter that is connected and talking', async () => {
+    const { store, scooter } = await openConnected()
+    scooter.say(...stream(1))
+    expect([store.inside.value, store.live.value]).toEqual([true, true])
+    await vi.advanceTimersByTimeAsync(SILENCE_LIMIT_MS + 1000)
+    expect([store.inside.value, store.live.value]).toEqual([true, false])
+    scooter.say(...stream(1))
+    expect(store.live.value).toBe(true)
+    scooter.drop()
+    expect([store.inside.value, store.live.value]).toEqual([true, false])
+    store.goHome()
+    expect([store.inside.value, store.live.value]).toEqual([false, false])
+  })
+})
+
+describe('settings that no longer come', () => {
+  it.each([
+    ['nothing at all', []],
+    ['only noise', ['4F 4B 0D 0A 4F 4B 0D 0A 4F 4B 0D 0A']],
+    ['every frame but the settings', [pack, drive, ride, versions]],
+  ])('are not live when the scooter sends %s', async (_, sent) => {
+    const { store, scooter } = await openConnected()
+    scooter.say(...stream(1))
+    const read = store.settingsTime.value
+    for (let second = 1; second <= 300; second++) {
+      await vi.advanceTimersByTimeAsync(1000)
+      scooter.say(...sent)
+      // The clock of the app ticks once a second, so the limit itself may fall on either side.
+      if (second * 1000 !== SILENCE_LIMIT_MS) expect(store.live.value, `after ${second} s`).toBe(second * 1000 < SILENCE_LIMIT_MS)
+    }
+    expect(store.settingsTime.value).toBe(read)
+    scooter.say(gears[1]!)
+    expect(store.live.value).toBe(true)
+  })
+})
+
+describe('the backup', () => {
+  it('carries the time of the reading, not of the tap', async () => {
+    const { store, scooter, page } = await openConnected()
+    scooter.say(...stream(1))
+    const read = new Date()
+    scooter.drop()
+    await vi.advanceTimersByTimeAsync(3 * 3600_000)
+    const anchor = { href: '', download: '', click: vi.fn() }
+    Object.assign(page, { createElement: () => anchor })
+    const createObjectURL = vi.spyOn(URL, 'createObjectURL')
+    store.saveBackup()
+    const blob = createObjectURL.mock.lastCall![0] as Blob
+    expect(JSON.parse(await blob.text()).createdAt).toBe(read.toISOString())
+    expect(anchor.download).toBe('blade-2026-12-29-16-13.teverun.json')
+    expect(anchor.click).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -458,8 +614,13 @@ describe('any order of taps and breakdowns', () => {
       if (phase.value === 'idle' || phase.value === 'lost' || demo.value) expect(scooter.gatt.connected, where).toBe(false)
       if (phase.value === 'online' && !demo.value) expect(scooter.gatt.connected, where).toBe(true)
       if (phase.value === 'lost') expect(hasData.value, where).toBe(true)
-      if (phase.value !== 'idle') expect(error.value, where).toBeNull()
-      if (state.value.ride && !demo.value) expect(state.value.ride.odometerKm, where).toBe(connection)
+      if (phase.value === 'idle') expect(hasData.value, where).toBe(false)
+      if (phase.value !== 'idle' && phase.value !== 'lost') expect(error.value, where).toBeNull()
+      if (state.value.ride && !demo.value) {
+        // Only without a link may the numbers be those of an earlier one.
+        if (phase.value === 'online') expect(state.value.ride.odometerKm, where).toBe(connection)
+        else expect(state.value.ride.odometerKm, where).toBeLessThanOrEqual(connection)
+      }
     }
     expect([...seen].sort()).toEqual(['connecting', 'discovering', 'greeting', 'idle', 'lost', 'online'])
     expect(new Set(scooter.write.written.map(toHex))).toEqual(new Set([GREETING]))

@@ -1,6 +1,10 @@
+import type { ComponentChildren } from 'preact'
+import { gearLabel } from './gears'
+import { Arrow, Icon } from './Icon'
 import { Lcd } from './Lcd'
 import { menuValue } from './menu'
-import { bluetoothSupported, hasData, scooter } from './store'
+import { toPart } from './scroll'
+import { bluetoothSupported, hasData, live, name, scooter, settingsTime } from './store'
 
 // Everything here comes from docs/display.md, with sources and levels of evidence. Change both together.
 
@@ -44,37 +48,58 @@ const FAULTS: [string, string][] = [
   ['E8', 'перегрів: дай охолонути'],
 ]
 
+const CONTENTS = 'contents'
+const PARTS = {
+  buttons: 'Кнопки',
+  'first-time': 'Перший раз',
+  change: 'Як змінити налаштування',
+  adjustable: 'Що можна міняти',
+  factory: 'Чого не чіпати',
+  faults: 'Коди помилок',
+}
+
 export function Display() {
   return (
     <>
-      <section>
-        <h2>Кнопки</h2>
+      <section id={CONTENTS} tabIndex={-1} aria-label="Зміст">
+        <ul class="contents">
+          {Object.entries(PARTS).map(([id, title]) => (
+            <li key={id}>
+              <a href={`#${id}`} onClick={toPart}>
+                {title}
+                <Arrow to="down" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Part id="buttons">
         <Terms list={BUTTONS} />
         <p class="fine">
           Літерою F позначено передній мотор. Задній на намальованому колесі R, а біля ампер і градусів A.
         </p>
-      </section>
+      </Part>
 
-      <section>
-        <h2>Перший раз</h2>
+      <Part id="first-time">
         <p>
           Підказку складено за інструкціями 2026 року, але саме твоєї версії в них немає. Тож спершу перевір меню, це нічого не
           змінює. Самокат стоїть, на екрані P.
         </p>
-        <ol>
+        <ol class="steps">
           <li>
             <b>Двічі швидко «M».</b> З'явиться P01.
           </li>
           <li>
             <b>Раз «+», тоді раз «−».</b> З'явиться P02, а тоді знову P01.
-            <p class="fine">
+            <p>
               P01 стоїть, а міняється число під ним? Лиши його таким, як було, і вимкни самокат. Таке меню одразу зберігає все,
               що зачепиш, і кроки нижче не для нього.
             </p>
           </li>
           <li>
             <b>Двічі «M».</b> Число під P01 заблимає.
-            <p class="fine">
+            <p>
               Натомість закрилося меню? Перевірку закінчено, але число тут міняють трохи інакше: дивись примітку під кроками
               нижче.
             </p>
@@ -83,13 +108,15 @@ export function Display() {
             <b>Ще раз двічі «M».</b> Меню закриється, усе лишиться як було.
           </li>
         </ol>
-        <p>Щось пішло не так, нічого більше не тисни: 3 с тримай живлення, і самокат вимкнеться.</p>
-      </section>
+        <p class="heed">
+          <Icon of="careful" />
+          Щось пішло не так, нічого більше не тисни: 3 с тримай живлення, і самокат вимкнеться.
+        </p>
+      </Part>
 
-      <section>
-        <h2>Як змінити налаштування</h2>
+      <Part id="change">
         <p>Самокат стоїть, на екрані P. Приклад: сила старту з 2 на 3.</p>
-        <ol class="steps">
+        <ol class="steps drawn">
           <li>
             <Lcd big="P01" small="0" />
             <span>
@@ -122,22 +149,22 @@ export function Display() {
           </li>
         </ol>
         <p>Вийти без змін:</p>
-        <ul>
+        <ul class="lines">
           <li>число блимає: поверни, що було, і зроби крок 5;</li>
           <li>не блимає: двічі «M». Якщо від цього заблимало, одразу зроби крок 5.</li>
         </ul>
-        <p class="fine">
+        <p>
           Якщо меню закрилося на третьому кроці перевірки, то тут у кроках 3 і 5 «M» не тисни двічі, а тримай. Меню після
           цього лишиться відкритим, закрий його: двічі «M». На головному екрані «M» не тримай, це перемикає мотори.
         </p>
-      </section>
+      </Part>
 
-      <section>
-        <h2>Що можна міняти</h2>
+      <Part id="adjustable">
+        <OldNumbers />
         {hasData.value ? (
           <p>
-            Праворуч числа, які передав самокат. На його екрані мають бути такі самі. Якщо ні, пункт не чіпай. Де «?»,
-            застосунок числа не знає. Стрілка означає зміну: ліворуч від неї число, зчитане першим.
+            {live.value && 'Праворуч числа, які передав самокат. На його екрані мають бути такі самі. Якщо ні, пункт не чіпай. '}
+            Де «?», застосунок числа не знає. Стрілка означає зміну: ліворуч від неї число, зчитане першим.
           </p>
         ) : (
           bluetoothSupported && (
@@ -152,29 +179,58 @@ export function Display() {
             <Item key={code} code={code} name={name} note={note} />
           ))}
         </dl>
-      </section>
+      </Part>
 
-      <section>
-        <h2>Чого не чіпати</h2>
+      <Part id="factory" careful>
         <p>
           Помилка тут може вбити батарею або вимкнути захист. Щось випадково змінилося в меню? Одразу поверни, що було, а перед
           їздою перемкни всі три передачі: на кожній має бути старе число.
-          {hasData.value && ' Яка ввімкнена, видно у вкладці «Налаштування».'}
+          {live.value && ` Зараз увімкнена передача ${gearLabel(scooter.value.activeGear!, name.value)}.`}
         </p>
+        <OldNumbers />
         <dl class="factory">
           {FACTORY.map(([code, name, note]) => (
             <Item key={code} code={code} name={name} note={note} />
           ))}
         </dl>
-      </section>
+      </Part>
 
-      <section>
-        <h2>Коди помилок</h2>
+      <Part id="faults">
         <p>Побачиш такий код, одразу зупинись.</p>
         <Terms list={FAULTS} narrow />
-        <p class="fine">З усіма, крім E5 та E8, вимкни й не їдь: це до сервісу.</p>
-      </section>
+        <p>З усіма, крім E5 та E8, вимкни й не їдь: це до сервісу.</p>
+      </Part>
     </>
+  )
+}
+
+/** A part of the page with the way back to its contents next to the name. */
+function Part({ id, careful, children }: { id: keyof typeof PARTS; careful?: boolean; children: ComponentChildren }) {
+  return (
+    <section id={id} tabIndex={-1} aria-labelledby={`${id}-name`}>
+      <div class="part">
+        <h2 id={`${id}-name`}>
+          {careful && <Icon of="careful" />}
+          {PARTS[id]}
+        </h2>
+        <a href={`#${CONTENTS}`} onClick={toPart}>
+          Зміст
+          <Arrow to="up" />
+        </a>
+      </div>
+      {children}
+    </section>
+  )
+}
+
+/** Said at both lists, because a check against numbers that no longer move would always pass. */
+function OldNumbers() {
+  if (!hasData.value || live.value) return null
+  return (
+    <p class="heed">
+      <Icon of="careful" />
+      Числа старі, станом на {settingsTime.value}: нових самокат зараз не передає. Підключись знову, перш ніж їх звіряти.
+    </p>
   )
 }
 

@@ -1,29 +1,65 @@
-/* Read outdoors, in the sun, one-handed: maximum contrast, big targets, no thin greys. */
+/*
+ * Ink on paper, set like a timetable. Read outdoors, in the sun, one-handed: maximum contrast, big targets, no thin greys.
+ * What is chosen, or waits to be pressed, is a block of ink. Colour is a signal: the link is fine, take care, a fault.
+ */
 :root {
-  --sign: #0a4da3;
-  --sign-text: #ffffff;
-  --paper: #ffffff;
-  --concrete: #e4e9ed;
-  --asphalt: #1f272e;
-  --soft: #4a5660;
-  --link: #0a4da3;
-  --caution: #ffcd00;
-  --go: #0b7a4b;
+  --paper: #fcfbf8;
+  --ink: #1c1917;
+  --soft: #524d47;
+  --line: #d8d3ca;
+  --go: #0b5f3a;
+  /* The same green where it stands on a block of ink. */
+  --go-on-ink: #6fd9a4;
+  --caution: #ffc629;
+  --on-caution: #1c1917;
+  --caution-edge: #1c1917;
+  --fault: #a3180f;
+  --on-fault: #ffffff;
+  --alarm: #a3180f;
+
+  /* Type grows by a fourth: 18, 24, 32, 57. */
+  --large: 1.333rem;
+  --number: 1.777rem;
+  --huge: 3.157rem;
+  --xs: 0.25rem;
+  --s: 0.5rem;
+  --m: 1rem;
+  --l: 1.5rem;
+  --xl: 2.5rem;
+  --edge: 1.125rem;
+  --radius: 0.35rem;
+  --tap: 3rem;
+  --bar: 4.25rem;
+
   color-scheme: light dark;
   font-family: 'Overpass Variable', system-ui, sans-serif;
-  font-size: 18px;
-  line-height: 1.45;
+  /* 18 px. The type gets smaller only on phones narrower than 335 px. */
+  font-size: min(112.5%, 5.4vw);
+  line-height: 1.4;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #171d22;
-    --concrete: #2e3840;
-    --asphalt: #f1f4f6;
-    --soft: #b4bfc8;
-    --link: #8fc0ff;
-    --go: #4fcb94;
+    --paper: #171513;
+    --ink: #f5f1ea;
+    --soft: #bdb6ab;
+    --line: #403b35;
+    --go: #6fd9a4;
+    --go-on-ink: #0b5f3a;
+    --caution-edge: #ffc629;
+    --alarm: #ff9c8f;
   }
+}
+
+html {
+  /* What is focused never ends up behind the tabs. */
+  scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+
+/* Pulled down by mistake, Chrome would load the page anew and lose the scooter. On the start screen that is fine. */
+html:has(.bar:not(.idle)),
+html:has(.bar:not(.idle)) body {
+  overscroll-behavior-y: contain;
 }
 
 * {
@@ -33,232 +69,516 @@
 
 body {
   background: var(--paper);
-  color: var(--asphalt);
+  color: var(--ink);
 }
 
-#app {
+main {
   max-width: 34rem;
   margin: 0 auto;
-  padding: 0.6rem 0.6rem calc(6rem + env(safe-area-inset-bottom));
+  padding: 0 var(--edge) calc(var(--tap) + var(--xl) * 2 + env(safe-area-inset-bottom));
 }
 
-h2 {
-  font-size: 1.3rem;
+h1 {
+  font-size: min(var(--huge), 15vw);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+h2,
+h3 {
+  font-size: var(--large);
   font-weight: 750;
   line-height: 1.2;
 }
 
+b {
+  font-weight: 750;
+}
+
+ul,
+ol,
+dd {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+}
+
+/* The heading of the app where the screen has no room for it. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Buttons */
+
 button {
+  min-height: var(--tap);
+  padding: 0.6rem var(--m) 0.5rem;
+  border: 2px solid currentColor;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
   font: inherit;
   font-weight: 700;
-  color: inherit;
-  min-height: 3.1rem;
-  padding: 0.5rem 1.1rem;
-  border: 0;
-  border-radius: 0.45rem;
+  line-height: 1.2;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-button:focus-visible {
-  outline: 3px solid var(--caution);
-  outline-offset: 2px;
+.primary {
+  width: 100%;
+  min-height: 3.4rem;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 button:disabled {
+  border-color: var(--line);
+  background: none;
+  color: var(--soft);
   cursor: default;
 }
 
-/* Road direction sign: blue plate, white line just inside the edge. */
-.sign {
-  position: relative;
-  padding: 1.5rem 1.5rem 1.4rem;
-  border-radius: 0.9rem;
-  background: var(--sign);
-  color: var(--sign-text);
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }
 
-.sign::before {
-  content: '';
-  position: absolute;
-  inset: 0.35rem;
-  border: 3px solid currentColor;
-  border-radius: 0.65rem;
-  pointer-events: none;
+.bar :focus-visible {
+  outline-color: currentColor;
 }
 
-.sign h1 {
-  font-size: clamp(1.9rem, 9.5vw, 2.6rem);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+section:focus {
+  outline: none;
 }
 
-.sign p {
-  margin-top: 0.35rem;
-  font-size: 1.1rem;
+/* Icons */
+
+.icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.sign .version {
-  margin-top: 0.15rem;
-  font-size: 0.95rem;
+.icon .solid {
+  fill: currentColor;
 }
 
-.sign .demo {
-  display: inline-block;
-  padding: 0.1rem 0.6rem;
-  border-radius: 0.3rem;
+.icon .cut {
+  stroke: var(--paper);
+}
+
+.icon.ok {
+  color: var(--go);
+}
+
+.icon.wrong {
+  color: var(--alarm);
+}
+
+.icon.careful .solid {
+  fill: var(--caution);
+  stroke: var(--caution-edge);
+  stroke-width: 2;
+}
+
+.icon.careful .cut {
+  stroke: var(--on-caution);
+}
+
+.arrow {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* The bar at the top: one line about the link, and the button that ends it */
+
+.bar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--bar);
+  padding: calc(var(--s) + env(safe-area-inset-top)) max(var(--edge), 50% - 17rem + var(--edge)) var(--s);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  line-height: 1.25;
+}
+
+.bar p {
+  flex: 1;
+}
+
+.bar button {
+  padding-inline: 0.75rem;
+}
+
+.bar p > * {
+  display: block;
+}
+
+.bar.lost {
+  border-color: var(--caution);
   background: var(--caution);
-  color: #1f272e;
-  font-weight: 700;
-  font-size: 1rem;
+  color: var(--on-caution);
 }
 
-.sign-actions {
-  position: relative;
+.bar.wrong {
+  border-color: var(--fault);
+  background: var(--fault);
+  color: var(--on-fault);
+}
+
+.bar.wrong .icon {
+  color: inherit;
+}
+
+.bar.wrong .cut {
+  stroke: var(--fault);
+}
+
+/* What starts a connection, always below the bar */
+
+.start {
+  display: grid;
+  gap: var(--m);
+  padding-top: var(--m);
+}
+
+.cover {
+  gap: 0;
+  padding-top: var(--l);
+}
+
+.cover p {
+  margin-top: var(--m);
+}
+
+.cover button {
+  margin-top: var(--l);
+}
+
+.pair {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 1.1rem;
+  gap: var(--s);
 }
 
-.sign-actions:empty {
-  display: none;
-}
-
-.sign-actions button {
+.pair button {
   flex: 1 1 auto;
-  background: var(--sign-text);
-  color: var(--sign);
+  width: auto;
 }
 
-.sign-actions .quiet {
-  background: transparent;
-  color: var(--sign-text);
-  box-shadow: inset 0 0 0 2px currentColor;
-}
-
-main {
-  padding: 0 0.6rem;
-}
+/* Groups: a rule of ink, the name, then lines */
 
 section {
-  padding: 1.5rem 0;
+  /* The bar hides the rule, so that there are not two lines under it. */
+  scroll-margin-top: calc(var(--bar) - 3px + env(safe-area-inset-top));
+  margin-top: var(--xl);
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--ink);
 }
 
-section + section {
-  border-top: 2px solid var(--concrete);
+main > section:first-child {
+  margin-top: 0;
+  padding-top: var(--m);
+  border-top: 0;
 }
 
 section > * + * {
-  margin-top: 0.7rem;
+  margin-top: 0.75rem;
 }
 
-ul,
-ol {
-  padding-left: 1.2rem;
-}
-
-li + li {
-  margin-top: 0.35rem;
-}
-
-.fine {
-  font-size: 0.95em;
-  color: var(--soft);
-}
-
-.stack {
-  display: grid;
+h2 {
+  display: flex;
   gap: 0.6rem;
 }
 
-.plain {
+section > :is(h2, h3, p) + :is(dl, ul) {
+  margin-top: var(--xs);
+}
+
+.fine {
+  color: var(--soft);
+}
+
+.lines > li + li,
+.row + .row,
+.terms > div + div,
+.item + .item,
+.frames > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.lines > li {
+  padding: 0.6rem 0;
+}
+
+.lines > li:has(.line) {
+  padding: 0;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--m);
   width: 100%;
-  background: var(--concrete);
+  min-height: 3.6rem;
+  padding: var(--s) 0;
+  border: 0;
   text-align: left;
 }
 
-.primary {
-  width: 100%;
-  background: var(--sign);
-  color: var(--sign-text);
-}
-
-.alert,
-.good {
-  margin: 1.2rem 0 0;
-  padding: 1rem 0 1.4rem 1rem;
-  border-left: 0.5rem solid var(--caution);
-}
-
-.good {
-  border-left-color: var(--go);
-}
-
-.alert + section,
-.good + section {
-  border-top: 0;
+/* A group that says why connecting failed */
+.alert {
+  margin-top: var(--l);
+  padding: 0.8rem;
+  border: 2px solid var(--alarm);
+  border-radius: var(--radius);
 }
 
 .row {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 1rem;
-  padding: 0.55rem 0;
-}
-
-.row + .row {
-  border-top: 1px solid var(--concrete);
+  gap: var(--m);
+  padding: 0.55rem 0 0.45rem;
 }
 
 .row dd {
-  font-weight: 700;
+  font-weight: 750;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-.gears {
-  display: flex;
-  gap: 0.45rem;
+.row .plain {
+  color: var(--soft);
+  font-weight: 400;
 }
 
-.gears button {
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-  background: none;
-  text-align: center;
+.row.big dd:not(.plain) {
+  font-size: var(--number);
+  line-height: 1.2;
 }
 
-.tile {
-  display: grid;
-  place-items: center;
-  height: 4.4rem;
-  border-radius: 0.45rem;
-  background: var(--soft);
-  color: var(--paper);
-  font-size: 1.7rem;
+.row .unit {
+  font-size: 1rem;
 }
 
-.gears button:disabled .tile {
-  background: repeating-linear-gradient(-45deg, var(--concrete) 0 6px, transparent 6px 12px);
+.quiet {
+  border-top: 1px solid var(--line);
   color: var(--soft);
 }
 
-.gears button[aria-pressed='true'] .tile {
-  background: var(--sign);
-  color: var(--sign-text);
+.quiet h2 {
+  font-size: 1rem;
 }
 
-.gear-now {
+.quiet dd {
+  font-weight: 400;
+}
+
+/* The gears stand on a rule like the columns of a timetable */
+
+section > .gears {
+  display: flex;
+  margin-top: var(--m);
+  border-bottom: 2px solid var(--ink);
+}
+
+.gears button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0.75rem 0 0.6rem;
+  border: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  font-weight: 400;
+}
+
+.gears b {
   display: block;
-  min-height: 1.3rem;
-  font-size: 0.9rem;
-  line-height: 1.3rem;
+  font-size: var(--huge);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.gears button:disabled b {
+  font-weight: 200;
+}
+
+.gears button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.gears .on {
+  font-weight: 750;
+}
+
+.gears .on::before {
+  content: '';
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.4em;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.ok ~ main .gears .on::before {
+  border-color: var(--go);
+  background: var(--go);
+}
+
+.ok ~ main .gears [aria-pressed='true'] .on::before {
+  border-color: var(--go-on-ink);
+  background: var(--go-on-ink);
+}
+
+/* The tab about the display */
+
+.contents {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  column-gap: var(--m);
+  /* Without the lines under the last row, however many columns there are. */
+  clip-path: inset(0 0 2px);
+}
+
+.contents a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s);
+  height: 100%;
+  min-height: 3.4rem;
+  padding: var(--s) 0;
+  border-bottom: 1px solid var(--line);
   font-weight: 700;
-  color: var(--link);
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+/* Inside the link, because the clipping above would cut it off. */
+.contents a:focus-visible {
+  outline-offset: -3px;
+}
+
+section:has(> .part) {
+  padding-top: var(--xs);
+}
+
+.part h2 {
+  padding: 0.6rem 0 0.4rem;
+}
+
+.part + * {
+  margin-top: var(--xs);
+}
+
+.part {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--m);
+}
+
+.part a {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: var(--tap);
+  color: var(--soft);
+  text-decoration: none;
+}
+
+.terms > div {
+  display: grid;
+  grid-template-columns: 7.6em 1fr;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+}
+
+.terms.narrow > div {
+  grid-template-columns: 2.4em 1fr;
+}
+
+.terms dt {
+  font-weight: 750;
+}
+
+.steps {
+  counter-reset: step;
+}
+
+.steps > li {
+  position: relative;
+  min-height: 2rem;
+  padding-left: 2.1rem;
+  counter-increment: step;
+}
+
+.steps > li + li {
+  margin-top: var(--m);
+}
+
+.steps > li > p {
+  margin-top: var(--xs);
+}
+
+.steps > li::before {
+  position: absolute;
+  left: 0;
+  content: counter(step);
+  font-size: var(--number);
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Each step with what the display shows after it */
+.drawn > li {
+  display: grid;
+  grid-template-columns: 4.8rem 1fr;
+  gap: var(--m);
+  align-items: center;
+}
+
+.drawn > li::before {
+  position: absolute;
+  top: calc(50% - 0.5em);
+}
+
+.drawn > li + li {
+  margin-top: 0.6rem;
+}
+
+.drawn .lcd {
+  min-height: 3.5rem;
+}
+
+.heed {
+  display: flex;
+  gap: 0.6rem;
+}
+
+section > .steps + p {
+  margin-top: var(--l);
 }
 
 /* A piece of the scooter's own display. It is black in both themes, like the real one. */
@@ -268,10 +588,10 @@ li + li {
   align-content: center;
   justify-items: end;
   padding: 0.4rem 0.5rem;
-  border-radius: 0.4rem;
-  background: #0b1014;
-  color: #86ccff;
-  box-shadow: 0 0 0 1px var(--concrete);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--soft) 55%, #0f0d0c);
+  background: #0f0d0c;
+  color: #fcfbf8;
 }
 
 .lcd svg {
@@ -286,77 +606,11 @@ li + li {
   height: 1rem;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .blinking {
-    animation: blink 1s steps(1) infinite;
-  }
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0.15;
-  }
-}
-
-/* The type gets smaller only on phones narrower than 350 px. */
-.terms,
-.item {
-  font-size: min(1rem, 5.2vw);
-}
-
-.terms > div {
-  display: grid;
-  grid-template-columns: 7em 1fr;
-  gap: 0.8rem;
-  padding: 0.5rem 0;
-}
-
-.terms.narrow > div {
-  grid-template-columns: 2.4em 1fr;
-}
-
-.terms > div + div,
-.item + .item {
-  border-top: 1px solid var(--concrete);
-}
-
-.terms dt {
-  font-weight: 700;
-}
-
-.steps {
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-}
-
-.steps li {
-  display: grid;
-  grid-template-columns: 0.8rem 4.8rem 1fr;
-  gap: 0.9rem;
-  align-items: center;
-}
-
-.steps li::before {
-  counter-increment: step;
-  content: counter(step);
-  font-weight: 800;
-  font-size: 1.2rem;
-}
-
-.steps li + li {
-  margin-top: 0.7rem;
-}
-
-.steps .lcd {
-  min-height: 3.5rem;
-}
-
 .item {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  padding: 0.6rem 0;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
 }
 
 /* The name gives way first, and only then does "60 → 72" break into two lines. */
@@ -365,7 +619,7 @@ li + li {
   min-width: min-content;
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.75rem;
   line-height: 1.25;
 }
 
@@ -380,74 +634,117 @@ li + li {
 }
 
 .item dd {
-  font-size: 1.25em;
-  font-weight: 800;
+  font-size: var(--large);
+  font-weight: 750;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
 .factory .changed {
   padding: 0.1rem 0.5rem;
-  border-radius: 0.3rem;
+  border-radius: var(--radius);
   background: var(--caution);
-  color: #1f272e;
+  color: var(--on-caution);
 }
 
-.frames > div + div {
-  margin-top: 0.8rem;
+.frames > div {
+  padding: 0.6rem 0;
 }
 
 .frames dt {
-  font-weight: 700;
+  font-weight: 750;
   overflow-wrap: anywhere;
 }
 
 .frames dd {
-  font-size: 0.95rem;
   color: var(--soft);
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
 
+/* The tabs */
+
 nav {
   position: fixed;
+  z-index: 1;
   inset: auto 0 0;
   display: flex;
   justify-content: center;
-  padding: 0 0.6rem env(safe-area-inset-bottom);
+  padding: 0 max(0.4rem, 50% - 17rem) env(safe-area-inset-bottom);
+  border-top: 1px solid var(--line);
   background: var(--paper);
-  border-top: 2px solid var(--concrete);
 }
 
 nav button {
-  flex: 0 1 17rem;
+  flex: 1 1 auto;
   min-height: 3.6rem;
-  padding: 0.5rem 0.3rem;
-  /* Three tabs side by side, down to the narrowest phones. */
-  font-size: clamp(0.75rem, 4.4vw, 1rem);
-  background: none;
+  padding: 0.4rem 0.3rem 0.5rem;
+  border: 0;
+  border-top: 6px solid transparent;
   border-radius: 0;
-  border-top: 5px solid transparent;
   color: var(--soft);
+  /* Three tabs side by side, down to the narrowest phones. */
+  font-size: min(1rem, 4.7vw);
+  font-weight: 500;
 }
 
 nav button[aria-current='page'] {
-  color: var(--link);
-  border-top-color: var(--link);
+  border-top-color: var(--ink);
+  color: var(--ink);
+  font-weight: 800;
 }
 
 .notice {
   position: fixed;
-  inset: auto 0.9rem calc(4.6rem + env(safe-area-inset-bottom));
+  z-index: 1;
+  inset: auto var(--edge) calc(5rem + env(safe-area-inset-bottom));
   max-width: 32rem;
   margin: 0 auto;
-  padding: 0.8rem 1.1rem;
-  border-radius: 0.45rem;
-  background: var(--asphalt);
+  padding: 0.8rem var(--m) 0.7rem;
+  border-radius: var(--radius);
+  background: var(--ink);
   color: var(--paper);
   font-weight: 700;
 }
 
 .notice:empty {
   display: none;
+}
+
+@media (max-width: 350px) {
+  .bar {
+    gap: var(--s);
+  }
+
+  .bar button {
+    padding-inline: var(--s);
+  }
+}
+
+/* Motion only where it explains something: on the way, a number just read, a value that blinks on the scooter */
+
+@media (prefers-reduced-motion: no-preference) {
+  .icon.busy {
+    animation: turn 1.2s linear infinite;
+  }
+
+  .gears b {
+    transition: font-weight 0.4s;
+  }
+
+  .blinking {
+    animation: blink 1s steps(1) infinite;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.15;
+  }
 }

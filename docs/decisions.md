@@ -5,6 +5,11 @@ Newest first. The latest explicit owner decision wins. A replaced decision stays
 
 ## Owner decisions
 
+### R-016 - The look: ink on paper (2026-12-30)
+The owner asked for a better interface and a more beautiful theme, "simple, but concisely beautiful", and picked "Чорнило"
+(ink) from three rendered variants. The other two were a black panel like the scooter's display and the blue of before
+without the double border.
+
 ### R-015 - An independent agent reviews every pull request (2026-12-27)
 After a pull request is opened, an independent agent checks everything: security, correctness and the rest. The owner
 left the full list to the agent; it is in [review.md](review.md).
@@ -78,7 +83,11 @@ The owner did not pick these himself. Change them freely when there is a reason.
 | Preact, signals, Vite, plain CSS | Small, no framework lock-in, easy to read |
 | Chrome on Android only | Web Bluetooth does not exist in Firefox or on iOS |
 | Hardware limits are never written | A mistake there can burn the controller or kill the battery |
-| Look of a road direction sign, light and dark | Readable in the sun, large targets for one hand |
+| Ink on paper (R-016): colour is only a signal, every text at least 7:1 on its background, light and dark | Readable in the sun, large targets for one hand |
+| Buttons that end something stand in the bar at the top, those that start something below it | A second tap by mistake never undoes the first one |
+| The back button of the phone goes from tab to tab before it leaves the app | Leaving loses the connection and the reading |
+| When an attempt to connect again brings no settings, the last reading comes back, with its own time | Going through all gears again is work |
+| The verdict calls a setting strange only above what the manuals allow, or when the gears disagree about a factory value | A value the rider may choose, such as a limit of 0 %, says nothing against the protocol |
 | Foreign scripts and requests to other sites are blocked (CSP) | A bad dependency cannot quietly send scooter data out |
 | Works offline after the first visit | Parking places without signal |
 | Own implementation of the protocol | The reference app's license is noncommercial |
