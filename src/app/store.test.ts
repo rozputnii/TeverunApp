@@ -233,6 +233,36 @@ describe('the end of a connection', () => {
     }
   })
 
+  it.each<[string, (app: Awaited<ReturnType<typeof openLost>>) => unknown, string | undefined]>([
+    ['breaks at once', ({ scooter }) => scooter.drop(), 'dropped'],
+    ['brings no settings before it breaks', ({ scooter }) => (scooter.say(pack, ride), scooter.drop()), 'dropped'],
+    ['stays silent until the rider gives up', ({ store }) => store.disconnect(), undefined],
+    ['brings only noise until the rider gives up', ({ store, scooter }) => (scooter.say('4F 4B 0D 0A'), store.disconnect()), undefined],
+  ])('brings the last reading back when the new link %s', async (_, end, reason) => {
+    const app = await openLost()
+    void app.store.connect({ again: true })
+    await vi.advanceTimersByTimeAsync(CONNECTING_MS)
+    // Nothing old is shown as long as the new link is open.
+    expect([app.store.phase.value, app.store.hasData.value]).toEqual(['online', false])
+    end(app)
+    app.expectKept()
+    expect(app.store.error.value?.reason).toBe(reason)
+    await app.store.copyReport()
+    expect(app.writeText.mock.lastCall![0]).toContain('dropped bytes: 0 of 300\n')
+
+    // Forgotten on the way to the start, and never mixed with a link that did bring settings.
+    void app.store.connect({ again: true })
+    await vi.advanceTimersByTimeAsync(CONNECTING_MS)
+    app.scooter.say(...stream(2))
+    app.scooter.drop()
+    expect(app.store.scooter.value.gearFrames).toEqual({ 2: gears[2] })
+    app.store.goHome()
+    void app.store.connect()
+    await vi.advanceTimersByTimeAsync(CONNECTING_MS)
+    app.scooter.drop()
+    expect([app.store.phase.value, app.store.hasData.value]).toEqual(['idle', false])
+  })
+
   it('starts the new reading with the first bytes, even before connecting is finished', async () => {
     const { store, scooter } = await openLost()
     let answer = () => {}
@@ -372,6 +402,27 @@ describe('live numbers', () => {
     expect([store.inside.value, store.live.value]).toEqual([true, false])
     store.goHome()
     expect([store.inside.value, store.live.value]).toEqual([false, false])
+  })
+})
+
+describe('settings that no longer come', () => {
+  it.each([
+    ['nothing at all', []],
+    ['only noise', ['4F 4B 0D 0A 4F 4B 0D 0A 4F 4B 0D 0A']],
+    ['every frame but the settings', [pack, drive, ride, versions]],
+  ])('are not live when the scooter sends %s', async (_, sent) => {
+    const { store, scooter } = await openConnected()
+    scooter.say(...stream(1))
+    const read = store.settingsTime.value
+    for (let second = 1; second <= 300; second++) {
+      await vi.advanceTimersByTimeAsync(1000)
+      scooter.say(...sent)
+      // The clock of the app ticks once a second, so the limit itself may fall on either side.
+      if (second * 1000 !== SILENCE_LIMIT_MS) expect(store.live.value, `after ${second} s`).toBe(second * 1000 < SILENCE_LIMIT_MS)
+    }
+    expect(store.settingsTime.value).toBe(read)
+    scooter.say(gears[1]!)
+    expect(store.live.value).toBe(true)
   })
 })
 

@@ -437,6 +437,12 @@ try {
     assert.equal(await pull(), 'contain')
     await page.getByRole('button', { name: 'На початок' }).click()
     assert.equal(await pull(), 'auto')
+    // The tabs of the last visit are still in the history, but the next one starts with the settings.
+    await tab('Дисплей').click()
+    await page.goBack()
+    await stands('Підключення')
+    await page.getByRole('button', { name: 'Підключити самокат' }).click()
+    await stands('Налаштування')
   })
   stepApart('shows every setting under its own name', async () => {
     // The owner's own readings have the same number in front and at the rear, and everything else off.

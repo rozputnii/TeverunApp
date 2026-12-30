@@ -475,6 +475,11 @@ section > .gears {
   text-decoration: none;
 }
 
+/* Inside the link, because the clipping above would cut it off. */
+.contents a:focus-visible {
+  outline-offset: -3px;
+}
+
 section:has(> .part) {
   padding-top: var(--xs);
 }

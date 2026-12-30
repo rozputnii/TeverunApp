@@ -73,6 +73,9 @@ const FACTORY: [name: string, unit: string, read: (common: CommonSettings) => nu
   ['магніти датчика швидкості', '', (c) => c.motorPolePairs],
 ]
 
+/** No manual gives a range. The controller is made for 25 A, so this is our own line, far above it. */
+const MAX_MOTOR_AMPS = 50
+
 /**
  * Settings above anything that the manuals allow, which is how a damaged configuration would look, and gears that disagree
  * about what the factory has set. Which of two numbers is the right one, the app cannot know.
@@ -86,7 +89,7 @@ function settingProblems({ common, gears, gearFrames }: ScooterState): string[] 
     const amps = Math.max(frontCurrent, rearCurrent)
     if (start > 5) problems.push(`сила старту ${start} на передачі ${gear}`)
     if (eabsLevel > 5) problems.push(`EABS ${eabsLevel} на передачі ${gear}`)
-    if (amps > 50) problems.push(`струм мотора ${amps} А на передачі ${gear}`)
+    if (amps > MAX_MOTOR_AMPS) problems.push(`струм мотора ${amps} А на передачі ${gear}`)
   }
   const everyGear = Object.values(gearFrames).map((hex) => decodeControl(fromHex(hex)).common)
   for (const [name, unit, read] of FACTORY) {

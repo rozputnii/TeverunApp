@@ -4,7 +4,7 @@ import { Arrow, Icon } from './Icon'
 import { Lcd } from './Lcd'
 import { menuValue } from './menu'
 import { toPart } from './scroll'
-import { bluetoothSupported, dataTime, hasData, live, name, scooter } from './store'
+import { bluetoothSupported, hasData, live, name, scooter, settingsTime } from './store'
 
 // Everything here comes from docs/display.md, with sources and levels of evidence. Change both together.
 
@@ -229,7 +229,7 @@ function OldNumbers() {
   return (
     <p class="heed">
       <Icon of="careful" />
-      Числа старі, станом на {dataTime.value}: самокат зараз нічого не передає. Підключись знову, перш ніж їх звіряти.
+      Числа старі, станом на {settingsTime.value}: нових самокат зараз не передає. Підключись знову, перш ніж їх звіряти.
     </p>
   )
 }

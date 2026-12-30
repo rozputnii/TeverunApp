@@ -7,7 +7,8 @@ self.addEventListener('install', (event) => {
     (async () => {
       const cache = await caches.open(CACHE)
       const assets = await keep(await fetch('./', { cache: 'no-cache' }))
-      await cache.addAll(['icon.svg', 'icon-192.png', 'manifest.webmanifest'])
+      // Asked from the server, as the browser may still have those of the release before.
+      await cache.addAll(['icon.svg', 'icon-192.png', 'manifest.webmanifest'].map((url) => new Request(url, { cache: 'no-cache' })))
       // Only the two alphabets the interface uses; the rest load on demand.
       for (const css of assets.filter((url) => url.endsWith('.css'))) {
         const text = await (await cache.match(css)).text()

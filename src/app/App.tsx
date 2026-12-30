@@ -21,7 +21,10 @@ export function App() {
   useEffect(() => {
     history.scrollRestoration = 'manual'
     history.replaceState(tab.peek(), '')
-    const back = (event: PopStateEvent) => (tab.value = (event.state as Tab | null) ?? 'settings')
+    const back = ({ state }: PopStateEvent) => {
+      // Without a scooter its tabs are hidden, and the next connection should not open on one of them.
+      tab.value = state === 'display' || inside.peek() ? (state ?? 'settings') : 'settings'
+    }
     addEventListener('popstate', back)
     return () => removeEventListener('popstate', back)
   }, [])

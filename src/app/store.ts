@@ -4,7 +4,7 @@ import { openDemoLink } from '../ble/demo'
 import { chooseScooter, LinkError, openLink, type Link, type LinkEvents, type ServiceInfo } from '../ble/link'
 import { FrameSplitter } from '../protocol/frame'
 import { applyFrame, emptyState, type ScooterState } from '../protocol/state'
-import { judge } from '../protocol/verdict'
+import { judge, SILENCE_LIMIT_MS } from '../protocol/verdict'
 import { makeReport } from '../report'
 
 export type Tab = 'settings' | 'diagnostics' | 'display'
@@ -19,6 +19,8 @@ export const error = signal<LinkError | null>(null)
 export const name = signal('')
 export const demo = signal(false)
 export const lastDataAt = signal<Date | null>(null)
+/** When the settings last came. They have a frame of their own, which may stop while the others go on. */
+const settingsAt = signal<Date | null>(null)
 export const notice = signal<string | null>(null)
 
 /** Bytes received, and those of them that made no valid frame. */
@@ -39,10 +41,17 @@ export const verdict = computed(() => {
 })
 export const hasData = computed(() => scooter.value.common !== null)
 export const busy = computed(() => ['choosing', 'connecting', 'discovering', 'greeting'].includes(phase.value))
-/** The time of the numbers on screen, for the rider. */
-export const dataTime = computed(() => lastDataAt.value?.toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' }))
-/** The numbers on screen are the scooter's own at this moment, and not what it said before it went silent or away. */
-export const live = computed(() => phase.value === 'online' && verdict.value.kind !== 'stalled')
+const clockTime = (at: Date | null) => at?.toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' })
+/** The time of the last data and of the settings on screen, for the rider. */
+export const dataTime = computed(() => clockTime(lastDataAt.value))
+export const settingsTime = computed(() => clockTime(settingsAt.value))
+/**
+ * The settings on screen are the scooter's own at this moment, and not what it said before it went silent or away. Told by
+ * their age and not by the verdict, which has other things to complain about as well.
+ */
+export const live = computed(
+  () => phase.value === 'online' && settingsAt.value !== null && now.value - settingsAt.value.getTime() < SILENCE_LIMIT_MS,
+)
 /** There is a scooter to show: one that is connected, or the reading of one that was. */
 export const inside = computed(() => phase.value === 'online' || phase.value === 'lost' || (busy.value && hasData.value))
 export const bluetoothSupported = typeof navigator !== 'undefined' && 'bluetooth' in navigator
@@ -58,20 +67,25 @@ let attempt = 0
 /** No reading at all, except for what the settings were at first: they may change while the link is down. */
 const forgotten = (all = false): ScooterState => ({ ...emptyState, first: all ? null : scooter.value.first })
 
+/** The reading before this link, in case the link ends without bringing one of its own. */
+let before: { scooter: ScooterState; lastDataAt: Date | null; settingsAt: Date | null; traffic: typeof traffic.value } | null = null
+
 /**
- * Starts an attempt. `keep` leaves the reading on screen until the new link has something to put in its place: the scooter
- * may be asleep or out of reach, and going through all gears again is work.
+ * Starts an attempt. `keep` is for connecting again: the last reading stays on screen until the link is open, and comes back
+ * if the link brings no settings. The scooter may be asleep or out of reach, and going through all gears again is work.
  */
 function begin({ isDemo = false, keep = false } = {}): LinkEvents & { onReady(): void } {
   const mine = ++attempt
   const current = () => mine === attempt
   let kept = keep && hasData.value
+  before = null
   const startOver = () => {
+    if (kept) before = { scooter: scooter.value, lastDataAt: lastDataAt.value, settingsAt: settingsAt.value, traffic: traffic.value }
     kept = false
     splitter.reset()
     batch(() => {
       scooter.value = forgotten(isDemo)
-      lastDataAt.value = null
+      lastDataAt.value = settingsAt.value = null
       startedAt.value = now.value = 0
       traffic.value = { received: 0, dropped: 0 }
     })
@@ -102,6 +116,7 @@ function begin({ isDemo = false, keep = false } = {}): LinkEvents & { onReady():
         if (frames.length === 0) return
         scooter.value = frames.reduce(applyFrame, scooter.value)
         lastDataAt.value = new Date()
+        if (frames.some((frame) => frame[1] === 0x71)) settingsAt.value = lastDataAt.value
       })
     },
     onClosed() {
@@ -110,17 +125,26 @@ function begin({ isDemo = false, keep = false } = {}): LinkEvents & { onReady():
       const dropped = link !== null
       link = null
       batch(() => {
+        // With data from this link the headline says it all; otherwise it would end without a word.
+        const failed = dropped && !hasData.value
         phase.value = ended()
-        // With data on screen the headline says it all; otherwise the rider would land on the start
-        // screen without a word.
-        if (dropped && !hasData.value) error.value = new LinkError('dropped', "Самокат розірвав з'єднання")
+        if (failed) error.value = new LinkError('dropped', "Самокат розірвав з'єднання")
       })
     },
   }
 }
 
-/** Where the end of a connection or of an attempt leads: a reading stays on screen. */
-const ended = (): Phase => (hasData.value ? 'lost' : 'idle')
+/** Where the end of a connection or of an attempt leads: a reading stays on screen, this one or else the one before. */
+function ended(): Phase {
+  if (!hasData.value && before) {
+    scooter.value = before.scooter
+    lastDataAt.value = before.lastDataAt
+    settingsAt.value = before.settingsAt
+    traffic.value = before.traffic
+  }
+  before = null
+  return hasData.value ? 'lost' : 'idle'
+}
 
 function startClock() {
   startedAt.value = now.value = Date.now()
@@ -196,7 +220,7 @@ export function disconnect() {
   }
   attempt++
   device?.gatt?.disconnect()
-  phase.value = ended()
+  batch(() => (phase.value = ended()))
 }
 
 export function goHome() {
@@ -239,8 +263,7 @@ export async function copyReport() {
     verdict: verdict.value,
     phase: phase.value,
     lastDataAt: lastDataAt.value,
-    received: splitter.received,
-    dropped: splitter.dropped,
+    ...traffic.value,
     unparsed: splitter.unparsed,
     error: error.value?.message ?? null,
     appVersion: __APP_VERSION__,

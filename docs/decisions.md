@@ -86,7 +86,7 @@ The owner did not pick these himself. Change them freely when there is a reason.
 | Ink on paper (R-016): colour is only a signal, every text at least 7:1 on its background, light and dark | Readable in the sun, large targets for one hand |
 | Buttons that end something stand in the bar at the top, those that start something below it | A second tap by mistake never undoes the first one |
 | The back button of the phone goes from tab to tab before it leaves the app | Leaving loses the connection and the reading |
-| A failed or cancelled attempt to connect again leaves the last reading on screen | Going through all gears again is work |
+| When an attempt to connect again brings no settings, the last reading comes back, with its own time | Going through all gears again is work |
 | The verdict calls a setting strange only above what the manuals allow, or when the gears disagree about a factory value | A value the rider may choose, such as a limit of 0 %, says nothing against the protocol |
 | Foreign scripts and requests to other sites are blocked (CSP) | A bad dependency cannot quietly send scooter data out |
 | Works offline after the first visit | Parking places without signal |
