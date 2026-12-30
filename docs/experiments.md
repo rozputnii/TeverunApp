@@ -7,7 +7,7 @@ test is useful alone. What is already known is in [settings.md](settings.md).
 | # | Test | What changes on the scooter | Needs a computer |
 |---|---|---|---|
 | [X1](#x1-what-exactly-is-this-scooter) | What exactly is this scooter: **answered** | nothing | no |
-| [X2](#x2-voltage-on-the-display) | Voltage on the display: **answered** | nothing | no |
+| [X2](#x2-voltage-on-the-display) | Voltage on the display: **answered**, the charging log goes on | nothing | no |
 | [X3](#x3-parking-mode-and-the-unknown-bit) | Parking mode and the unknown bit | nothing | no |
 | [X4](#x4-the-exact-bytes-of-the-stock-app) | **The exact bytes of the stock app** | units, and back | yes |
 | [X5](#x5-speed-limit-one-step-and-a-restart) | Speed limit, one step and a restart | speed limit, and back | better with |
@@ -113,14 +113,24 @@ display at any charge. The display shows whole volts and seems to cut the tenths
 | 2026-12-30, 12:01 | at most 21 hours in all | 100 % | 68 | `A9`, 68.1 V |
 
 **How long a charge takes** is what the owner wants to know, so they send a reading now and then. The minute without the
-charger is neglected, as they asked. This charge took more than 6 hours and at most 21: when exactly the battery was full is
-not known. The percentage is no measure for it: 22 % took 73 minutes and the next 44 % nearly 5 hours, on the same charger. It
-seems to follow the voltage: 60.2 V were 66 % on 2026-12-29 and 65 % two days before. [I1] gives about 13 hours for 27 Ah with
-a 2 A charger (p. 13), whose light turns green at the end (p. 21). The label of the owner's charger has not been read.
+charger is neglected, as they asked. This charge took more than 6 hours. Whether the charger was done by 12:01, and since when,
+is not known: its light is red while it charges and green at the end ([O1], p. 13), and nobody noted it. The percentage is no
+measure for it: 22 % took 73 minutes and the next 44 % nearly 5 hours, on the same charger. It seems to follow the voltage:
+60.2 V were 66 % on 2026-12-29 and 65 % two days before.
 
-**Are the 68.1 V right?** The charger should give 67.2 V ([protocol.md](protocol.md#the-owners-scooter)). A multimeter at the
-plug of the charger would tell, never one in the charging port of the scooter ([I1], p. 21: nothing made of metal goes in
-there). About 67.2 V mean that the scooter measures too much, about 68 V that the charger gives too much. Not measured yet.
+**The charger.** The label of the owner's one has not been read. [I1] (p. 13) quotes a label with 60 V and 2 A and gives about
+13 hours for 27 Ah. 60 V is the class of the battery, 67.2 V the end of a charge ([O1], p. 17): Teverun Europe sells a charger
+for the Ultra as "(60V) 67.2V 2A" ([I12]).
+
+**68.1 V is a little more than that.** Lithium cells are usually charged to 4.20 V, give or take 0.05 V. More than that stresses
+the battery and makes it less safe ([G8]). For 16 cells it ends at 68.0 V. So the scooter measures a little too much, or the
+charger gives a little too much, or both.
+
+- **Do not measure at the plug of the charger.** It carries the full voltage, and [O1] (p. 13) warns of an electric shock
+  from it for about 10 seconds after unplugging.
+- Take the charger off when it is done ([O1], p. 13), and do not charge for long with nobody there ([O1], p. 14).
+- If the display shows 69 V or more after a charge, which would be 4.31 V per cell, do not use this charger again and ask the
+  dealer.
 
 ## X3. Parking mode and the unknown bit
 
@@ -401,5 +411,8 @@ off again: on the version before Bosch it is lock and unlock together for 5 seco
 - The items P02, P04, P05, PE, PF and PH of the display menu.
 - Web pages and patched apps that promise to unlock a Teverun.
 
+[O1]: https://teverun.com/wp-content/uploads/2025/01/blade-mini-manual-2025.pdf
 [I1]: https://cdn.shopify.com/s/files/1/0968/8318/files/Teverun-Blade-Mini-Ultra-Manuel-FR.pdf
+[I12]: https://teverun-europe.com/product/charger-60v-67-2v-2a-lp16/
+[G8]: https://www.batteryuniversity.com/article/bu-409-charging-lithium-ion
 [W3]: https://www.escooter-stammtisch.de/forum/index.php?thread/3550-meine-meinung-und-erkenntnisse-zur-offiziellen-teverun-app/

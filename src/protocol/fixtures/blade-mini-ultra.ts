@@ -114,8 +114,8 @@ export const CHARGED_66: Report = {
 }
 
 /**
- * The next day, the battery full. The display showed 100 %, 68 V, 20 °C at the rear and P. The owner's backup, made twelve
- * seconds later, holds the same gears, drive and ride.
+ * The next day. The display showed 100 %, 68 V, 20 °C at the rear and P. The owner's backup, made twelve seconds later, holds
+ * the same gears, drive and ride.
  */
 export const CHARGED_100: Report = {
   gears: CHARGED_22.gears,

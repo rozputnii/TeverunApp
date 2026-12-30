@@ -208,11 +208,12 @@ describe("the owner's scooter", () => {
     expect(judge(state, { connectedMs: SILENCE_LIMIT_MS, quietMs: 0, received: 2340, dropped: 0 })).toEqual({ kind: 'ok' })
   })
 
-  // The display showed whole volts, 60 and 68.
   it.each([
-    [66, CHARGED_66, 60.2, 23, 23],
-    [100, CHARGED_100, 68.1, 20, 21],
-  ])('agrees with the display at %i %%', (soc, report, voltage, frontMotorTemp, rearMotorTemp) => {
+    // On the display 60 V, and 23 °C in front.
+    { soc: 66, report: CHARGED_66, voltage: 60.2, frontMotorTemp: 23, rearMotorTemp: 23, received: 2980 },
+    // On the display 68 V, and 20 °C at the rear: a degree less, but not in the same second.
+    { soc: 100, report: CHARGED_100, voltage: 68.1, frontMotorTemp: 20, rearMotorTemp: 21, received: 4360 },
+  ])('reads what the display showed at $soc %', ({ soc, report, voltage, frontMotorTemp, rearMotorTemp, received }) => {
     const { gears, versions, pack, drive, ride } = report
     const frames = [versions, pack, ...Object.values(gears), drive, ride].map(fromHex)
     for (const f of frames) expect(isValidFrame(f)).toBe(true)
@@ -221,7 +222,7 @@ describe("the owner's scooter", () => {
     // Bit 7 of byte 11 is set, which is no motor mode.
     expect(state.drive).toMatchObject({ motorMode: 'dual', frontMotorTemp, rearMotorTemp })
     expect(state.ride).toEqual({ odometerKm: 133, tripKm: 0 })
-    expect(judge(state, { connectedMs: SILENCE_LIMIT_MS, quietMs: 0, received: 2980, dropped: 0 })).toEqual({ kind: 'ok' })
+    expect(judge(state, { connectedMs: SILENCE_LIMIT_MS, quietMs: 0, received, dropped: 0 })).toEqual({ kind: 'ok' })
   })
 })
 

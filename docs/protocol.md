@@ -57,7 +57,7 @@ display, screenshots of the stock app and what the owner saw and knows from ridi
 battery ridden empty a sixth report, of gear 1 only, with photos of the display and screenshots of the stock
 app from the same session, though not from the same second; after about 73 minutes on the charger and a restart a seventh
 one, of all three gears; after about six hours of charging an eighth one, of all three gears, with a backup of the same minute
-and four photos of the display. From 2026-12-30: with the battery full a ninth one, of all three gears, again with a backup
+and four photos of the display. From 2026-12-30: at 100 % of charge a ninth one, of all three gears, again with a backup
 of the same minute and with two photos of the display. The frames are in
 `src/protocol/fixtures/blade-mini-ultra.ts`, without the scooter's name. Name `T1…`, firmware 2.0.19.
 
@@ -98,7 +98,7 @@ Confirmed on the scooter (2026-12-27, or the date given):
   and so did the display, roughly. On 2026-12-29 all five read 0, like the stock app and the display. The scooter
   hardly moves then (the owner says so). After about 73 minutes on the owner's charger they read 22, like the display, later
   66 and the next day 100, like the display again.
-- **Voltage** (2026-12-29, the full battery 2026-12-30). Byte 5 of `55 52`, in tenths of a volt, **without the high byte**:
+- **Voltage** (2026-12-29, the last row 2026-12-30). Byte 5 of `55 52`, in tenths of a volt, **without the high byte**:
   60.2 V would be `02 5A`, and only the `5A` comes. Byte 4 is always 0. The charge tells which multiple of 25.6 V is missing.
   The charger of the Ultra gives 67.2 V (O1 in [sources.md](sources.md), p. 17), which makes 16 cells of 4.2 V in a row:
 
@@ -112,8 +112,8 @@ Confirmed on the scooter (2026-12-27, or the date given):
   | 100 % | 169 | 68.1 V | 4.26 V | 68 V |
 
   The display shows whole volts and seems to cut the tenths off. A 0 in byte 5 is either 51.2 V or an empty field, so the
-  app shows no voltage then. **The full battery reads 0.9 V more than its charger should give.** Either the scooter measures
-  about 1 % too much, and then every row is a little too high, or the charger gives more than 67.2 V. Nobody has measured it:
+  app shows no voltage then. **At 100 % it reads 0.9 V more than the charger should give.** The scooter may measure a little
+  too much, and then every row is a little too high, or the charger may give a little too much, or both:
   [X2](experiments.md#x2-voltage-on-the-display).
 - **Odometer.** 108 in the frame, 108.0 km in the stock app, 67 miles on the display: always km.
   After a ride 111 in the frame and on the display, on 2026-12-29 134 in all three. **It can go back:** after the charge
