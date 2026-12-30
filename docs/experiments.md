@@ -126,11 +126,14 @@ for the Ultra as "(60V) 67.2V 2A" ([I12]).
 the battery and makes it less safe ([G8]). For 16 cells it ends at 68.0 V. So the scooter measures a little too much, or the
 charger gives a little too much, or both.
 
-- **Do not measure at the plug of the charger.** It carries the full voltage, and [O1] (p. 13) warns of an electric shock
-  from it for about 10 seconds after unplugging.
+- **Do not measure at the plug of the charger.** It carries the full voltage, and even after unplugging it must not be touched
+  for about 10 seconds: [O1] (p. 13) warns of an electric shock, [I1] (p. 21) of what is left in it.
 - Take the charger off when it is done ([O1], p. 13), and do not charge for long with nobody there ([O1], p. 14).
-- If the display shows 69 V or more after a charge, which would be 4.31 V per cell, do not use this charger again and ask the
-  dealer.
+- Do not use the charger again and ask the dealer if its light stays dark, after a fall or a hard hit, with a damaged cable, or
+  if a charge takes too long ([O1], p. 13).
+- The same if the app shows 68.8 V or more after a charge. The display may still say 68 then. **This limit is ours, not
+  Teverun's** ([L5](settings.md#evidence-levels)): it makes 4.30 V per cell, and long charging above that deposits lithium in
+  the cells ([G8]).
 
 ## X3. Parking mode and the unknown bit
 
