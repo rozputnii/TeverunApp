@@ -113,10 +113,11 @@ display at any charge. The display shows whole volts and seems to cut the tenths
 | 2026-12-30, 12:01 | at most 21 hours in all | 100 % | 68 | `A9`, 68.1 V |
 
 **How long a charge takes** is what the owner wants to know, so they send a reading now and then. The minute without the
-charger is neglected, as they asked. This charge took more than 6 hours. Whether the charger was done by 12:01, and since when,
-is not known: its light is red while it charges and green at the end ([O1], p. 13), and nobody noted it. The percentage is no
-measure for it: 22 % took 73 minutes and the next 44 % nearly 5 hours, on the same charger. It seems to follow the voltage:
-60.2 V were 66 % on 2026-12-29 and 65 % two days before.
+charger is neglected, as they asked. This charge took more than 6 hours, and the scooter stayed on the charger for the whole
+night (the owner says so). Whether the charger was done by 12:01, and since when, is not known: its light is red while it
+charges and green at the end ([O1], p. 13), and nobody noted it. The percentage is no measure for it: 22 % took 73 minutes and
+the next 44 % nearly 5 hours, on the same charger. It seems to follow the voltage: 60.2 V were 66 % on 2026-12-29 and 65 % two
+days before.
 
 **The charger.** The label of the owner's one has not been read. [I1] (p. 13) quotes a label with 60 V and 2 A and gives about
 13 hours for 27 Ah. 60 V is the class of the battery, 67.2 V the end of a charge ([O1], p. 17): Teverun Europe sells a charger
@@ -124,13 +125,15 @@ for the Ultra as "(60V) 67.2V 2A" ([I12]).
 
 **68.1 V is a little more than that.** Lithium cells are usually charged to 4.20 V, give or take 0.05 V. More than that stresses
 the battery and makes it less safe ([G8]). For 16 cells it ends at 68.0 V. So the scooter measures a little too much, or the
-charger gives a little too much, or both.
+charger gives a little too much, or both. The owner asked whether the whole night on the charger did it. With a sound charger it
+should not: that limits the voltage and cuts the current off when the battery is full ([G8]). Still, a battery should stay at
+its peak as short as possible ([G8]), and [O1] (p. 13) warns of overcharging after too long a charge.
 
 - **Do not measure at the plug of the charger.** It carries the full voltage, and even after unplugging it must not be touched
   for about 10 seconds: [O1] (p. 13) warns of an electric shock, [I1] (p. 21) of what is left in it.
 - Take the charger off when it is done ([O1], p. 13), and do not charge for long with nobody there ([O1], p. 14).
 - Do not use the charger again and ask the dealer if its light stays dark, after a fall or a hard hit, with a damaged cable, or
-  if a charge takes too long ([O1], p. 13).
+  if a charge takes too long ([O1], p. 13). From empty, about 13 hours are normal with 2 A ([I1], p. 13).
 - The same if the app shows 68.8 V or more after a charge. The display may still say 68 then. **This limit is ours, not
   Teverun's** ([L5](settings.md#evidence-levels)): it makes 4.30 V per cell, and long charging above that deposits lithium in
   the cells ([G8]).
