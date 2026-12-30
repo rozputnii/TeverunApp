@@ -112,3 +112,15 @@ export const CHARGED_66: Report = {
   drive: '55 72 00 08 00 00 00 75 30 17 00 88 00 00 00 75 30 17 00 8C',
   ride: '55 73 00 00 00 00 00 00 00 00 85 00 00 42 00 3C 00 FF FF 1D',
 }
+
+/**
+ * The next day, the battery full. The display showed 100 %, 68 V, 20 °C at the rear and P. The owner's backup, made twelve
+ * seconds later, holds the same gears, drive and ride.
+ */
+export const CHARGED_100: Report = {
+  gears: CHARGED_22.gears,
+  versions: BOTH_MOTORS.versions,
+  pack: '55 52 00 00 00 A9 00 00 64 64 64 64 00 00 00 00 00 00 00 FE',
+  drive: '55 72 00 08 00 00 00 75 30 14 00 88 00 00 00 75 30 15 00 1E',
+  ride: '55 73 00 00 00 00 00 00 00 00 85 00 00 64 00 3C 00 FF FF D0',
+}

@@ -51,8 +51,8 @@ at 100 %, EABS 3 and start strength 2, as the owner has set them, and km.
 3  55 71 00 03 00 1E 64 6E 32 32 3C 64 19 19 30 3C 00 00 23 82
 ```
 
-All three were read on 2026-12-29. The last pair is a checksum and changes with everything. Otherwise only the pair of the
-tested setting may differ:
+All three were read on 2026-12-29 and again on 2026-12-30. The last pair is a checksum and changes with everything.
+Otherwise only the pair of the tested setting may differ:
 
 | Tested setting | Pair, counted from 1 | Now |
 |---|---|---|
@@ -105,25 +105,31 @@ came in twenty rounds of frames, so this scooter does not send them on its own.
 [protocol.md](protocol.md#the-owners-scooter). The app shows it under "Діагностика", so it can be compared with the
 display at any charge. The display shows whole volts and seems to cut the tenths off.
 
-| 2026-12-29, UTC | On the charger | Charge | Volts on the display | Pair 6 |
+| UTC | On the charger | Charge | Volts on the display | Pair 6 |
 |---|---|---|---|---|
-| about 15:00 | not yet | 0 % | 48 | `E7`, 48.7 V |
-| 16:13 | about 73 min | 22 % | not noted | `2C`, 55.6 V |
-| 21:01 | about 6 hours in all | 66 % | 60 | `5A`, 60.2 V |
+| 2026-12-29, about 15:00 | not yet | 0 % | 48 | `E7`, 48.7 V |
+| 2026-12-29, 16:13 | about 73 min | 22 % | not noted | `2C`, 55.6 V |
+| 2026-12-29, 21:01 | about 6 hours in all | 66 % | 60 | `5A`, 60.2 V |
+| 2026-12-30, 12:01 | at most 21 hours in all | 100 % | 68 | `A9`, 68.1 V |
 
 **How long a charge takes** is what the owner wants to know, so they send a reading now and then. The minute without the
-charger is neglected, as they asked. The percentage is no measure for it: 22 % took 73 minutes and the next 44 %
-nearly 5 hours, on the same charger. It seems to follow the voltage: 60.2 V were 66 % now and 65 % two days before.
-[I1] gives about 13 hours for 27 Ah with a 2 A charger. The label of the owner's charger has not been read.
+charger is neglected, as they asked. This charge took more than 6 hours and at most 21: when exactly the battery was full is
+not known. The percentage is no measure for it: 22 % took 73 minutes and the next 44 % nearly 5 hours, on the same charger. It
+seems to follow the voltage: 60.2 V were 66 % on 2026-12-29 and 65 % two days before. [I1] gives about 13 hours for 27 Ah with
+a 2 A charger (p. 13), whose light turns green at the end (p. 21). The label of the owner's charger has not been read.
+
+**Are the 68.1 V right?** The charger should give 67.2 V ([protocol.md](protocol.md#the-owners-scooter)). A multimeter at the
+plug of the charger would tell, never one in the charging port of the scooter ([I1], p. 21: nothing made of metal goes in
+there). About 67.2 V mean that the scooter measures too much, about 68 V that the charger gives too much. Not measured yet.
 
 ## X3. Parking mode and the unknown bit
 
 Bit 7 of byte 11 of `55 72` comes and goes. The reference calls it "park".
 
-**Still open.** On 2026-12-29 there were two readings with photos of the display, and P is on every photo. At 0 % of charge
-pair 12 of frame `72` was `08` in the report, at 66 % it was `88` in the report and in the backup. Photos and reports are
-not from the same second, so P may have been off in between. Whether it was on during the other reports is not known,
-because gears can be switched either way.
+**Still open.** On 2026-12-29 and 2026-12-30 there were three readings with photos of the display, and P is on every photo. At
+0 % of charge pair 12 of frame `72` was `08` in the report, at 66 and at 100 % it was `88` in the report and in the backup.
+Photos and reports are not from the same second, so P may have been off in between. Whether it was on during the other
+reports is not known, because gears can be switched either way.
 
 1. Let the scooter stand until P shows on the display. Connect and copy a report.
 2. Stand on the **left** side of the scooter, right hand away from the handlebar: the throttle is on the right. Press the
