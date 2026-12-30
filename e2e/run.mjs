@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
-import { CHARGED_66 } from '../src/protocol/fixtures/blade-mini-ultra.ts'
+import { CHARGED_66, FRONT_ONLY, REAR_ONLY } from '../src/protocol/fixtures/blade-mini-ultra.ts'
+import { crc8, fromHex, toHex } from '../src/protocol/frame.ts'
 
 const GREETING = 'aa 01 10 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff 50'
 const SHOTS = 'e2e/shots'
@@ -41,6 +42,14 @@ async function open(options, { fakeClock = false, at = url, bluetooth = true } =
   else await page.addInitScript(() => delete Navigator.prototype.bluetooth)
   await page.goto(at)
   return { context, page }
+}
+
+/** A recorded frame with some bytes changed, and a CRC that fits again. */
+function changed(hex, bytes) {
+  const frame = fromHex(hex)
+  for (const [at, value] of Object.entries(bytes)) frame[at] = value
+  frame[19] = crc8(frame, 19)
+  return toHex(frame)
 }
 
 /** Everything the page shows as "label: value". */
@@ -113,6 +122,16 @@ try {
     await page.evaluate(() => (window.fakeScooter.gear = 3))
     await button('Передача 3, зчитано').waitFor()
     await page.getByText('65 %').waitFor()
+    // The gear on screen, the one that is on and the one not read yet.
+    const gear = (n) => page.getByRole('group', { name: 'Вибір передачі' }).getByRole('button', { name: `Передача ${n}` })
+    assert.deepEqual(await page.locator('.gears button').allTextContents(), ['1не зчитано', '2зчитано', '3зараз'])
+    await gear(2).click()
+    await page.getByRole('heading', { name: 'Передача 2', exact: true }).waitFor()
+    assert.deepEqual([await gear(2).getAttribute('aria-pressed'), await gear(3).getAttribute('aria-label')], ['true', 'Передача 3, зчитано, зараз'])
+    // Back on the one that is on, the screen follows the scooter again.
+    await gear(3).click()
+    await page.getByRole('heading', { name: 'Передача 3', exact: true }).waitFor()
+    await page.getByText('У файл підуть лише зчитані передачі: 2, 3.').waitFor()
     await page.waitForTimeout(400)
     await shot('2-settings')
   })
@@ -128,7 +147,7 @@ try {
     await button('Діагностика').click()
     await page.getByRole('heading', { name: 'Чи підходить протокол' }).waitFor()
     assert.equal(await scrolled(), 0)
-    assert.equal((await rows(page)).Напруга, '63.0 В', 'whole volts have tenths as well')
+    assert.equal((await rows(page)).Напруга, '63,0 В', 'whole volts have tenths as well')
   })
   step('copies a report without the scooter number', async () => {
     await button('Скопіювати звіт').click()
@@ -136,6 +155,10 @@ try {
     const report = await page.evaluate(() => navigator.clipboard.readText())
     assert.match(report, /verdict: ok/)
     assert.doesNotMatch(report, /FAKE0001/)
+    // The same on the screen, where the frame number stands in hex.
+    const shown = await page.locator('main').textContent()
+    assert.match(shown, /55 42 ··/)
+    assert.doesNotMatch(shown, /FAKE0001|46 52 41 4D 45/)
     await shot('3-diagnostics')
   })
   step('sends the scooter only the greeting', async () => {
@@ -168,7 +191,7 @@ try {
       Eco: 'Вимкнено',
       'Номінальна напруга': '60 В',
       'Захист від перегріву': '110 °C',
-      'Пар полюсів мотора': '30',
+      'Магніти датчика швидкості': '30',
       'Розмір колеса': '10',
     }
     for (const [gear, current] of [[1, 15], [2, 15], [3, 25]]) {
@@ -185,7 +208,7 @@ try {
     assert.match(dropped, /^0 з \d+$/)
     assert.deepEqual(shown, {
       Заряд: '66 %',
-      Напруга: '60.2 В',
+      Напруга: '60,2 В',
       Пробіг: '133 км',
       Швидкість: '0 км/год',
       'Комірки, мін. і макс.': 'немає даних',
@@ -258,9 +281,10 @@ try {
     ])
     assert.deepEqual(new Set(Object.values(await menu(page))), new Set(['']))
     await page.getByText('Підключи самокат, перш ніж відкривати його меню').waitFor()
-    // It names a tab that is there only with a scooter.
-    const whereGear = page.getByText('видно у вкладці «Налаштування»')
-    assert.equal(await whereGear.count(), 0)
+    // On the display P hides the gear, so the rider sees it only here, and only while the scooter tells it.
+    const gearNow = (n = '') => page.getByText(`Зараз увімкнена передача ${n}`)
+    const old = page.getByText('Числа старі, станом на')
+    assert.deepEqual([await gearNow().count(), await old.count()], [0, 0])
     await whole('7-display')
 
     // An attempt that fails says so right here, although the rider has scrolled down while it was going on.
@@ -276,7 +300,11 @@ try {
 
     await page.getByRole('button', { name: 'Підключити самокат' }).click()
     await page.getByText('Праворуч числа, які передав самокат.').waitFor()
-    await whereGear.waitFor()
+    await gearNow(1).waitFor()
+    await page.evaluate(() => (window.fakeScooter.gear = 2))
+    await gearNow(2).waitFor()
+    await page.evaluate(() => (window.fakeScooter.gear = 1))
+    await gearNow(1).waitFor()
     assert.deepEqual(await tabs(), ['Налаштування', 'Діагностика', 'Дисплей'])
     await stands('Дисплей')
     const own = {
@@ -300,7 +328,11 @@ try {
     // Switching the scooter off does not hide it, nor does the way over the start screen.
     const drop = () => page.evaluate(() => window.fakeScooter.drop())
     await drop()
+    // At both lists: a check against numbers that no longer move would always pass.
+    await old.nth(1).waitFor()
+    assert.deepEqual([await old.count(), await gearNow().count(), await page.getByText('Праворуч числа').count()], [2, 0, 0])
     await page.getByRole('button', { name: 'Підключити знову' }).click()
+    await old.first().waitFor({ state: 'detached' })
     await slip.waitFor()
     await drop()
     await page.getByRole('button', { name: 'На початок' }).click()
@@ -357,10 +389,166 @@ try {
     await again.page.getByRole('button', { name: 'Передача 2, не зчитано' }).waitFor()
     assert.equal(await again.page.evaluate(() => window.fakeScooter.choosers), 1)
   })
+  stepApart('keeps the reading when connecting again fails', async () => {
+    const { page } = await open()
+    const button = (name) => page.getByRole('button', { name })
+    await button('Підключити самокат').click()
+    await button('Передача 2, зчитано').waitFor()
+    await page.evaluate(() => {
+      window.fakeScooter.drop()
+      window.fakeScooter.asleep = true
+    })
+    await button('Підключити знову').click()
+    await page.getByRole('alert').getByText('Connection attempt failed.').waitFor()
+    await page.getByRole('banner').getByText('дані станом на').waitFor()
+    assert.deepEqual(await page.locator('.gears button').allTextContents(), ['1не зчитано', '2була', '3не зчитано'])
+    await button('Зберегти бекап').waitFor()
+    // While it tries, the reading stays on screen as well, and a second thought costs nothing.
+    await page.evaluate(() => (window.fakeScooter.asleep = false))
+    await button('Підключити знову').click()
+    await button('Скасувати').waitFor()
+    assert.equal(await page.getByRole('alert').count(), 0)
+    assert.equal(await button('Передача 2, зчитано').count(), 1)
+    await button('Скасувати').click()
+    await button('Підключити знову').click()
+    await button("Від'єднати").waitFor()
+    await button('Передача 2, зчитано, зараз').waitFor()
+  })
+  stepApart('goes back from tab to tab, and stays connected', async () => {
+    const { page } = await open()
+    const tab = (name) => page.getByRole('navigation').getByRole('button', { name })
+    const stands = (current) => page.locator('nav [aria-current=page]').filter({ hasText: current }).waitFor()
+    await page.getByRole('button', { name: 'Підключити самокат' }).click()
+    await tab('Діагностика').click()
+    await tab('Дисплей').click()
+    await page.evaluate(() => scrollTo(0, 1e5))
+    await page.goBack()
+    await stands('Діагностика')
+    assert.equal(await page.evaluate(() => scrollY), 0)
+    await page.goBack()
+    await stands('Налаштування')
+    await page.getByRole('banner').getByText('протокол підходить').waitFor()
+    await page.goForward()
+    await stands('Діагностика')
+    // Pulled down too far, the page is not loaded anew while there is something to lose.
+    const pull = () => page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY)
+    assert.equal(await pull(), 'contain')
+    await page.getByRole('button', { name: "Від'єднати" }).click()
+    assert.equal(await pull(), 'contain')
+    await page.getByRole('button', { name: 'На початок' }).click()
+    assert.equal(await pull(), 'auto')
+  })
+  stepApart('shows every setting under its own name', async () => {
+    // The owner's own readings have the same number in front and at the rear, and everything else off.
+    const { page } = await open()
+    const base = CHARGED_66.gears[1]
+    const send = (frame, drive) =>
+      page.evaluate((report) => Object.assign(window.fakeScooter, { report, gear: 1 }), { ...CHARGED_66, gears: { 1: frame }, drive })
+    const shows = async (expected) => {
+      await page.waitForFunction(
+        ([label, value]) => [...document.querySelectorAll('.row')].some((r) => r.textContent.replaceAll('\u00a0', ' ') === label + value),
+        Object.entries(expected)[0],
+      )
+      const all = await rows(page)
+      assert.deepEqual(Object.fromEntries(Object.keys(expected).map((label) => [label, all[label]])), expected)
+    }
+    await send(changed(base, { 4: 0x0c, 6: 95, 8: 0x34, 9: 0x31, 12: 14, 13: 16 }), FRONT_ONLY.drive)
+    await page.getByRole('button', { name: 'Підключити самокат' }).click()
+    await shows({
+      Мотори: 'Передній',
+      'Старт, передній мотор': '4',
+      'Старт, задній мотор': '1',
+      'Гальмування моторами (EABS)': '3',
+      'Контроль тяги (TCS)': 'Вимкнено',
+      ABS: 'Увімкнено',
+      Круїз: 'Ручний',
+      Eco: 'Вимкнено',
+      'Розмір колеса': '9,5',
+      'Струм, передній і задній': '14 і 16',
+    })
+    await send(changed(base, { 4: 0x02, 17: 0x10 }), REAR_ONLY.drive)
+    await shows({ Мотори: 'Задній', 'Контроль тяги (TCS)': 'Увімкнено', ABS: 'Вимкнено', Круїз: 'Автоматичний', Eco: 'Вимкнено' })
+    await send(changed(base, { 17: 0x01 }), CHARGED_66.drive)
+    await shows({ Eco: 'Увімкнено', 'Контроль тяги (TCS)': 'Вимкнено', Мотори: 'Обидва', Круїз: 'Вимкнено' })
+  })
+  stepApart('does not call a scooter fine when it is not', async () => {
+    const { page } = await open({}, { fakeClock: true })
+    const says = (text, state) => page.locator(`header.${state}`).getByText(text).waitFor()
+    await page.evaluate(
+      (report) => Object.assign(window.fakeScooter, { report, gear: 1 }),
+      { ...CHARGED_66, gears: { 1: changed(CHARGED_66.gears[1], { 15: 73 }) } },
+    )
+    await page.getByRole('button', { name: 'Підключити самокат' }).click()
+    await page.clock.runFor(3000)
+    await says('але числа дивні', 'wrong')
+    await page.getByRole('navigation').getByRole('button', { name: 'Діагностика' }).click()
+    await page.getByText('значення не сходяться: номінальна напруга 73 В').waitFor()
+    assert.equal(await page.locator('main h2 .icon.wrong').count(), 1)
+    // The motors never come.
+    await page.evaluate((report) => (window.fakeScooter.report = report), { ...CHARGED_66, drive: CHARGED_66.ride })
+    await page.getByRole('button', { name: "Від'єднати" }).click()
+    await page.getByRole('button', { name: 'Підключити знову' }).click()
+    await page.clock.runFor(14_000)
+    await says('але не всі', 'wrong')
+    await page.getByText('бракує потрібних: 72').waitFor()
+  })
+  stepApart('undoes nothing when a button is tapped twice', async () => {
+    const { page } = await open()
+    const button = (name) => page.getByRole('button', { name })
+    /** Taps the middle of a button, waits for what the tap brings, and taps the same place again. */
+    const twice = async (name, next) => {
+      const { x, y, width, height } = await button(name).boundingBox()
+      const tap = () => page.mouse.click(x + width / 2, y + height / 2)
+      await tap()
+      await next.waitFor()
+      await tap()
+    }
+    await button('Підключити самокат').click()
+    for (const [tab, width] of [['Налаштування', 412], ['Дисплей', 320]]) {
+      await page.setViewportSize({ width, height: 780 })
+      await page.getByRole('navigation').getByRole('button', { name: tab }).click()
+      await twice("Від'єднати", button('Підключити знову'))
+      await twice('Підключити знову', button('Скасувати'))
+      await button("Від'єднати").waitFor()
+    }
+    assert.equal(await page.evaluate(() => window.fakeScooter.choosers), 1)
+  })
+  stepApart('leads from the contents of a long page to each part and back', async () => {
+    const { page } = await open({ reducedMotion: 'reduce' })
+    await page.getByRole('button', { name: 'Дисплей' }).click()
+    const contents = page.getByRole('region', { name: 'Зміст' }).getByRole('link')
+    const parts = await contents.allTextContents()
+    assert.deepEqual(parts, await page.getByRole('heading', { level: 2 }).allTextContents(), 'every part, in its order')
+    const bar = await page.getByRole('banner').boundingBox()
+    const underBar = async (what, name) => {
+      const { y } = await what.boundingBox()
+      assert.ok(y >= bar.height && y < bar.height + 40, `${name} stands right under the bar`)
+    }
+    // Under the last part there is nothing more to scroll.
+    for (const part of parts.slice(0, -1)) {
+      await contents.filter({ hasText: part }).click()
+      await underBar(page.getByRole('heading', { name: part }), part)
+      await page.getByRole('region', { name: part }).getByRole('link', { name: 'Зміст' }).click()
+      await underBar(contents.first(), 'the contents')
+    }
+    assert.equal(page.url(), url, 'the back button of the phone skips the jumps')
+  })
+  stepApart('gives the bars of the phone the colour of the page', async () => {
+    for (const colorScheme of ['light', 'dark']) {
+      const { page } = await open({ colorScheme })
+      const [theme, body] = await page.evaluate(() => {
+        const meta = [...document.querySelectorAll('meta[name=theme-color]')].find((m) => matchMedia(m.media).matches)
+        const [r, g, b] = getComputedStyle(document.body).backgroundColor.match(/\d+/g)
+        return [meta.content, `#${[r, g, b].map((c) => Number(c).toString(16).padStart(2, '0')).join('')}`]
+      })
+      assert.equal(theme, body, colorScheme)
+    }
+  })
   stepApart('shows a new release at the next visit, and never half of one', async () => {
     const site = mkdtempSync(join(tmpdir(), 'blade-'))
     cpSync('dist', site, { recursive: true })
     // Like GitHub Pages: 404 when a file is missing, not the start page, and ten minutes in which the browser may reuse it.
+    const manifest = readFileSync('dist/manifest.webmanifest', 'utf8')
     const updating = await preview({
       appType: 'mpa',
       build: { outDir: site },
@@ -370,6 +558,7 @@ try {
     /** Publishes the same app built at another time, with new file names. What it is `without` never arrives. */
     const release = (iso, { without } = {}) => {
       let page = built.page
+      writeFileSync(join(site, 'manifest.webmanifest'), manifest.replace('Blade Mini Ultra', `Blade ${iso.slice(0, 10)}`))
       for (const kind of ['js', 'css']) {
         const name = `assets/index-${iso.slice(0, 10)}.${kind}`
         if (kind !== without) writeFileSync(join(site, name), built[kind].text.replace(BUILT_AT, iso))
@@ -385,15 +574,20 @@ try {
         await phone.page.goto(start)
         await showsVersion(phone.page, expected)
       }
+      /** The name, the colours and the icons of the installed app are not hashed, and still must not stay old for ever. */
+      const appName = () => phone.page.evaluate(async () => (await (await fetch('manifest.webmanifest')).json()).name)
       const visits = async (expected) => {
         await visit(expected, { offline: false })
+        const name = await appName()
         await visit(expected, { offline: true })
+        assert.equal(await appName(), name)
         await phone.context.setOffline(false)
       }
       await phone.page.evaluate(() => navigator.serviceWorker.ready)
       const second = '2030-01-02T03:04:05.678Z'
       release(second)
       await visits(second)
+      assert.equal(await appName(), 'Blade 2030-01-02')
       const last = '2030-02-03T04:05:06.789Z'
       release(last, { without: 'js' })
       await visits(second)
@@ -464,7 +658,9 @@ try {
   })
   step('blocks requests to other sites', async () => {
     const policy = page.locator('meta[http-equiv="Content-Security-Policy"]')
-    assert.match(await policy.getAttribute('content'), /default-src 'self'/)
+    assert.equal(await policy.getAttribute('content'), "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'")
+    // Anywhere else GitHub Pages would answer every script with 404.
+    assert.equal(new URL(url).pathname, '/TeverunApp/')
   })
   stepApart('fits a narrow dark screen', async () => {
     const small = await open({ viewport: { width: 360, height: 780 }, colorScheme: 'dark' })
@@ -494,7 +690,7 @@ try {
     await page.getByRole('button', { name: 'Дисплей' }).click()
     await page.getByText('60 → 72').waitFor()
     assert.deepEqual(await page.locator('.factory .changed').allTextContents(), ['60 → 72', '10.0 → 12.0', '30 → 100', '110 → 130'])
-    for (const width of [320, 280]) {
+    for (const width of [320, 280, 206]) {
       await page.setViewportSize({ width, height: 640 })
       for (const name of ['Дисплей', 'Діагностика', 'Налаштування']) {
         await page.getByRole('navigation').getByRole('button', { name }).click()
@@ -504,7 +700,10 @@ try {
       }
     }
   })
-  await Promise.all([work(inOrder), work(apart), work(apart), work(apart)])
+  // They mostly wait for the scooter, so more of them than processor cores is fine.
+  await Promise.all([inOrder, ...Array(5).fill(apart)].map(work))
+  // An error of the very last tap arrives a moment later.
+  await Promise.all(browser.contexts().flatMap((c) => c.pages()).map((p) => p.evaluate(() => new Promise((done) => setTimeout(done)))))
   assert.deepEqual(problems, [], 'errors in the browser console')
   console.log(`Screenshots: ${SHOTS}`)
 } finally {

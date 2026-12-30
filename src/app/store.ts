@@ -39,6 +39,8 @@ export const verdict = computed(() => {
 })
 export const hasData = computed(() => scooter.value.common !== null)
 export const busy = computed(() => ['choosing', 'connecting', 'discovering', 'greeting'].includes(phase.value))
+/** The time of the numbers on screen, for the rider. */
+export const dataTime = computed(() => lastDataAt.value?.toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' }))
 /** The numbers on screen are the scooter's own at this moment, and not what it said before it went silent or away. */
 export const live = computed(() => phase.value === 'online' && verdict.value.kind !== 'stalled')
 /** There is a scooter to show: one that is connected, or the reading of one that was. */

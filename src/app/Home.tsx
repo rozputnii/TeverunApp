@@ -1,3 +1,4 @@
+import { Arrow, Icon } from './Icon'
 import { bluetoothSupported, busy, connect, connectDemo, copyReport, error, services } from './store'
 
 const HINTS: Record<string, string> = {
@@ -6,7 +7,7 @@ const HINTS: Record<string, string> = {
   'no-characteristics': 'Сервіс є, але канали в ньому інші. Скопіюй звіт, він покаже, які саме.',
   unavailable: 'Увімкни Bluetooth і дозволь Chrome «Пристрої поблизу» в налаштуваннях Android, тоді спробуй ще раз.',
   dropped:
-    "Самокат розірвав з'єднання, не надіславши налаштувань. Закрий застосунок Teverun, перезапусти самокат і спробуй ще раз.",
+    "Самокат розірвав з'єднання. Закрий застосунок Teverun, перезапусти самокат і спробуй ще раз.",
   failed: 'Закрий застосунок Teverun, перезапусти самокат і спробуй ще раз.',
 }
 
@@ -16,13 +17,14 @@ export function Failure() {
   if (!failure) return null
   return (
     <section class="alert" role="alert">
-      <h2>Не вдалося підключитися</h2>
+      <h2>
+        <Icon of="wrong" />
+        Не вдалося підключитися
+      </h2>
       <p>{HINTS[failure.reason]}</p>
       {(failure.reason === 'failed' || failure.reason === 'unavailable') && <p class="fine">Відповідь Chrome: {failure.message}</p>}
       {services.value.length > 0 && (
-        <button class="plain" onClick={copyReport}>
-          Скопіювати звіт
-        </button>
+        <button onClick={copyReport}>Скопіювати звіт</button>
       )}
     </section>
   )
@@ -34,7 +36,7 @@ export function Home() {
       <section>
         <h2>Відкрий у Chrome на Android</h2>
         <p>Firefox і браузери на iPhone не дають сайтам доступу до Bluetooth. Подивитися застосунок можна й тут, у демо.</p>
-        <button class="plain" onClick={connectDemo}>
+        <button class="primary" onClick={connectDemo}>
           Відкрити демо
         </button>
       </section>
@@ -44,7 +46,7 @@ export function Home() {
     <>
       <section>
         <h2>Перед підключенням</h2>
-        <ul>
+        <ul class="lines">
           <li>Увімкни самокат і стань поруч.</li>
           <li>Закрий застосунок Teverun: поки він підключений, самокат може не з'явитися у списку.</li>
           <li>Увімкни Bluetooth і дозволь Chrome шукати пристрої поблизу.</li>
@@ -59,14 +61,20 @@ export function Home() {
       </section>
       <section>
         <h2>Інші способи</h2>
-        <div class="stack">
-          <button class="plain" disabled={busy.value} onClick={() => connect({ showAll: true })}>
-            Самоката немає у списку: показати всі пристрої
-          </button>
-          <button class="plain" disabled={busy.value} onClick={connectDemo}>
-            Спробувати без самоката
-          </button>
-        </div>
+        <ul class="lines">
+          <li>
+            <button class="line" disabled={busy.value} onClick={() => connect({ showAll: true })}>
+              Самоката немає у списку: показати всі пристрої
+              <Arrow to="right" />
+            </button>
+          </li>
+          <li>
+            <button class="line" disabled={busy.value} onClick={connectDemo}>
+              Спробувати без самоката
+              <Arrow to="right" />
+            </button>
+          </li>
+        </ul>
       </section>
     </>
   )

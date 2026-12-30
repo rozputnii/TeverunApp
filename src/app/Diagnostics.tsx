@@ -1,10 +1,10 @@
 import { speedKmh } from '../protocol/decode'
 import type { Verdict } from '../protocol/verdict'
 import { maskFrame, maskName } from '../privacy'
+import { verdictState } from './Header'
+import { Icon } from './Icon'
 import { copyReport, name, scooter, services, traffic, verdict } from './store'
-import { Row } from './Settings'
-
-const TONE: Partial<Record<Verdict['kind'], string>> = { ok: 'good', waiting: '' }
+import { NO_DATA, Row } from './Settings'
 
 function explain(v: Verdict): string {
   switch (v.kind) {
@@ -29,8 +29,11 @@ export function Diagnostics() {
   const { pack, cells, ride, versions, drive, common, faults, frames } = scooter.value
   return (
     <>
-      <section class={TONE[verdict.value.kind] ?? 'alert'}>
-        <h2>Чи підходить протокол</h2>
+      <section>
+        <h2>
+          <Icon of={verdictState(verdict.value)} />
+          Чи підходить протокол
+        </h2>
         <p>{explain(verdict.value)}</p>
         <button class="primary" onClick={copyReport}>
           Скопіювати звіт
@@ -39,25 +42,31 @@ export function Diagnostics() {
       </section>
 
       <section>
-        <h2>Звір з екраном самоката</h2>
+        <h2>Порівняй з екраном самоката</h2>
         <dl>
-          <Row label="Заряд">{pack ? `${pack.soc} %` : 'немає даних'}</Row>
-          <Row label="Напруга">{pack?.voltage ? `${pack.voltage.toFixed(1)} В` : 'немає даних'}</Row>
-          <Row label="Пробіг">{ride ? `${ride.odometerKm} км` : 'немає даних'}</Row>
-          <Row label="Швидкість">
-            {drive && common ? `${speedKmh(drive.speedRaw, common.wheel).toFixed(0)} км/год` : 'немає даних'}
+          <Row big label="Заряд" unit="%">
+            {pack ? pack.soc : NO_DATA}
+          </Row>
+          <Row big label="Напруга" unit="В">
+            {pack?.voltage ? pack.voltage.toLocaleString('uk', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : NO_DATA}
+          </Row>
+          <Row big label="Пробіг" unit="км">
+            {ride ? ride.odometerKm : NO_DATA}
+          </Row>
+          <Row big label="Швидкість" unit="км/год">
+            {drive && common ? speedKmh(drive.speedRaw, common.wheel).toFixed(0) : NO_DATA}
           </Row>
           <Row label="Комірки, мін. і макс.">
-            {cells ? `${cells.minCellMv} і ${cells.maxCellMv} мВ` : 'немає даних'}
+            {cells ? `${cells.minCellMv} і ${cells.maxCellMv} мВ` : NO_DATA}
           </Row>
-          <Row label="Цикли заряду">{cells ? cells.cycles : 'немає даних'}</Row>
+          <Row label="Цикли заряду">{cells ? cells.cycles : NO_DATA}</Row>
           <Row label="Помилки">
-            {!faults ? 'немає даних' : faults.length === 0 ? 'Немає' : faults.map((f) => `№${f.index} (рівень ${f.severity})`).join(', ')}
+            {!faults ? NO_DATA : faults.length === 0 ? 'Немає' : faults.map((f) => `№${f.index} (рівень ${f.severity})`).join(', ')}
           </Row>
           <Row label="Нерозпізнані байти">
             {traffic.value.dropped} з {traffic.value.received}
           </Row>
-          <Row label="Прошивка">{versions?.software ?? 'немає даних'}</Row>
+          <Row label="Прошивка">{versions?.software ?? NO_DATA}</Row>
           <Row label="Назва">{maskName(name.value)}</Row>
         </dl>
       </section>

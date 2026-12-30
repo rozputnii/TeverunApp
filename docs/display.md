@@ -101,6 +101,9 @@ same meaning. That they are the same thing has not been seen (L5 until X12).
 
 - **The scooter's own number next to each item.** If the display shows another one, the item is not what the list says,
   and the tab tells to leave it alone. That protects from a list made for another display.
+- **Which gear is on**, next to the advice to go through all three: with P lit the display does not show it.
+- **"Числа старі" at both lists once the scooter sends nothing**, because a check against numbers that no longer move would
+  always pass.
 - **"60 → 72" when a value is not what it was at first**, so that a slip is seen and the old value is known. A gear is
   compared with itself. The first reading is kept as long as the page is open, also when the scooter was switched off in
   between, but not for another scooter or after the demo. **It does not say which of the two is right:** a slip may be older

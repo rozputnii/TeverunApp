@@ -40,6 +40,8 @@ The app should be available in Ukrainian and English. Today it is only in Ukrain
 - A tab that explains the scooter's own display: how to control it and what its settings mean. The owner cannot tell from the
   display how to set anything up there, so they use the stock app for that (2026-12-29).
 - Another round of checks on fake scooters, and good test coverage, to be sure that the code is correct (2026-12-29).
+- A better interface and a more beautiful theme: simple, but concisely beautiful. Together with it one more round of checks,
+  split between several agents (2026-12-30).
 
 ## Not chosen when offered
 
