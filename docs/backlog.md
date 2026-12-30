@@ -76,6 +76,25 @@ Work top to bottom, skipping what is blocked. New items get the next free number
 - done when: both languages cover every screen, the first visit follows the browser language, and a
   manual choice is remembered
 
+## T-014 - Real charge and range
+- status: needs-grill, does not depend on T-001: it only reads
+- why: the owner wants to see how many kilometres are really left and what the charge really is (R-017)
+- scope: the real charge from a table of volts, a small log of readings on the phone, the range from the owner's own rides. The
+  numbers, a draft and what it was tried on: [battery.md](battery.md#how-the-app-could-work-it-out)
+- the same table gives the hours on the charger, which the owner wanted to know as well
+  ([X2](experiments.md#x2-voltage-on-the-display))
+- asked on 2026-12-30: the look (three rendered variants: the sign in the bar at the top, a block with a scale, three plain
+  lines), a range to empty or to a reserve of 10 %, and whether the scooter was charged between 27 and 29 December
+- first: a fixture with the reading at 95 %, the first with a voltage between 73 and 100 %
+- done when (our proposal): the charge agrees with a timed charge within 5 points, and the range with a real ride within 5 km
+
+## T-015 - A sign for storage
+- status: needs-grill, together with T-014
+- why: the owner does not want to leave the scooter fully charged or empty and wants to see at a glance when it is right (R-017)
+- scope: one small sign, five states, each with its own shape besides the colour. The limits and their sources:
+  [battery.md](battery.md#storage)
+- done when: the sign follows the voltage on the owner's phone, and they find it clear
+
 ## T-011 - Small things about connecting, seen in a review
 - status: ready, none is urgent and none is new
 - with a very weak signal the tab stays blank until the network gives up, although the offline copy is ready

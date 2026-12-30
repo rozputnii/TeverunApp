@@ -19,6 +19,7 @@ test is useful alone. What is already known is in [settings.md](settings.md).
 | [X10](#x10-percent-of-what) | Percent of what | speed limit, and back | no |
 | [X11](#x11-safe-mode) | Safe Mode | unknown | better with |
 | [X12](#x12-the-menu-on-the-display) | The menu on the display | nothing, if no button slips | no |
+| [X14](#x14-from-95--down) | From 95 % down | nothing | no |
 
 ## Before and after each test
 
@@ -51,7 +52,16 @@ at 100 %, EABS 3 and start strength 2, as the owner has set them, and km.
 3  55 71 00 03 00 1E 64 6E 32 32 3C 64 19 19 30 3C 00 00 23 82
 ```
 
-All three were read on 2026-12-29 and again on 2026-12-30. The last pair is a checksum and changes with everything.
+All three were read on 2026-12-29 and again on 2026-12-30, 12:01 UTC. **From 13:36 UTC that day on every gear has read a limit of
+80 % and start strength 1 instead.** The owner was asked then whether they changed it. If they did, these are the new reference:
+
+```text
+1  55 71 00 01 00 1E 64 6E 31 31 14 50 0F 0F 30 3C 00 00 23 B1
+2  55 71 00 02 00 1E 64 6E 31 31 14 50 0F 0F 30 3C 00 00 23 B7
+3  55 71 00 03 00 1E 64 6E 31 31 3C 50 19 19 30 3C 00 00 23 0E
+```
+
+The last pair is a checksum and changes with everything.
 Otherwise only the pair of the tested setting may differ:
 
 | Tested setting | Pair, counted from 1 | Now |
@@ -123,6 +133,10 @@ days before.
 13 hours for 27 Ah. 60 V is the class of the battery, 67.2 V the end of a charge ([O1], p. 17): Teverun Europe sells a charger
 for the Ultra as "(60V) 67.2V 2A" ([I12]).
 
+**At the next charge** (2026-12-30) note when it was plugged in, copy a report every one or two hours while somebody is there, note
+when the light turned green, and take a photo of the label of the charger. That shows what the percentage is really worth and lets
+the app tell the hours: [battery.md](battery.md#still-missing).
+
 **68.1 V is a little more than that.** Lithium cells are usually charged to 4.20 V, give or take 0.05 V. More than that stresses
 the battery and makes it less safe ([G8]). For 16 cells it ends at 68.0 V. So the scooter measures a little too much, or the
 charger gives a little too much, or both. The owner asked whether the whole night on the charger did it. With a sound charger it
@@ -144,10 +158,14 @@ not known**, and the 68.1 V may be a sign that it is not. In any case a battery 
 
 Bit 7 of byte 11 of `55 72` comes and goes. The reference calls it "park".
 
-**Still open.** On 2026-12-29 and 2026-12-30 there were three readings with photos of the display, and P is on every photo. At
+**Still open.** The first three readings with photos of the display were on 2026-12-29 and 2026-12-30, and P is on every photo. At
 0 % of charge pair 12 of frame `72` was `08` in the report, at 66 and at 100 % it was `88` in the report and in the backup.
 Photos and reports are not from the same second, so P may have been off in between. Whether it was on during the other
 reports is not known, because gears can be switched either way.
+
+**Nearly answered on 2026-12-30.** A report from 16:04:40 UTC, right after arriving, has `08`, and the backup of 55 seconds later has
+`88`, with nothing else changed. At 15:47 a photo shows gear 1 without P, and the report of the same connection has `08`. Photos
+and reports are still not from the same second, so one pair of glances is left:
 
 1. Let the scooter stand until P shows on the display. Connect and copy a report.
 2. Stand on the **left** side of the scooter, right hand away from the handlebar: the throttle is on the right. Press the
@@ -410,6 +428,25 @@ off again: on the version before Bosch it is lock and unlock together for 5 seco
 | Nothing changes | the limit lives elsewhere, and a slow scooter with healthy settings may simply be limited |
 
 **Undo:** take it off with the remote. If that does not work, change nothing else and ask the dealer.
+
+
+## X14. From 95 % down
+
+Shows how many kilometres the points of the display are worth where nobody has read anything yet, between 95 and 73 % and below 65 %.
+It is ordinary riding, so the preparations for the other tests do not apply.
+
+1. Ride as usual and do not charge in between.
+2. Before each lock with the remote, and at home, connect and copy a report. One gear is enough. After a lock the trip is gone.
+3. Go down to about 20 or 30 %, not to 0: a cell suffers when it is empty, and the scooter hardly moves then.
+
+**Send:** the reports.
+
+| Result | Meaning |
+|---|---|
+| 73 % comes about 14 km after 95 %, give or take 4 | the table in [battery.md](battery.md#what-is-really-left) holds |
+| much earlier or later | the table is off there and has to follow the readings |
+
+**Undo:** nothing to undo.
 
 ## Do not test
 

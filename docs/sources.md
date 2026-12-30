@@ -42,7 +42,7 @@ before v2) and I1 (an importer's manual for the Ultra, November 2026).
 | I6 | [Screenshot from I4](https://teverun-europe.com/wp-content/uploads/2026/06/Screenshot_2026-06-11-16-08-06-941_uni.UNI2202FAB-uai-1080x1920.jpg) | model not stated | a per-gear page: gear 1, 20 **km/h**, currents 15 and 15 |
 | I7 | [Spare controller of the Bosch Ultra](https://teverun-europe.com/product/controller-a-52-60v-b-lcd-bosch-blade-mini-ultra/) | Ultra, label 2026-06 | label: DC52V, undervoltage 41V, 25A, although sold as 52-60V |
 | I8 | [Controller of the Fighter Mini](https://teverun-europe.com/product/qp-2-0-controller-52-60v-28a-fighter-mini/) | Fighter Mini, 60 V | label: undervoltage 48 ± 0.5V |
-| I9 | [Blade Mini page](https://teverun-europe.com/blade-mini/) | Blade Mini series | no smart BMS; "firmware updates are not supported" |
+| I9 | [Blade Mini page](https://teverun-europe.com/blade-mini/) | Blade Mini series | no smart BMS; "firmware updates are not supported"; the battery of the Ultra is by DMEGC, 60 V and 27 Ah |
 | I10 | [Ultra, tubed version](https://teverun-europe.com/product/blade-mini-ultra-black/) | Ultra before Bosch | a remote switches a 25 km/h limiter |
 | I11 | [Kaabo Wolf King GTR manual](https://kissmywheels.ch/wp-content/uploads/2024/01/Wolf-King-GTR-User-manual.pdf), p. 7 | another brand, 72 V, 2023 | the same set of parameters, with a separate "Low Voltage" item |
 | I12 | [Charger of Teverun Europe](https://teverun-europe.com/product/charger-60v-67-2v-2a-lp16/) | made for scooters from 2024 on, the Ultra among them | "(60V) 67.2V 2A": both numbers belong to the same charger |
@@ -108,9 +108,14 @@ All of them ride the German eKFV version (52 V, other firmware), not ours.
 | G6 | [Grin Phaserunner manual](https://ebikes.ca/amfile/file/download/file/252/) | what too much current and a wrong pole count do |
 | G7 | [TRL e-scooter study](https://www.trl.co.uk/uploads/trl/documents/ACA104---In-Depth-Investigation-of-E-Scooter-Performance_1.pdf) | electronic brakes alone do not stop a scooter quickly; hard front braking lifts the rear wheel |
 | G8 | [Battery University, BU-409](https://www.batteryuniversity.com/article/bu-409-charging-lithium-ion) | lithium cells are usually charged to 4.20 V, give or take 0.05 V; more stresses the battery and makes it less safe, and long charging above 4.30 V deposits lithium |
+| G9 | [Battery University, BU-702](https://batteryuniversity.com/article/bu-702-how-to-store-batteries) | storing lithium cells: ideally at 40 % and 15 °C; what is left after a year at 40 and at 100 %; never below 2 V per cell; 90 minutes of rest before a voltage tells the charge |
+| G10 | [Keil et al. 2016](https://iopscience.iop.org/article/10.1149/2.0411609jes) and its [abstract](https://ecs.confex.com/ecs/imlb2016/webprogram/Paper76672.html) | more than 200 cells stored at 16 levels: NMC and NCA age much faster above about 60 % of charge, NMC most at 100 % |
+| G11 | [Chen et al. 2020](https://iopscience.iop.org/article/10.1149/1945-7111/ab9050) | equations for the voltage of a resting LG M50, a 21700 cell with NMC 811. Read in the code of PyBaMM 26.12.1.0 (`Chen2020.py`, from PyPI), not in the paper |
+| G12 | [Samsung INR21700-53G1](https://www.nkon.nl/de/amfile/file/download/file/168/product/5396), 7.9 and 11 | 30 % of charge is 3.560 to 3.605 V. G11 gives 3.578 V |
 
 The skeptic (agent G) opened O1 to O10, I1 to I11, R1 to R5, W1 to W3 and G1 to G4. G5 to G7 were read by one
-agent only. I12 and G8 were added on 2026-12-30 and opened by two.
+agent only. I12 and G8 were added on 2026-12-30 and opened by two, G9 and the abstract of G10 later that day by
+two, G11, G12 and the paper of G10 by one.
 
 ## Dead ends
 
@@ -128,6 +133,8 @@ Do not spend time on these again without a new reason.
 | fccid.io | no filing for Teverun |
 | volt-corp.com, the manual I2 | read on 2026-12-27, 403 on 2026-12-29 |
 | A manual for the 2026 version with its display menu | searched again on 2026-12-29, in English and German: nothing new |
+| A curve of voltage against charge for the scooter's own cells (DMEGC 21700) | none found on 2026-12-30: shops repeat the headline numbers, and the page of nkon.nl for the DMEGC 45E is gone |
+| ebikes.ca, data sheet of the Samsung 50G with such a table; ebikesforum.com, chart for 16 cells | 403. The search tool showed parts of the first: within 26 mV of G11 between 20 and 90 % |
 | GitHub issues, releases and forks of R1 | not available to this session |
 | What Safe Mode does | 21 manuals searched, image pages by text recognition: O1 to O7, I1 to I3; from teverun.com the French Mini manual, the Spanish and the English one for Fighter Mini, Blade Mini and GT (some pictures of the English one could not be opened), Fighter Q 2025, [Fighter Mini / GT 2025](https://teverun.com/wp-content/uploads/2025/01/fighter-mini-%EF%80%A2-GT-manual-2025.pdf), [Fighter 11 / Supreme 2025](https://teverun.com/wp-content/uploads/2025/01/fighter11%EF%80%A2supreme%EF%80%A27260R-manual-2025.pdf), Supreme 7260 2024, Blade Q, Tetra, Blade 10 and the remote key. Only I3 has a sentence about it. The two links of 2025 hold an invisible character: copied by hand from the list of the site they answer 404. **Not seen:** the official video guide of the app, see the row about YouTube |
 | Searches in Ukrainian, Russian, Polish, Czech, French, Italian and Spanish | no owner reports about these settings |

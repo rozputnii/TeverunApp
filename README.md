@@ -31,6 +31,7 @@ Actions*, set once.
 - [docs/ideas.md](docs/ideas.md): raw ideas
 - [docs/protocol.md](docs/protocol.md): the scooter protocol and the write rules
 - [docs/settings.md](docs/settings.md): what every setting means, its range, risk and evidence
+- [docs/battery.md](docs/battery.md): what the battery readings say about charge, range and storage
 - [docs/display.md](docs/display.md): the scooter's own display, its buttons and its settings menu
 - [docs/experiments.md](docs/experiments.md): tests on the real scooter
 - [docs/sources.md](docs/sources.md): where the facts come from

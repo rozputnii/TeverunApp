@@ -5,6 +5,14 @@ Newest first. The latest explicit owner decision wins. A replaced decision stays
 
 ## Owner decisions
 
+### R-017 - Real range, real charge and a sign for storage (2026-12-30)
+The owner wants the app to work out by itself how many kilometres are really left and what the charge really is,
+because the display shows it oddly and the voltage does not fall evenly with use. They also want a small sign
+whose colour tells that the voltage is right for leaving the scooter for days or weeks. This replaces the
+earlier "not chosen" for battery health and a trip log, as far as these two need it. They said nothing about
+R-003, so the app still works while parked, without a permanent connection. What it can be built on:
+[battery.md](battery.md).
+
 ### R-016 - The look: ink on paper (2026-12-30)
 The owner asked for a better interface and a more beautiful theme, "simple, but concisely beautiful", and picked "Чорнило"
 (ink) from three rendered variants. The other two were a black panel like the scooter's display and the blue of before

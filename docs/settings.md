@@ -27,15 +27,16 @@ in this app, which stays read-only (R-010).
 ## Overview
 
 "Now" is the reading of 2026-12-29, of all three gears and of the stock app, after the owner had changed the speed limit,
-EABS and the start strength. The report of 2026-12-30 says the same. Nothing in the report or in the stock app is known to
-show the 25 km/h limit: its "off" is the owner's word of 2026-12-27.
+EABS and the start strength. The speed limit and the start strength are those of 2026-12-30 from 13:36 UTC on, in all gears: an
+hour and a half earlier they were still 100 and 2. The owner was asked that day whether they changed them. Nothing in the report
+or in the stock app is known to show the 25 km/h limit: its "off" is the owner's word of 2026-12-27.
 
 | Setting | Byte | Now | Range | Risk |
 |---|---|---|---|---|
-| [Speed Limit](#speed-limit) | 11 | 100 | 0 to 100 %, step unknown | safe to change |
+| [Speed Limit](#speed-limit) | 11 | 80 | 0 to 100 %, step unknown | safe to change |
 | [Units](#units) | 17, bit 1 | km | km or miles | safe to change |
 | [EABS](#eabs) | 8 and 9, high half | 3 | probably 0 to 5 | only after a test |
-| [Start strength](#start-strength) | 8 and 9, low half | 2 and 2 | 1 to 5 | only after a test |
+| [Start strength](#start-strength) | 8 and 9, low half | 1 and 1 | 1 to 5 | only after a test |
 | [Motor mode](#motor-mode) | in `55 72` | both | front, rear, both | only after a test |
 | [Kick start](#kick-start) | 4, bit 6 | off: pulls away without a push | on, off | only after a test |
 | [Cruise](#cruise) | 4, bits 0 to 2 | off | off, on | only after a test |
@@ -122,7 +123,7 @@ after a full charge.
 |---|---|
 | Does | how hard the motors pull away |
 | Range, step | 1 to 5, step 1: "Start intensity 1-5 (default 5)" ([O1], L2); [I1] says the same. 0 is described nowhere |
-| Now | 2 for the front and 2 for the rear motor, set by the owner. On 2026-12-27 it was 1 and 1 |
+| Now | 1 for the front and 1 for the rear motor since 2026-12-30. The day before the owner had set 2 and 2, on 2026-12-27 it was 1 and 1 |
 | Per gear or shared | as with EABS: two values per gear in the frame, one in the stock app. The owner's change from 1 to 2 in the stock app is in both values of all three gears (L1) |
 | Restart | survives it (L1, 2026-12-29) |
 | Evidence | reading L1, at two values: 1 and 2 matched the stock app. Writing: not proven |

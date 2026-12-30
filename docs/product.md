@@ -42,10 +42,15 @@ The app should be available in Ukrainian and English. Today it is only in Ukrain
 - Another round of checks on fake scooters, and good test coverage, to be sure that the code is correct (2026-12-29).
 - A better interface and a more beautiful theme: simple, but concisely beautiful. Together with it one more round of checks,
   split between several agents (2026-12-30).
+- How many kilometres are really left and what the charge really is, worked out by the app and adapting itself: the
+  display of the scooter shows it oddly, and the voltage does not fall evenly with use (2026-12-30, R-017).
+- A small sign whose colour tells that the voltage is right for leaving the scooter for days or weeks. The owner does not
+  want to leave it fully charged or empty (2026-12-30, R-017).
 
 ## Not chosen when offered
 
-- A riding dashboard, battery health, a trip log
+- A riding dashboard, battery health, a trip log. **Partly taken back by R-017** (2026-12-30): the real charge, the
+  range and what they need are wanted now
 - Lights and the custom key
 - A warning in the app that the throttle is live while parking mode is off (2026-12-29): the owner knows that anyway
   and wants nothing superfluous

@@ -14,6 +14,7 @@ earlier chats are not available, so what is not written here does not exist.
 - Anything touching Bluetooth or scooter data: [docs/protocol.md](docs/protocol.md).
 - What a setting means, its range and its risk: [docs/settings.md](docs/settings.md). Read it before showing or
   writing one.
+- Real charge, range, storage and everything read about the battery: [docs/battery.md](docs/battery.md).
 - The scooter's own display, its buttons and its menu, and the tab about them: [docs/display.md](docs/display.md).
 - Tests for the owner on the real scooter: [docs/experiments.md](docs/experiments.md).
 - Where a fact comes from, and searches not worth repeating: [docs/sources.md](docs/sources.md).
